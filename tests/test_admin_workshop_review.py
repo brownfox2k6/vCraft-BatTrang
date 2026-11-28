@@ -649,3 +649,75 @@ def test_admin_review_ssr_page_enforces_rbac_syncs_sidebar_and_renders_bilingual
         assert "Workshop Approvals" in en_plain
         assert "Hien Van Ceramic Studio" in en_plain
         assert "| vCraft Bát Tràng" in en_plain
+
+
+def test_public_header_portal_links_workspace_logout_and_typography_consistency(
+    make_client: ClientFactory,
+    clean_auth_db: str,
+) -> None:
+    _seed_user(
+        clean_auth_db,
+        email="admin@battrang.vn",
+        full_name="Ban Quản Lý",
+        role=UserRole.ADMIN,
+        password="AdminPassword1",
+    )
+    _seed_user(
+        clean_auth_db,
+        email="artisan@battrang.vn",
+        full_name="Nghệ Nhân An",
+        role=UserRole.ARTISAN,
+        password="ArtisanPassword1",
+    )
+    _seed_user(
+        clean_auth_db,
+        email="buyer@battrang.vn",
+        full_name="Khách Hàng Bình",
+        role=UserRole.BUYER,
+        password="BuyerPassword1",
+    )
+
+    with make_client() as admin_client:
+        _login(admin_client, email="admin@battrang.vn", password="AdminPassword1")
+        home_admin = admin_client.get("/")
+        assert home_admin.status_code == 200
+        assert 'data-dropdown-toggle="account-menu"' in home_admin.text
+        assert 'id="account-menu-panel"' in home_admin.text
+        assert 'href="/quan-tri"' in home_admin.text
+        assert 'href="/nghe-nhan"' not in home_admin.text
+        assert "data-theme-toggle" in home_admin.text
+        assert 'action="/lang"' in home_admin.text
+
+        overview_resp = admin_client.get("/quan-tri")
+        assert overview_resp.status_code == 200
+        assert 'data-dropdown-toggle="account-menu"' in overview_resp.text
+        assert 'id="account-menu-panel"' in overview_resp.text
+        assert "text-2xl font-bold text-cobalt sm:text-3xl" in overview_resp.text
+        assert "text-sm leading-relaxed text-ink-muted sm:text-base" in overview_resp.text
+        assert 'action="/dang-xuat"' in overview_resp.text
+        assert 'href="/quan-tri/ho-so-cho-duyet"' in overview_resp.text
+
+    with make_client() as artisan_client:
+        _login(artisan_client, email="artisan@battrang.vn", password="ArtisanPassword1")
+        home_artisan = artisan_client.get("/")
+        assert home_artisan.status_code == 200
+        assert 'href="/nghe-nhan"' in home_artisan.text
+        assert 'href="/quan-tri"' not in home_artisan.text
+
+        portal_artisan = artisan_client.get("/nghe-nhan")
+        assert portal_artisan.status_code == 200
+        assert "text-2xl font-bold text-cobalt sm:text-3xl" in portal_artisan.text
+        assert "text-sm leading-relaxed text-ink-muted sm:text-base" in portal_artisan.text
+        assert 'action="/dang-xuat"' in portal_artisan.text
+
+        forbidden_admin = artisan_client.get("/quan-tri")
+        assert forbidden_admin.status_code == 403
+        assert 'href="/nghe-nhan"' in forbidden_admin.text
+
+    with make_client() as buyer_client:
+        _login(buyer_client, email="buyer@battrang.vn", password="BuyerPassword1")
+        home_buyer = buyer_client.get("/")
+        assert home_buyer.status_code == 200
+        assert 'href="/quan-tri"' not in home_buyer.text
+        assert 'href="/nghe-nhan"' not in home_buyer.text
+        assert "Khách Hàng Bình" in home_buyer.text

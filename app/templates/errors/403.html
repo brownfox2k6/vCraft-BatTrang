@@ -9,7 +9,11 @@
       <p class="text-sm leading-relaxed text-ink-muted">{{ error_message or t("auth.errors.forbidden") }}</p>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <a href="/" class="btn-primary">{{ t("errors.403.back_home") }}</a>
-        {% if not current_user %}
+        {% if current_user and current_user.role == "admin" %}
+          <a href="/quan-tri" class="btn-secondary">{{ t("nav.admin_portal") }}</a>
+        {% elif current_user and current_user.role == "artisan" %}
+          <a href="/nghe-nhan" class="btn-secondary">{{ t("nav.artisan_portal") }}</a>
+        {% elif not current_user %}
           <a href="/dang-nhap" class="btn-secondary">{{ t("errors.403.sign_in") }}</a>
         {% endif %}
       </div>

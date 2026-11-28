@@ -15,6 +15,15 @@
     "news": "Village News",
     "login": "Sign in",
     "logout": "Sign out",
+    "admin_portal": "Admin Portal",
+    "artisan_portal": "Artisan Workspace",
+    "account_menu_aria": "Account and preferences menu",
+    "preferences_menu_aria": "Language and appearance menu",
+    "language_label": "Language",
+    "appearance_label": "Appearance",
+    "role_buyer": "Buyer",
+    "role_artisan": "Artisan",
+    "role_admin": "Management Board",
     "rfq_cta": "Request a Quote"
   },
   "lang": {
@@ -137,7 +146,11 @@
       "nav_overview": "Village Overview",
       "nav_approvals": "Workshop Approvals",
       "heading": "Bát Tràng Management Board Portal",
-      "lead": "Verify artisan workshops, coordinate multi-workshop quote requests, and review system audit logs."
+      "lead": "Verify artisan workshops, coordinate multi-workshop quote requests, and review system audit logs.",
+      "open_approvals_cta": "Open Pending Queue",
+      "summary_pending": "Pending Applications",
+      "summary_approved": "Approved Workshops",
+      "summary_rejected": "Rejected Applications"
     }
   },
   "admin_review": {

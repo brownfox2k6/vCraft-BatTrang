@@ -1,9 +1,52 @@
 {% extends "layouts/workspace.html" %}
 
+{% block workspace_header %}
+  <p class="truncate text-sm font-medium text-ink-muted">
+    {{ t("portals.admin.role_label") }} · {{ t("portals.admin.nav_overview") }}
+  </p>
+{% endblock %}
+
 {% block workspace_content %}
-<div class="surface-card space-y-3 p-6 sm:p-8">
-  <p class="eyebrow">{{ t("portals.admin.role_label") }}</p>
-  <h1 class="font-display text-2xl font-bold text-cobalt">{{ t("portals.admin.heading") }}</h1>
-  <p class="text-sm leading-relaxed text-ink-muted">{{ t("portals.admin.lead") }}</p>
+<div class="space-y-6">
+  <section class="surface-card space-y-3 p-5 sm:p-7">
+    <p class="eyebrow">{{ t("portals.admin.role_label") }}</p>
+    <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">{{ t("portals.admin.heading") }}</h1>
+    <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">{{ t("portals.admin.lead") }}</p>
+    <div class="pt-2">
+      <a href="/quan-tri/ho-so-cho-duyet" class="btn-primary whitespace-normal text-center sm:whitespace-nowrap">
+        {{ t("portals.admin.open_approvals_cta") }}
+      </a>
+    </div>
+  </section>
+
+  <dl class="grid gap-4 sm:grid-cols-3">
+    <a
+      href="/quan-tri/ho-so-cho-duyet?status=pending"
+      class="surface-card block space-y-1 p-5 transition-colors hover:border-cobalt/40 hover:bg-cream-deep/40"
+    >
+      <dt class="text-xs font-semibold uppercase tracking-wide text-terracotta">
+        {{ t("portals.admin.summary_pending") }}
+      </dt>
+      <dd class="font-display text-3xl font-bold text-cobalt">{{ counts.pending if counts else 0 }}</dd>
+    </a>
+    <a
+      href="/quan-tri/ho-so-cho-duyet?status=approved"
+      class="surface-card block space-y-1 p-5 transition-colors hover:border-cobalt/40 hover:bg-cream-deep/40"
+    >
+      <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+        {{ t("portals.admin.summary_approved") }}
+      </dt>
+      <dd class="font-display text-3xl font-bold text-cobalt">{{ counts.approved if counts else 0 }}</dd>
+    </a>
+    <a
+      href="/quan-tri/ho-so-cho-duyet?status=rejected"
+      class="surface-card block space-y-1 p-5 transition-colors hover:border-cobalt/40 hover:bg-cream-deep/40"
+    >
+      <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+        {{ t("portals.admin.summary_rejected") }}
+      </dt>
+      <dd class="font-display text-3xl font-bold text-cobalt">{{ counts.rejected if counts else 0 }}</dd>
+    </a>
+  </dl>
 </div>
 {% endblock %}

@@ -51,7 +51,6 @@
     --color-cobalt-soft: #1D3146;
     --color-cobalt-action: #296294;
     --color-cobalt-action-hover: #3576B0;
-    --color-on-cobalt: #FBF7F0;
     --color-terracotta: #E29A67;
     --color-terracotta-soft: #332217;
     --color-danger: #F87171;
@@ -185,7 +184,6 @@
       --color-cobalt-soft,
       --color-cobalt-action,
       --color-cobalt-action-hover,
-      --color-on-cobalt,
       --color-terracotta,
       --color-terracotta-soft,
       --color-danger,
@@ -193,14 +191,14 @@
       --color-ink-muted,
       --color-clay-border;
     transition-duration: 260ms;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  /* Pause child color transitions during root token crossfade to prevent double-transition lag/snap. */
+  /* Suppress child CSS transitions during root token crossfade to prevent double-transition lag or border snap. */
   :root.theme-transition *,
   :root.theme-transition *::before,
   :root.theme-transition *::after {
-    transition-duration: 0s !important;
+    transition: none !important;
   }
 
   /* Smooth cross-document fade when switching language or navigating between pages. */
@@ -248,11 +246,11 @@
   }
 
   .icon-btn {
-    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-clay-border bg-surface/90 text-cobalt transition-colors hover:border-cobalt/40 hover:bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt;
+    @apply inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg border border-clay-border bg-surface/90 text-cobalt transition-colors hover:border-cobalt/40 hover:bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt;
   }
 
   .surface-card {
-    @apply rounded-xl border border-clay-border/80 bg-surface/90 shadow-xs;
+    @apply rounded-xl border border-clay-border bg-surface/90 shadow-xs;
   }
 
   .workspace-nav-link {

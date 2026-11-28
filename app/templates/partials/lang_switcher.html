@@ -5,7 +5,7 @@
 <form
   action="/lang"
   method="post"
-  class="inline-flex h-10 shrink-0 items-center gap-1 rounded-lg border border-clay-border bg-surface/90 px-1 text-xs font-semibold"
+  class="inline-flex h-9 sm:h-10 shrink-0 items-center gap-0.5 sm:gap-1 rounded-lg border border-clay-border bg-surface/90 px-0.5 sm:px-1 text-xs font-semibold"
   aria-label="{{ t('lang.switcher_aria') }}"
 >
   {{ csrf_input() }}
@@ -18,7 +18,7 @@
     <button
       type="{{ 'button' if is_active else 'submit' }}"
       {% if not is_active %}name="lang" value="{{ code }}"{% endif %}
-      class="inline-flex h-8 items-center justify-center rounded-md px-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt {% if is_active %}cursor-default bg-cobalt-action text-on-cobalt{% else %}cursor-pointer text-ink-muted hover:bg-cream-deep hover:text-cobalt{% endif %}"
+      class="inline-flex h-7 sm:h-8 items-center justify-center rounded-md px-2 sm:px-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt {% if is_active %}cursor-default bg-cobalt-action text-on-cobalt{% else %}cursor-pointer text-ink-muted hover:bg-cream-deep hover:text-cobalt{% endif %}"
       aria-label="{{ aria_label }}"
       aria-pressed="{{ 'true' if is_active else 'false' }}"
     >{{ label }}</button>

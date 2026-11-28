@@ -58,6 +58,64 @@ function initDrawers() {
   });
 }
 
+function setDropdownState(name, open, { restoreFocus = false } = {}) {
+  const panel = document.querySelector(`[data-dropdown-panel="${name}"]`);
+  const toggles = document.querySelectorAll(`[data-dropdown-toggle="${name}"]`);
+  if (!panel) {
+    return;
+  }
+  panel.hidden = !open;
+  toggles.forEach((button) => {
+    button.setAttribute("aria-expanded", String(open));
+  });
+  if (!open && restoreFocus && toggles[0] instanceof HTMLElement) {
+    toggles[0].focus();
+  }
+}
+
+function initDropdownMenus() {
+  document.querySelectorAll("[data-dropdown-toggle]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const name = button.getAttribute("data-dropdown-toggle");
+      if (!name) {
+        return;
+      }
+      const nextOpen = button.getAttribute("aria-expanded") !== "true";
+      document.querySelectorAll("[data-dropdown-toggle]").forEach((other) => {
+        const otherName = other.getAttribute("data-dropdown-toggle");
+        if (otherName && otherName !== name) {
+          setDropdownState(otherName, false);
+        }
+      });
+      setDropdownState(name, nextOpen);
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Node ? event.target : null;
+    document.querySelectorAll("[data-dropdown-root]").forEach((root) => {
+      const name = root.getAttribute("data-dropdown-root");
+      if (!name || (target && root.contains(target))) {
+        return;
+      }
+      setDropdownState(name, false);
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+    document.querySelectorAll("[data-dropdown-panel]:not([hidden])").forEach((panel) => {
+      const name = panel.getAttribute("data-dropdown-panel");
+      if (name) {
+        setDropdownState(name, false, { restoreFocus: true });
+      }
+    });
+  });
+}
+
 function initLogoutForms() {
   document.querySelectorAll("[data-logout-form]").forEach((form) => {
     form.addEventListener("submit", async (event) => {
@@ -82,4 +140,5 @@ function initLogoutForms() {
 }
 
 initDrawers();
+initDropdownMenus();
 initLogoutForms();
