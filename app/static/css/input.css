@@ -194,11 +194,11 @@
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  /* Pause child color transitions during root token crossfade to prevent double-transition lag/snap. */
+  /* Suppress child CSS transitions during root token crossfade to prevent double-transition lag or border snap. */
   :root.theme-transition *,
   :root.theme-transition *::before,
   :root.theme-transition *::after {
-    transition-duration: 0s !important;
+    transition: none !important;
   }
 
   /* Smooth cross-document fade when switching language or navigating between pages. */

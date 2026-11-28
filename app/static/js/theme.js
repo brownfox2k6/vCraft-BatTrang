@@ -5,9 +5,10 @@
 const STORAGE_KEY = "vcraft-theme";
 const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
 const TRANSITION_CLASS = "theme-transition";
-const TRANSITION_DURATION_MS = 320;
+const TRANSITION_FALLBACK_MS = 500;
 
 let transitionTimerId = null;
+let transitionToken = 0;
 
 function getStoredTheme() {
   try {
@@ -34,15 +35,55 @@ function resolveInitialDark(mediaQuery) {
   return mediaQuery.matches;
 }
 
+function finishTransition(token) {
+  if (token !== transitionToken) {
+    return;
+  }
+  if (transitionTimerId !== null) {
+    window.clearTimeout(transitionTimerId);
+    transitionTimerId = null;
+  }
+  document.documentElement.classList.remove(TRANSITION_CLASS);
+}
+
+function scheduleTransitionCleanup(root, token) {
+  if (transitionTimerId !== null) {
+    window.clearTimeout(transitionTimerId);
+  }
+  transitionTimerId = window.setTimeout(() => {
+    finishTransition(token);
+  }, TRANSITION_FALLBACK_MS);
+
+  window.requestAnimationFrame(() => {
+    if (token !== transitionToken || typeof root.getAnimations !== "function") {
+      return;
+    }
+    const colorAnims = root
+      .getAnimations({ subtree: false })
+      .filter(
+        (anim) =>
+          typeof anim.transitionProperty === "string" &&
+          anim.transitionProperty.startsWith("--color-")
+      );
+    Promise.allSettled(colorAnims.map((anim) => anim.finished)).then(() => {
+      if (token !== transitionToken) {
+        return;
+      }
+      window.requestAnimationFrame(() => finishTransition(token));
+    });
+  });
+}
+
 function applyTheme(isDark, { animate = false } = {}) {
   const root = document.documentElement;
+  let token = transitionToken;
   if (animate) {
-    if (transitionTimerId !== null) {
-      window.clearTimeout(transitionTimerId);
+    token = ++transitionToken;
+    if (!root.classList.contains(TRANSITION_CLASS)) {
+      root.classList.add(TRANSITION_CLASS);
+      // Force style flush once before toggling .dark so :root transitions start from previous palette.
+      void root.offsetWidth;
     }
-    root.classList.add(TRANSITION_CLASS);
-    // Force style flush so transitions start from the previous palette cleanly.
-    void root.offsetWidth;
   }
 
   root.classList.toggle("dark", isDark);
@@ -51,10 +92,7 @@ function applyTheme(isDark, { animate = false } = {}) {
   });
 
   if (animate) {
-    transitionTimerId = window.setTimeout(() => {
-      root.classList.remove(TRANSITION_CLASS);
-      transitionTimerId = null;
-    }, TRANSITION_DURATION_MS);
+    scheduleTransitionCleanup(root, token);
   }
 }
 
