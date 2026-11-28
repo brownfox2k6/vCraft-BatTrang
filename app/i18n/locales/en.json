@@ -214,7 +214,7 @@
       "review_failed": "Unable to complete the review action. Please try again."
     },
     "errors": {
-      "reason_invalid": "Please provide a rejection reason of at least 5 characters.",
+      "reason_invalid": "Please provide a rejection reason between 5 and 2000 characters.",
       "not_found": "The requested workshop application was not found.",
       "already_reviewed": "This application has already been reviewed.",
       "invalid_status": "Invalid application status filter."

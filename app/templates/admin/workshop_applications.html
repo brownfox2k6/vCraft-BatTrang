@@ -231,7 +231,7 @@
                       data-app-id="{{ app.id }}"
                       data-media-group="certificate"
                       data-media-index="{{ loop.index0 }}"
-                      aria-label="{{ t('admin_review.actions.view_photo_aria') }}: {{ app.application_code }}"
+                      aria-label="{{ t('admin_review.actions.view_photo_aria') }}: {{ localize(app, 'name') }}"
                       class="group overflow-hidden rounded-lg border border-clay-border bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
                     >
                       <img
@@ -255,7 +255,7 @@
                 <button
                   type="button"
                   data-approve-btn="{{ app.id }}"
-                  class="btn-primary"
+                  class="btn-primary whitespace-normal text-center sm:whitespace-nowrap"
                 >
                   {{ t("admin_review.actions.approve") }}
                 </button>
@@ -263,7 +263,7 @@
                   type="button"
                   data-reject-toggle="{{ app.id }}"
                   aria-expanded="false"
-                  class="btn-danger-outline"
+                  class="btn-danger-outline whitespace-normal text-center sm:whitespace-nowrap"
                 >
                   {{ t("admin_review.actions.reject_toggle") }}
                 </button>
@@ -285,6 +285,7 @@
                     rows="3"
                     required
                     minlength="5"
+                    maxlength="2000"
                     placeholder="{{ t('admin_review.reject_form.reason_placeholder') }}"
                     class="form-input"
                   ></textarea>

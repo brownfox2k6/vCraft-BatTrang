@@ -130,8 +130,14 @@ def _parse_status_filter(status_raw: str | None) -> WorkshopApplicationStatus | 
     if status_raw is None:
         return WorkshopApplicationStatus.PENDING
     cleaned = status_raw.strip().lower()
-    if not cleaned or cleaned == "all":
+    if cleaned == "all":
         return None
+    if not cleaned:
+        raise AdminReviewError(
+            status_code=422,
+            code="VALIDATION_ERROR",
+            message_key="admin_review.errors.invalid_status",
+        )
     try:
         return WorkshopApplicationStatus(cleaned)
     except ValueError as exc:

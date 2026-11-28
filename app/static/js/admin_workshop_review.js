@@ -5,6 +5,9 @@
 
 import { ApiClientError, apiFetch } from "./api.js";
 
+const _MAX_REJECTION_REASON_LEN = 2000;
+const _MIN_REJECTION_REASON_LEN = 5;
+
 function readBootstrapData() {
   const el = document.getElementById("admin-review-bootstrap");
   if (!el || !el.textContent) {
@@ -63,6 +66,375 @@ function formatMessage(template, params) {
   return out;
 }
 
+function buildDlCell(label, extraClass = "") {
+  const wrapper = makeEl("div", `min-w-0 ${extraClass}`.trim());
+  wrapper.appendChild(
+    makeEl("dt", "text-xs font-semibold uppercase tracking-wide text-ink-muted", label)
+  );
+  return wrapper;
+}
+
+function renderStatusBadges(item, i18n) {
+  const badgeRow = makeEl("div", "flex flex-wrap items-center gap-2");
+  badgeRow.appendChild(
+    makeEl(
+      "span",
+      "rounded-md bg-cream-deep px-2.5 py-0.5 font-mono text-xs font-semibold text-ink",
+      item.application_code
+    )
+  );
+
+  if (item.status === "approved") {
+    badgeRow.appendChild(
+      makeEl(
+        "span",
+        "inline-flex items-center rounded-full bg-cobalt-soft px-2.5 py-0.5 text-xs font-semibold text-cobalt",
+        i18n.statusLabels.approved
+      )
+    );
+    badgeRow.appendChild(
+      makeEl(
+        "span",
+        "inline-flex items-center rounded-full border border-cobalt/30 bg-cobalt-soft/60 px-2.5 py-0.5 text-xs font-semibold text-cobalt",
+        i18n.badges.verified
+      )
+    );
+  } else if (item.status === "rejected") {
+    badgeRow.appendChild(
+      makeEl(
+        "span",
+        "inline-flex items-center rounded-full bg-terracotta-soft px-2.5 py-0.5 text-xs font-semibold text-terracotta",
+        i18n.statusLabels.rejected
+      )
+    );
+  } else {
+    badgeRow.appendChild(
+      makeEl(
+        "span",
+        "inline-flex items-center rounded-full bg-terracotta-soft px-2.5 py-0.5 text-xs font-semibold text-terracotta",
+        i18n.statusLabels.pending
+      )
+    );
+  }
+
+  if (item.has_experience) {
+    badgeRow.appendChild(
+      makeEl(
+        "span",
+        "inline-flex items-center rounded-full border border-clay-border bg-cream px-2.5 py-0.5 text-xs font-medium text-ink-muted",
+        i18n.badges.has_experience
+      )
+    );
+  }
+  return badgeRow;
+}
+
+function renderApplicationHeader(item, lang, i18n) {
+  const header = makeEl(
+    "div",
+    "flex flex-col gap-3 border-b border-clay-border/80 pb-4 sm:flex-row sm:items-start sm:justify-between"
+  );
+  const headerLeft = makeEl("div", "min-w-0 space-y-1.5");
+  headerLeft.appendChild(renderStatusBadges(item, i18n));
+  headerLeft.appendChild(
+    makeEl(
+      "h2",
+      "font-display text-xl font-bold text-cobalt break-words",
+      localizedValue(item, "name", lang)
+    )
+  );
+  const tagline = localizedValue(item, "tagline", lang);
+  if (tagline) {
+    headerLeft.appendChild(makeEl("p", "text-sm text-ink-muted", tagline));
+  }
+
+  const submittedText = item.submitted_at_display || formatDateDisplay(item.created_at, lang);
+  const headerRight = makeEl(
+    "p",
+    "shrink-0 text-xs text-ink-muted",
+    `${i18n.fields.submitted_at}: ${submittedText}`
+  );
+  header.appendChild(headerLeft);
+  header.appendChild(headerRight);
+  return header;
+}
+
+function renderMetadataGrid(item, lang, i18n) {
+  const dl = makeEl("dl", "grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3");
+
+  const artisanCell = buildDlCell(i18n.fields.artisan);
+  artisanCell.appendChild(makeEl("dd", "mt-0.5 font-medium text-ink break-words", item.artisan_name));
+  dl.appendChild(artisanCell);
+
+  const emailCell = buildDlCell(i18n.fields.email);
+  emailCell.appendChild(makeEl("dd", "mt-0.5 text-ink break-all", item.email));
+  dl.appendChild(emailCell);
+
+  const phoneCell = buildDlCell(i18n.fields.phone);
+  phoneCell.appendChild(makeEl("dd", "mt-0.5 text-ink", item.phone));
+  dl.appendChild(phoneCell);
+
+  const addressVal = localizedValue(item, "address", lang);
+  const addressCell = buildDlCell(i18n.fields.address, "sm:col-span-2");
+  addressCell.appendChild(makeEl("dd", "mt-0.5 text-ink break-words", addressVal));
+  dl.appendChild(addressCell);
+
+  const hoursCell = buildDlCell(i18n.fields.opening_hours);
+  const hoursDd = makeEl("dd", "mt-0.5 text-ink", item.opening_hours);
+  if (item.is_open_now) {
+    hoursDd.appendChild(
+      makeEl("span", "ml-1.5 text-xs font-medium text-cobalt", `(${i18n.badges.open_now})`)
+    );
+  }
+  hoursCell.appendChild(hoursDd);
+  dl.appendChild(hoursCell);
+
+  const slugVal = `/xuong/${item.approved_workshop_slug || item.proposed_slug}`;
+  const slugCell = buildDlCell(i18n.fields.slug);
+  slugCell.appendChild(makeEl("dd", "mt-0.5 font-mono text-xs text-ink break-all", slugVal));
+  dl.appendChild(slugCell);
+
+  if (
+    item.latitude !== null &&
+    item.latitude !== undefined &&
+    item.longitude !== null &&
+    item.longitude !== undefined
+  ) {
+    const coordsCell = buildDlCell(i18n.fields.coordinates);
+    coordsCell.appendChild(
+      makeEl("dd", "mt-0.5 font-mono text-xs text-ink", `${item.latitude}, ${item.longitude}`)
+    );
+    dl.appendChild(coordsCell);
+  }
+
+  return dl;
+}
+
+function renderStorySection(item, lang, i18n) {
+  const storyBox = makeEl(
+    "div",
+    "space-y-3 rounded-xl border border-clay-border/70 bg-cream/60 p-4 text-sm"
+  );
+  const historyWrap = makeEl("div");
+  historyWrap.appendChild(
+    makeEl("p", "text-xs font-semibold uppercase tracking-wide text-ink-muted", i18n.fields.history)
+  );
+  historyWrap.appendChild(
+    makeEl("p", "mt-1 leading-relaxed text-ink", localizedValue(item, "history", lang))
+  );
+  storyBox.appendChild(historyWrap);
+
+  const expText = localizedValue(item, "experience_desc", lang);
+  if (expText) {
+    const expWrap = makeEl("div", "border-t border-clay-border/60 pt-3");
+    expWrap.appendChild(
+      makeEl(
+        "p",
+        "text-xs font-semibold uppercase tracking-wide text-ink-muted",
+        i18n.fields.experience
+      )
+    );
+    expWrap.appendChild(makeEl("p", "mt-1 leading-relaxed text-ink", expText));
+    storyBox.appendChild(expWrap);
+  }
+  return storyBox;
+}
+
+function renderMediaSection(item, group, label, mediaList, lang, i18n) {
+  const col = makeEl("div", "space-y-2");
+  col.appendChild(
+    makeEl("p", "text-xs font-semibold uppercase tracking-wide text-ink-muted", `${label} (${mediaList.length})`)
+  );
+  if (!mediaList.length) {
+    col.appendChild(makeEl("p", "text-xs text-ink-muted", i18n.fields.no_photos));
+    return col;
+  }
+
+  const grid = makeEl("div", "grid grid-cols-2 gap-2.5 sm:grid-cols-3");
+  const workshopName = localizedValue(item, "name", lang);
+  mediaList.forEach((media, index) => {
+    const btn = makeEl(
+      "button",
+      "group overflow-hidden rounded-lg border border-clay-border bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+    );
+    btn.type = "button";
+    btn.setAttribute("data-lightbox-open", "");
+    btn.setAttribute("data-app-id", item.id);
+    btn.setAttribute("data-media-group", group);
+    btn.setAttribute("data-media-index", String(index));
+    btn.setAttribute("aria-label", `${i18n.actions.view_photo_aria}: ${workshopName}`);
+
+    const img = makeEl(
+      "img",
+      "aspect-[4/3] h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+    );
+    img.src = media.thumb_url;
+    img.alt = group === "certificate" ? i18n.fields.certificate_photos : workshopName;
+    img.loading = "lazy";
+    btn.appendChild(img);
+    grid.appendChild(btn);
+  });
+  col.appendChild(grid);
+  return col;
+}
+
+function renderActionSection(item, lang, i18n) {
+  if (item.status !== "pending") {
+    if (!item.reviewed_at) {
+      return null;
+    }
+    const reviewedText = item.reviewed_at_display || formatDateDisplay(item.reviewed_at, lang);
+    return makeEl(
+      "div",
+      "border-t border-clay-border/80 pt-3 text-xs text-ink-muted",
+      `${i18n.fields.reviewed_at}: ${reviewedText}`
+    );
+  }
+
+  const actionWrap = makeEl("div", "space-y-4 border-t border-clay-border/80 pt-4");
+  const btnRow = makeEl("div", "flex flex-wrap items-center gap-3");
+
+  const approveBtn = makeEl(
+    "button",
+    "btn-primary whitespace-normal text-center sm:whitespace-nowrap",
+    i18n.actions.approve
+  );
+  approveBtn.type = "button";
+  approveBtn.setAttribute("data-approve-btn", item.id);
+  btnRow.appendChild(approveBtn);
+
+  const rejectToggle = makeEl(
+    "button",
+    "btn-danger-outline whitespace-normal text-center sm:whitespace-nowrap",
+    i18n.actions.reject_toggle
+  );
+  rejectToggle.type = "button";
+  rejectToggle.setAttribute("data-reject-toggle", item.id);
+  rejectToggle.setAttribute("aria-expanded", "false");
+  btnRow.appendChild(rejectToggle);
+  actionWrap.appendChild(btnRow);
+
+  const form = makeEl(
+    "form",
+    "space-y-3 rounded-xl border border-terracotta/35 bg-cream/70 p-4"
+  );
+  form.setAttribute("data-reject-form", item.id);
+  form.hidden = true;
+  form.noValidate = true;
+
+  const fieldWrap = makeEl("div");
+  const label = makeEl("label", "form-label");
+  label.htmlFor = `reject-reason-${item.id}`;
+  label.appendChild(document.createTextNode(i18n.rejectForm.reason_label));
+  const reqMark = makeEl("span", "form-required", "*");
+  reqMark.setAttribute("aria-hidden", "true");
+  label.appendChild(reqMark);
+  fieldWrap.appendChild(label);
+
+  const textarea = makeEl("textarea", "form-input");
+  textarea.id = `reject-reason-${item.id}`;
+  textarea.name = "reason";
+  textarea.rows = 3;
+  textarea.required = true;
+  textarea.minLength = _MIN_REJECTION_REASON_LEN;
+  textarea.maxLength = _MAX_REJECTION_REASON_LEN;
+  textarea.placeholder = i18n.rejectForm.reason_placeholder;
+  fieldWrap.appendChild(textarea);
+
+  fieldWrap.appendChild(makeEl("p", "mt-1 text-xs text-ink-muted", i18n.rejectForm.reason_hint));
+  const errEl = makeEl("p", "form-error");
+  errEl.setAttribute("data-reject-error", item.id);
+  errEl.hidden = true;
+  fieldWrap.appendChild(errEl);
+  form.appendChild(fieldWrap);
+
+  const submitRow = makeEl("div", "flex flex-wrap items-center gap-3");
+  const submitBtn = makeEl("button", "btn-danger-outline", i18n.actions.confirm_reject);
+  submitBtn.type = "submit";
+  submitBtn.setAttribute("data-reject-submit", item.id);
+  submitRow.appendChild(submitBtn);
+
+  const cancelBtn = makeEl("button", "btn-secondary", i18n.actions.cancel_reject);
+  cancelBtn.type = "button";
+  cancelBtn.setAttribute("data-reject-cancel", item.id);
+  submitRow.appendChild(cancelBtn);
+  form.appendChild(submitRow);
+
+  actionWrap.appendChild(form);
+  return actionWrap;
+}
+
+function renderApplicationCard(item, lang, i18n) {
+  const card = makeEl("article", "surface-card space-y-5 p-5 sm:p-6");
+  card.setAttribute("data-application-card", item.id);
+  card.appendChild(renderApplicationHeader(item, lang, i18n));
+  card.appendChild(renderMetadataGrid(item, lang, i18n));
+  card.appendChild(renderStorySection(item, lang, i18n));
+
+  if (item.status === "rejected" && item.rejection_reason) {
+    const reasonBox = makeEl("div", "alert-error");
+    reasonBox.appendChild(
+      makeEl("p", "text-xs font-semibold uppercase tracking-wide", i18n.fields.rejection_reason)
+    );
+    reasonBox.appendChild(makeEl("p", "mt-1 text-pretty", item.rejection_reason));
+    card.appendChild(reasonBox);
+  }
+
+  const mediaGrid = makeEl("div", "grid gap-4 lg:grid-cols-2");
+  mediaGrid.appendChild(
+    renderMediaSection(
+      item,
+      "workshop",
+      i18n.fields.workshop_photos,
+      item.workshop_media || [],
+      lang,
+      i18n
+    )
+  );
+  mediaGrid.appendChild(
+    renderMediaSection(
+      item,
+      "certificate",
+      i18n.fields.certificate_photos,
+      item.certificate_media || [],
+      lang,
+      i18n
+    )
+  );
+  card.appendChild(mediaGrid);
+
+  const footer = renderActionSection(item, lang, i18n);
+  if (footer) {
+    card.appendChild(footer);
+  }
+  return card;
+}
+
+function setCardBusy(card, busy) {
+  if (!card) {
+    return;
+  }
+  card.querySelectorAll("button[data-approve-btn], button[data-reject-toggle], button[data-reject-submit]").forEach(
+    (btn) => {
+      if (btn instanceof HTMLButtonElement) {
+        btn.disabled = busy;
+      }
+    }
+  );
+}
+
+function syncUrlAndLangSwitcher(statusKey) {
+  const nextPath = `/quan-tri/ho-so-cho-duyet?status=${encodeURIComponent(statusKey)}`;
+  if (window.history && typeof window.history.replaceState === "function") {
+    window.history.replaceState(null, "", nextPath);
+  }
+  document.querySelectorAll('form[action="/lang"] input[name="next"]').forEach((input) => {
+    if (input instanceof HTMLInputElement) {
+      input.value = nextPath;
+    }
+  });
+}
+
 function initAdminWorkshopReview() {
   const bootstrap = readBootstrapData();
   const listEl = document.getElementById("applications-list");
@@ -86,6 +458,8 @@ function initAdminWorkshopReview() {
     counts: bootstrap.counts || { pending: 0, approved: 0, rejected: 0, all: 0 },
     items: Array.isArray(bootstrap.items) ? bootstrap.items : [],
     i18n: bootstrap.i18n || {},
+    tabRequestId: 0,
+    tabAbortController: null,
     lightbox: {
       items: [],
       index: 0,
@@ -122,366 +496,20 @@ function initAdminWorkshopReview() {
     });
   }
 
-  function buildDlCell(label, value, extraClass = "") {
-    const wrapper = makeEl("div", `min-w-0 ${extraClass}`.trim());
-    wrapper.appendChild(
-      makeEl("dt", "text-xs font-semibold uppercase tracking-wide text-ink-muted", label)
-    );
-    return { wrapper };
-  }
-
-  function buildMediaSection(item, group, label, mediaList) {
-    const col = makeEl("div", "space-y-2");
-    col.appendChild(
-      makeEl(
-        "p",
-        "text-xs font-semibold uppercase tracking-wide text-ink-muted",
-        `${label} (${mediaList.length})`
-      )
-    );
-    if (!mediaList.length) {
-      col.appendChild(makeEl("p", "text-xs text-ink-muted", state.i18n.fields.no_photos));
-      return col;
-    }
-
-    const grid = makeEl("div", "grid grid-cols-2 gap-2.5 sm:grid-cols-3");
-    mediaList.forEach((media, index) => {
-      const btn = makeEl(
-        "button",
-        "group overflow-hidden rounded-lg border border-clay-border bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
-      );
-      btn.type = "button";
-      btn.setAttribute("data-lightbox-open", "");
-      btn.setAttribute("data-app-id", item.id);
-      btn.setAttribute("data-media-group", group);
-      btn.setAttribute("data-media-index", String(index));
-      btn.setAttribute(
-        "aria-label",
-        `${state.i18n.actions.view_photo_aria}: ${localizedValue(item, "name", state.lang)}`
-      );
-
-      const img = makeEl(
-        "img",
-        "aspect-[4/3] h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-      );
-      img.src = media.thumb_url;
-      img.alt =
-        group === "certificate"
-          ? state.i18n.fields.certificate_photos
-          : localizedValue(item, "name", state.lang);
-      img.loading = "lazy";
-      btn.appendChild(img);
-      grid.appendChild(btn);
-    });
-    col.appendChild(grid);
-    return col;
-  }
-
   function renderApplications() {
     listEl.replaceChildren();
     if (!state.items.length) {
-      const emptyCard = makeEl(
-        "div",
-        "surface-card p-6 text-center text-sm text-ink-muted sm:p-10",
-        state.i18n.emptyMessages[state.status] || state.i18n.emptyMessages.pending
+      listEl.appendChild(
+        makeEl(
+          "div",
+          "surface-card p-6 text-center text-sm text-ink-muted sm:p-10",
+          state.i18n.emptyMessages[state.status] || state.i18n.emptyMessages.pending
+        )
       );
-      listEl.appendChild(emptyCard);
       return;
     }
-
     state.items.forEach((item) => {
-      const card = makeEl("article", "surface-card space-y-5 p-5 sm:p-6");
-      card.setAttribute("data-application-card", item.id);
-
-      // Header
-      const header = makeEl(
-        "div",
-        "flex flex-col gap-3 border-b border-clay-border/80 pb-4 sm:flex-row sm:items-start sm:justify-between"
-      );
-      const headerLeft = makeEl("div", "min-w-0 space-y-1.5");
-      const badgeRow = makeEl("div", "flex flex-wrap items-center gap-2");
-      badgeRow.appendChild(
-        makeEl(
-          "span",
-          "rounded-md bg-cream-deep px-2.5 py-0.5 font-mono text-xs font-semibold text-ink",
-          item.application_code
-        )
-      );
-
-      if (item.status === "approved") {
-        badgeRow.appendChild(
-          makeEl(
-            "span",
-            "inline-flex items-center rounded-full bg-cobalt-soft px-2.5 py-0.5 text-xs font-semibold text-cobalt",
-            state.i18n.statusLabels.approved
-          )
-        );
-        badgeRow.appendChild(
-          makeEl(
-            "span",
-            "inline-flex items-center rounded-full border border-cobalt/30 bg-cobalt-soft/60 px-2.5 py-0.5 text-xs font-semibold text-cobalt",
-            state.i18n.badges.verified
-          )
-        );
-      } else if (item.status === "rejected") {
-        badgeRow.appendChild(
-          makeEl(
-            "span",
-            "inline-flex items-center rounded-full bg-terracotta-soft px-2.5 py-0.5 text-xs font-semibold text-terracotta",
-            state.i18n.statusLabels.rejected
-          )
-        );
-      } else {
-        badgeRow.appendChild(
-          makeEl(
-            "span",
-            "inline-flex items-center rounded-full bg-terracotta-soft px-2.5 py-0.5 text-xs font-semibold text-terracotta",
-            state.i18n.statusLabels.pending
-          )
-        );
-      }
-
-      if (item.has_experience) {
-        badgeRow.appendChild(
-          makeEl(
-            "span",
-            "inline-flex items-center rounded-full border border-clay-border bg-cream px-2.5 py-0.5 text-xs font-medium text-ink-muted",
-            state.i18n.badges.has_experience
-          )
-        );
-      }
-
-      headerLeft.appendChild(badgeRow);
-      headerLeft.appendChild(
-        makeEl(
-          "h2",
-          "font-display text-xl font-bold text-cobalt break-words",
-          localizedValue(item, "name", state.lang)
-        )
-      );
-      const tagline = localizedValue(item, "tagline", state.lang);
-      if (tagline) {
-        headerLeft.appendChild(makeEl("p", "text-sm text-ink-muted", tagline));
-      }
-
-      const submittedText =
-        item.submitted_at_display || formatDateDisplay(item.created_at, state.lang);
-      const headerRight = makeEl(
-        "p",
-        "shrink-0 text-xs text-ink-muted",
-        `${state.i18n.fields.submitted_at}: ${submittedText}`
-      );
-      header.appendChild(headerLeft);
-      header.appendChild(headerRight);
-      card.appendChild(header);
-
-      // Metadata grid
-      const dl = makeEl("dl", "grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3");
-
-      const artisanCell = buildDlCell(state.i18n.fields.artisan, item.artisan_name);
-      artisanCell.wrapper.appendChild(
-        makeEl("dd", "mt-0.5 font-medium text-ink break-words", item.artisan_name)
-      );
-      dl.appendChild(artisanCell.wrapper);
-
-      const emailCell = buildDlCell(state.i18n.fields.email, item.email);
-      emailCell.wrapper.appendChild(makeEl("dd", "mt-0.5 text-ink break-all", item.email));
-      dl.appendChild(emailCell.wrapper);
-
-      const phoneCell = buildDlCell(state.i18n.fields.phone, item.phone);
-      phoneCell.wrapper.appendChild(makeEl("dd", "mt-0.5 text-ink", item.phone));
-      dl.appendChild(phoneCell.wrapper);
-
-      const addressVal = localizedValue(item, "address", state.lang);
-      const addressCell = buildDlCell(state.i18n.fields.address, addressVal, "sm:col-span-2");
-      addressCell.wrapper.appendChild(makeEl("dd", "mt-0.5 text-ink break-words", addressVal));
-      dl.appendChild(addressCell.wrapper);
-
-      const hoursCell = buildDlCell(state.i18n.fields.opening_hours, item.opening_hours);
-      const hoursDd = makeEl("dd", "mt-0.5 text-ink", item.opening_hours);
-      if (item.is_open_now) {
-        hoursDd.appendChild(
-          makeEl(
-            "span",
-            "ml-1.5 text-xs font-medium text-cobalt",
-            `(${state.i18n.badges.open_now})`
-          )
-        );
-      }
-      hoursCell.wrapper.appendChild(hoursDd);
-      dl.appendChild(hoursCell.wrapper);
-
-      const slugVal = `/xuong/${item.approved_workshop_slug || item.proposed_slug}`;
-      const slugCell = buildDlCell(state.i18n.fields.slug, slugVal);
-      slugCell.wrapper.appendChild(
-        makeEl("dd", "mt-0.5 font-mono text-xs text-ink break-all", slugVal)
-      );
-      dl.appendChild(slugCell.wrapper);
-
-      if (item.latitude !== null && item.latitude !== undefined && item.longitude !== null) {
-        const coordsCell = buildDlCell(state.i18n.fields.coordinates, "");
-        coordsCell.wrapper.appendChild(
-          makeEl("dd", "mt-0.5 font-mono text-xs text-ink", `${item.latitude}, ${item.longitude}`)
-        );
-        dl.appendChild(coordsCell.wrapper);
-      }
-
-      card.appendChild(dl);
-
-      // History + Experience
-      const storyBox = makeEl(
-        "div",
-        "space-y-3 rounded-xl border border-clay-border/70 bg-cream/60 p-4 text-sm"
-      );
-      const historyWrap = makeEl("div");
-      historyWrap.appendChild(
-        makeEl(
-          "p",
-          "text-xs font-semibold uppercase tracking-wide text-ink-muted",
-          state.i18n.fields.history
-        )
-      );
-      historyWrap.appendChild(
-        makeEl("p", "mt-1 leading-relaxed text-ink", localizedValue(item, "history", state.lang))
-      );
-      storyBox.appendChild(historyWrap);
-
-      const expText = localizedValue(item, "experience_desc", state.lang);
-      if (expText) {
-        const expWrap = makeEl("div", "border-t border-clay-border/60 pt-3");
-        expWrap.appendChild(
-          makeEl(
-            "p",
-            "text-xs font-semibold uppercase tracking-wide text-ink-muted",
-            state.i18n.fields.experience
-          )
-        );
-        expWrap.appendChild(makeEl("p", "mt-1 leading-relaxed text-ink", expText));
-        storyBox.appendChild(expWrap);
-      }
-      card.appendChild(storyBox);
-
-      if (item.status === "rejected" && item.rejection_reason) {
-        const reasonBox = makeEl("div", "alert-error");
-        reasonBox.appendChild(
-          makeEl(
-            "p",
-            "text-xs font-semibold uppercase tracking-wide",
-            state.i18n.fields.rejection_reason
-          )
-        );
-        reasonBox.appendChild(makeEl("p", "mt-1 text-pretty", item.rejection_reason));
-        card.appendChild(reasonBox);
-      }
-
-      // Media grids
-      const mediaGrid = makeEl("div", "grid gap-4 lg:grid-cols-2");
-      mediaGrid.appendChild(
-        buildMediaSection(
-          item,
-          "workshop",
-          state.i18n.fields.workshop_photos,
-          item.workshop_media || []
-        )
-      );
-      mediaGrid.appendChild(
-        buildMediaSection(
-          item,
-          "certificate",
-          state.i18n.fields.certificate_photos,
-          item.certificate_media || []
-        )
-      );
-      card.appendChild(mediaGrid);
-
-      // Action bar for Pending items
-      if (item.status === "pending") {
-        const actionWrap = makeEl("div", "space-y-4 border-t border-clay-border/80 pt-4");
-        const btnRow = makeEl("div", "flex flex-wrap items-center gap-3");
-
-        const approveBtn = makeEl("button", "btn-primary", state.i18n.actions.approve);
-        approveBtn.type = "button";
-        approveBtn.setAttribute("data-approve-btn", item.id);
-        btnRow.appendChild(approveBtn);
-
-        const rejectToggle = makeEl(
-          "button",
-          "btn-danger-outline",
-          state.i18n.actions.reject_toggle
-        );
-        rejectToggle.type = "button";
-        rejectToggle.setAttribute("data-reject-toggle", item.id);
-        rejectToggle.setAttribute("aria-expanded", "false");
-        btnRow.appendChild(rejectToggle);
-
-        actionWrap.appendChild(btnRow);
-
-        const form = makeEl(
-          "form",
-          "space-y-3 rounded-xl border border-terracotta/35 bg-cream/70 p-4"
-        );
-        form.setAttribute("data-reject-form", item.id);
-        form.hidden = true;
-        form.noValidate = true;
-
-        const fieldWrap = makeEl("div");
-        const label = makeEl("label", "form-label");
-        label.htmlFor = `reject-reason-${item.id}`;
-        label.appendChild(document.createTextNode(state.i18n.rejectForm.reason_label));
-        const reqMark = makeEl("span", "form-required", "*");
-        reqMark.setAttribute("aria-hidden", "true");
-        label.appendChild(reqMark);
-        fieldWrap.appendChild(label);
-
-        const textarea = makeEl("textarea", "form-input");
-        textarea.id = `reject-reason-${item.id}`;
-        textarea.name = "reason";
-        textarea.rows = 3;
-        textarea.required = true;
-        textarea.minLength = 5;
-        textarea.placeholder = state.i18n.rejectForm.reason_placeholder;
-        fieldWrap.appendChild(textarea);
-
-        fieldWrap.appendChild(
-          makeEl("p", "mt-1 text-xs text-ink-muted", state.i18n.rejectForm.reason_hint)
-        );
-        const errEl = makeEl("p", "form-error");
-        errEl.setAttribute("data-reject-error", item.id);
-        errEl.hidden = true;
-        fieldWrap.appendChild(errEl);
-        form.appendChild(fieldWrap);
-
-        const submitRow = makeEl("div", "flex flex-wrap items-center gap-3");
-        const submitBtn = makeEl(
-          "button",
-          "btn-danger-outline",
-          state.i18n.actions.confirm_reject
-        );
-        submitBtn.type = "submit";
-        submitBtn.setAttribute("data-reject-submit", item.id);
-        submitRow.appendChild(submitBtn);
-
-        const cancelBtn = makeEl("button", "btn-secondary", state.i18n.actions.cancel_reject);
-        cancelBtn.type = "button";
-        cancelBtn.setAttribute("data-reject-cancel", item.id);
-        submitRow.appendChild(cancelBtn);
-        form.appendChild(submitRow);
-
-        actionWrap.appendChild(form);
-        card.appendChild(actionWrap);
-      } else if (item.reviewed_at) {
-        const reviewedText =
-          item.reviewed_at_display || formatDateDisplay(item.reviewed_at, state.lang);
-        card.appendChild(
-          makeEl(
-            "div",
-            "border-t border-clay-border/80 pt-3 text-xs text-ink-muted",
-            `${state.i18n.fields.reviewed_at}: ${reviewedText}`
-          )
-        );
-      }
-
-      listEl.appendChild(card);
+      listEl.appendChild(renderApplicationCard(item, state.lang, state.i18n));
     });
   }
 
@@ -562,19 +590,36 @@ function initAdminWorkshopReview() {
 
   async function loadTab(statusKey) {
     showBanner("", false);
-    state.status = statusKey;
-    updateTabsAndCounts();
+    if (state.tabAbortController) {
+      state.tabAbortController.abort();
+    }
+    const controller = new AbortController();
+    state.tabAbortController = controller;
+    const requestId = ++state.tabRequestId;
+
     try {
       const response = await apiFetch(
-        `/api/admin/workshop-applications?status=${encodeURIComponent(statusKey)}`
+        `/api/admin/workshop-applications?status=${encodeURIComponent(statusKey)}`,
+        { signal: controller.signal }
       );
+      if (requestId !== state.tabRequestId) {
+        return;
+      }
+      state.status = statusKey;
       state.items = Array.isArray(response.data) ? response.data : [];
       if (response.meta && response.meta.counts) {
         state.counts = response.meta.counts;
       }
       updateTabsAndCounts();
+      syncUrlAndLangSwitcher(statusKey);
       renderApplications();
     } catch (error) {
+      if (
+        requestId !== state.tabRequestId ||
+        (error instanceof DOMException && error.name === "AbortError")
+      ) {
+        return;
+      }
       const message =
         error instanceof ApiClientError && error.message
           ? error.message
@@ -664,8 +709,9 @@ function initAdminWorkshopReview() {
       if (!appId) {
         return;
       }
+      const card = approveBtn.closest("[data-application-card]");
       showBanner("", false);
-      approveBtn.disabled = true;
+      setCardBusy(card, true);
       approveBtn.textContent = state.i18n.actions.approving;
       try {
         const response = await apiFetch(
@@ -681,7 +727,7 @@ function initAdminWorkshopReview() {
         });
         applyUpdatedResult(resultData, msg);
       } catch (error) {
-        approveBtn.disabled = false;
+        setCardBusy(card, false);
         approveBtn.textContent = state.i18n.actions.approve;
         const msg =
           error instanceof ApiClientError && error.message
@@ -699,6 +745,7 @@ function initAdminWorkshopReview() {
     }
     event.preventDefault();
     const appId = form.getAttribute("data-reject-form") || "";
+    const card = form.closest("[data-application-card]");
     const textarea = form.querySelector("textarea[name='reason']");
     const errorEl = form.querySelector(`[data-reject-error="${appId}"]`);
     const submitBtn = form.querySelector(`[data-reject-submit="${appId}"]`);
@@ -713,7 +760,10 @@ function initAdminWorkshopReview() {
       textarea.classList.remove("form-input-error");
     }
 
-    if (trimmedReason.length < 5) {
+    if (
+      trimmedReason.length < _MIN_REJECTION_REASON_LEN ||
+      trimmedReason.length > _MAX_REJECTION_REASON_LEN
+    ) {
       if (textarea instanceof HTMLTextAreaElement) {
         textarea.classList.add("form-input-error");
         textarea.focus();
@@ -725,8 +775,8 @@ function initAdminWorkshopReview() {
       return;
     }
 
+    setCardBusy(card, true);
     if (submitBtn instanceof HTMLButtonElement) {
-      submitBtn.disabled = true;
       submitBtn.textContent = state.i18n.actions.rejecting;
     }
     showBanner("", false);
@@ -744,8 +794,8 @@ function initAdminWorkshopReview() {
       const msg = formatMessage(state.i18n.messages.rejected_success, { code: appCode });
       applyUpdatedResult(resultData, msg);
     } catch (error) {
+      setCardBusy(card, false);
       if (submitBtn instanceof HTMLButtonElement) {
-        submitBtn.disabled = false;
         submitBtn.textContent = state.i18n.actions.confirm_reject;
       }
       if (error instanceof ApiClientError && error.fieldErrors && error.fieldErrors.reason) {

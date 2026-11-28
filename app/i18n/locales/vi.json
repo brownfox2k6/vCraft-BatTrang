@@ -214,7 +214,7 @@
       "review_failed": "Không thể xử lý kiểm duyệt hồ sơ. Vui lòng thử lại."
     },
     "errors": {
-      "reason_invalid": "Vui lòng nhập lý do từ chối tối thiểu 5 ký tự.",
+      "reason_invalid": "Vui lòng nhập lý do từ chối từ 5 đến 2000 ký tự.",
       "not_found": "Không tìm thấy hồ sơ xưởng yêu cầu.",
       "already_reviewed": "Hồ sơ này đã được kiểm duyệt trước đó.",
       "invalid_status": "Trạng thái lọc hồ sơ không hợp lệ."

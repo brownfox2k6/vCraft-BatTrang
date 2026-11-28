@@ -149,6 +149,14 @@ def test_list_workshop_applications_enforces_rbac_status_filter_counts_and_media
         password="ArtisanPassword1",
     )
 
+    _seed_user(
+        clean_auth_db,
+        email="artisan-role@battrang.vn",
+        full_name="Nghệ nhân Vai trò",
+        role=UserRole.ARTISAN,
+        password="ArtisanPassword1",
+    )
+
     clock = MutableClock()
     with make_client(media_root=str(tmp_path), clock=clock) as public_client:
         pending_app = _submit_application(
@@ -214,9 +222,12 @@ def test_list_workshop_applications_enforces_rbac_status_filter_counts_and_media
     with make_client(media_root=str(tmp_path)) as admin_client:
         _login(admin_client, email="admin@battrang.vn", password="AdminPassword1")
 
-        invalid_status = admin_client.get("/api/admin/workshop-applications?status=unknown")
-        assert invalid_status.status_code == 422
-        assert invalid_status.json()["error"]["code"] == "VALIDATION_ERROR"
+        for bad_status in ("", "unknown"):
+            invalid_status = admin_client.get(
+                f"/api/admin/workshop-applications?status={bad_status}"
+            )
+            assert invalid_status.status_code == 422
+            assert invalid_status.json()["error"]["code"] == "VALIDATION_ERROR"
 
         pending_resp = admin_client.get("/api/admin/workshop-applications?status=pending")
         assert pending_resp.status_code == 200
@@ -276,6 +287,14 @@ def test_approve_application_activates_artisan_creates_workshop_and_blocks_dupli
         password="BuyerPassword1",
     )
 
+    _seed_user(
+        clean_auth_db,
+        email="artisan-role@battrang.vn",
+        full_name="Nghệ nhân Vai trò",
+        role=UserRole.ARTISAN,
+        password="ArtisanPassword1",
+    )
+
     clock = MutableClock()
     with make_client(media_root=str(tmp_path), clock=clock) as public_client:
         app_one = _submit_application(
@@ -329,6 +348,14 @@ def test_approve_application_activates_artisan_creates_workshop_and_blocks_dupli
         buyer_forbidden = buyer_client.post(f"/api/admin/workshop-applications/{app_id}/approve")
         assert buyer_forbidden.status_code == 403
         assert buyer_forbidden.json()["error"]["code"] == "FORBIDDEN"
+
+    with make_client(media_root=str(tmp_path)) as role_artisan_client:
+        _login(role_artisan_client, email="artisan-role@battrang.vn", password="ArtisanPassword1")
+        artisan_forbidden = role_artisan_client.post(
+            f"/api/admin/workshop-applications/{app_id}/approve"
+        )
+        assert artisan_forbidden.status_code == 403
+        assert artisan_forbidden.json()["error"]["code"] == "FORBIDDEN"
 
     # Artisan cannot log in before Admin approval
     with make_client(media_root=str(tmp_path)) as artisan_client:
@@ -431,6 +458,20 @@ def test_reject_workshop_application_requires_reason_logs_audit_and_keeps_artisa
         role=UserRole.ADMIN,
         password="AdminPassword1",
     )
+    _seed_user(
+        clean_auth_db,
+        email="buyer@battrang.vn",
+        full_name="Khách Hàng",
+        role=UserRole.BUYER,
+        password="BuyerPassword1",
+    )
+    _seed_user(
+        clean_auth_db,
+        email="artisan@battrang.vn",
+        full_name="Nghệ nhân",
+        role=UserRole.ARTISAN,
+        password="ArtisanPassword1",
+    )
 
     with make_client(media_root=str(tmp_path)) as public_client:
         app_payload = _submit_application(
@@ -442,11 +483,24 @@ def test_reject_workshop_application_requires_reason_logs_audit_and_keeps_artisa
 
     app_id = str(app_payload["id"])
 
+    for role_email, role_pass in (
+        ("buyer@battrang.vn", "BuyerPassword1"),
+        ("artisan@battrang.vn", "ArtisanPassword1"),
+    ):
+        with make_client(media_root=str(tmp_path)) as role_client:
+            _login(role_client, email=role_email, password=role_pass)
+            forbidden = role_client.post(
+                f"/api/admin/workshop-applications/{app_id}/reject",
+                json={"reason": "Lý do không hợp lệ từ role khác."},
+            )
+            assert forbidden.status_code == 403
+            assert forbidden.json()["error"]["code"] == "FORBIDDEN"
+
     with make_client(media_root=str(tmp_path)) as admin_client:
         _login(admin_client, email="admin@battrang.vn", password="AdminPassword1")
 
-        # Empty or < 5-char reasons return 422
-        for bad_reason in ("", "   ", "abc"):
+        # Empty, < 5-char, or > 2000-char reasons return 422
+        for bad_reason in ("", "   ", "abc", "x" * 2001):
             bad_resp = admin_client.post(
                 f"/api/admin/workshop-applications/{app_id}/reject",
                 json={"reason": bad_reason},
