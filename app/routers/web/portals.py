@@ -12,6 +12,7 @@ from app.i18n.formatting import format_datetime
 from app.models.auth import UserRole
 from app.routers.dependencies import (
     get_admin_workshop_review_service,
+    get_admin_workshop_service,
     get_request_lang,
     get_templates,
 )
@@ -20,11 +21,16 @@ from app.services.admin_workshop_review_service import (
     AdminWorkshopApplicationItem,
     AdminWorkshopReviewService,
 )
+from app.services.admin_workshop_service import (
+    AdminWorkshopItem,
+    AdminWorkshopService,
+)
 from app.services.auth_service import AuthenticatedUser
 
 router = APIRouter(tags=["web-portals"])
 
 _VALID_STATUS_FILTERS: frozenset[str] = frozenset({"pending", "approved", "rejected", "all"})
+_VALID_WORKSHOP_STATUS_FILTERS: frozenset[str] = frozenset({"all", "active", "locked"})
 
 
 def build_admin_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, object]]:
@@ -39,6 +45,11 @@ def build_admin_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, objec
             "label": translate("portals.admin.nav_approvals", lang),
             "href": "/quan-tri/ho-so-cho-duyet",
             "active": active_href == "/quan-tri/ho-so-cho-duyet",
+        },
+        {
+            "label": translate("portals.admin.nav_workshops", lang),
+            "href": "/quan-tri/ho-gia-dinh",
+            "active": active_href == "/quan-tri/ho-gia-dinh",
         },
     ]
 
@@ -203,6 +214,118 @@ def admin_workshop_applications_page(
             "initial_status": normalized_status,
             "counts": counts,
             "applications": applications,
+            "bootstrap_payload": bootstrap_payload,
+        },
+    )
+
+
+def _serialize_workshop_item(item: AdminWorkshopItem, lang: Lang) -> dict[str, object]:
+    payload = item.model_dump(mode="json")
+    payload["created_at_display"] = format_datetime(item.created_at, lang)
+    payload["locked_at_display"] = format_datetime(item.locked_at, lang) if item.locked_at else None
+    return payload
+
+
+@router.get("/quan-tri/ho-gia-dinh", response_class=HTMLResponse)
+def admin_workshops_page(
+    request: Request,
+    admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
+    workshop_service: Annotated[AdminWorkshopService, Depends(get_admin_workshop_service)],
+    templates: Annotated[Jinja2Templates, Depends(get_templates)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+    q: Annotated[str | None, Query()] = None,
+    status: Annotated[str, Query()] = "all",
+) -> HTMLResponse:
+    """Render the Admin household workshop provisioning and lock management dashboard."""
+    normalized_status = status.strip().lower()
+    if normalized_status not in _VALID_WORKSHOP_STATUS_FILTERS:
+        normalized_status = "all"
+    cleaned_q = " ".join((q or "").split())
+
+    workshops, counts = workshop_service.list_workshops(
+        q=cleaned_q or None,
+        status_filter=normalized_status,
+    )
+    bootstrap_payload = {
+        "lang": lang,
+        "q": cleaned_q,
+        "status": normalized_status,
+        "counts": counts.model_dump(mode="json"),
+        "items": [_serialize_workshop_item(item, lang) for item in workshops],
+        "i18n": {
+            "statusLabels": {
+                "active": translate("admin_workshops.status.active", lang),
+                "locked": translate("admin_workshops.status.locked", lang),
+            },
+            "emptyMessages": {
+                "all": translate("admin_workshops.empty.all", lang),
+                "active": translate("admin_workshops.empty.active", lang),
+                "locked": translate("admin_workshops.empty.locked", lang),
+            },
+            "originLabels": {
+                "direct": translate("admin_workshops.origin.direct", lang),
+                "application": translate("admin_workshops.origin.application", lang),
+            },
+            "badges": {
+                "verified": translate("admin_workshops.badges.verified", lang),
+            },
+            "fields": {
+                "artisan": translate("admin_workshops.fields.artisan", lang),
+                "email": translate("admin_workshops.fields.email", lang),
+                "phone": translate("admin_workshops.fields.phone", lang),
+                "address": translate("admin_workshops.fields.address", lang),
+                "slug": translate("admin_workshops.fields.slug", lang),
+                "created_at": translate("admin_workshops.fields.created_at", lang),
+                "locked_at": translate("admin_workshops.fields.locked_at", lang),
+                "locked_reason": translate("admin_workshops.fields.locked_reason", lang),
+            },
+            "actions": {
+                "lock_toggle": translate("admin_workshops.actions.lock_toggle", lang),
+                "confirm_lock": translate("admin_workshops.actions.confirm_lock", lang),
+                "locking": translate("admin_workshops.actions.locking", lang),
+                "cancel_lock": translate("admin_workshops.actions.cancel_lock", lang),
+                "unlock": translate("admin_workshops.actions.unlock", lang),
+                "unlocking": translate("admin_workshops.actions.unlocking", lang),
+                "copy_credentials": translate("admin_workshops.actions.copy_credentials", lang),
+                "copied": translate("admin_workshops.actions.copied", lang),
+            },
+            "provision": {
+                "submit": translate("admin_workshops.provision.submit", lang),
+                "submitting": translate("admin_workshops.provision.submitting", lang),
+            },
+            "handover": {
+                "auto_badge": translate("admin_workshops.handover.auto_badge", lang),
+                "custom_badge": translate("admin_workshops.handover.custom_badge", lang),
+            },
+            "lockForm": {
+                "reason_label": translate("admin_workshops.lock_form.reason_label", lang),
+                "reason_placeholder": translate(
+                    "admin_workshops.lock_form.reason_placeholder", lang
+                ),
+                "reason_hint": translate("admin_workshops.lock_form.reason_hint", lang),
+            },
+            "messages": {
+                "provision_success": translate("admin_workshops.messages.provision_success", lang),
+                "lock_success": translate("admin_workshops.messages.lock_success", lang),
+                "unlock_success": translate("admin_workshops.messages.unlock_success", lang),
+                "load_failed": translate("admin_workshops.messages.load_failed", lang),
+                "action_failed": translate("admin_workshops.messages.action_failed", lang),
+            },
+        },
+    }
+
+    return templates.TemplateResponse(
+        request=request,
+        name="admin/workshops.html",
+        context={
+            "page_title": translate("admin_workshops.page_title", lang),
+            "workspace_role_label": translate("portals.admin.role_label", lang),
+            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/ho-gia-dinh"),
+            "portal_user": admin,
+            "initial_q": cleaned_q,
+            "initial_status": normalized_status,
+            "counts": counts,
+            "workshops": workshops,
             "bootstrap_payload": bootstrap_payload,
         },
     )

@@ -145,9 +145,11 @@
       "role_label": "Management Board",
       "nav_overview": "Village Overview",
       "nav_approvals": "Workshop Approvals",
+      "nav_workshops": "Workshop Management",
       "heading": "Bát Tràng Management Board Portal",
       "lead": "Verify artisan workshops, coordinate multi-workshop quote requests, and review system audit logs.",
       "open_approvals_cta": "Open Pending Queue",
+      "open_workshops_cta": "Manage & Provision Workshops",
       "summary_pending": "Pending Applications",
       "summary_approved": "Approved Workshops",
       "summary_rejected": "Rejected Applications"
@@ -231,6 +233,112 @@
       "not_found": "The requested workshop application was not found.",
       "already_reviewed": "This application has already been reviewed.",
       "invalid_status": "Invalid application status filter."
+    }
+  },
+  "admin_workshops": {
+    "page_title": "Workshop Management",
+    "eyebrow": "Household Administration",
+    "heading": "Ceramic Workshops & Artisan Accounts",
+    "lead": "Directly provision artisan households in Bát Tràng Commune, Hanoi, search verified workshops, and lock or unlock accounts with immediate session revocation.",
+    "search_label": "Search workshops or artisans",
+    "search_placeholder": "Search by workshop name, artisan, email, or slug...",
+    "search_submit": "Search",
+    "tabs": {
+      "all": "All",
+      "active": "Active",
+      "locked": "Locked"
+    },
+    "empty": {
+      "all": "No workshops match the current filter.",
+      "active": "No active workshops match your search.",
+      "locked": "No workshops are currently locked."
+    },
+    "status": {
+      "active": "Active",
+      "locked": "Locked"
+    },
+    "origin": {
+      "direct": "Direct Provision",
+      "application": "Via Application"
+    },
+    "badges": {
+      "verified": "Verified Workshop"
+    },
+    "fields": {
+      "artisan": "Artisan / Owner",
+      "email": "Sign-in Email",
+      "phone": "Contact Phone",
+      "address": "Workshop Address",
+      "slug": "Workshop URL Slug",
+      "created_at": "Created At",
+      "locked_at": "Locked At",
+      "locked_reason": "Lock Reason"
+    },
+    "actions": {
+      "open_provision": "Provision Workshop Account",
+      "lock_toggle": "Lock Account",
+      "confirm_lock": "Confirm Lock & Revoke Sessions",
+      "locking": "Locking...",
+      "cancel_lock": "Cancel",
+      "unlock": "Unlock Account",
+      "unlocking": "Unlocking...",
+      "copy_credentials": "Copy Login Credentials",
+      "copied": "Copied",
+      "dismiss_banner": "Dismiss Handover Notice"
+    },
+    "provision": {
+      "title": "Direct Workshop Account Provisioning",
+      "subtitle": "Create an active Artisan account and Verified Workshop in a single step without requiring a prior registration application.",
+      "close_aria": "Close workshop provisioning modal",
+      "artisan_name_label": "Master Artisan / Owner Name",
+      "artisan_name_placeholder": "Nguyen Van Minh",
+      "email_label": "Sign-in Email",
+      "email_placeholder": "minh.ceramic@battrang.vn",
+      "phone_label": "Contact Phone",
+      "phone_placeholder": "0912 345 678",
+      "name_vi_label": "Workshop Name (Vietnamese)",
+      "name_vi_placeholder": "Xưởng Gốm Men Lam Minh Tâm",
+      "name_en_label": "Workshop Name (English, optional)",
+      "name_en_placeholder": "Minh Tam Cobalt Ceramic Workshop",
+      "address_vi_label": "Workshop Address",
+      "address_vi_placeholder": "Hamlet 3, Bát Tràng Commune, Hanoi",
+      "opening_hours_label": "Opening Hours",
+      "opening_hours_placeholder": "08:00 - 17:30",
+      "history_vi_label": "Household Craft Heritage & Story",
+      "history_vi_placeholder": "Describe family pottery heritage, signature glazes, and kiln tradition...",
+      "has_experience_label": "Offers hands-on pottery wheel or glazing experience for visitors",
+      "initial_password_label": "Initial Password (leave blank to auto-generate)",
+      "initial_password_placeholder": "Leave blank to auto-generate a strong ≥ 12-character password",
+      "initial_password_hint": "If provided manually, requires at least 8 characters with letters and digits. Leaving this blank generates a random ≥ 12-character password displayed once only.",
+      "submit": "Create Artisan Account & Workshop",
+      "submitting": "Creating...",
+      "cancel": "Cancel"
+    },
+    "handover": {
+      "eyebrow": "One-Time Credential Handover",
+      "heading": "Artisan Account & Verified Workshop Created",
+      "warning": "Copy or record this password immediately to hand over to the artisan. It cannot be retrieved again once dismissed.",
+      "email_label": "Sign-in Email",
+      "password_label": "Initial Password",
+      "auto_badge": "Auto-generated",
+      "custom_badge": "Board-assigned"
+    },
+    "lock_form": {
+      "reason_label": "Lock Reason (optional)",
+      "reason_placeholder": "e.g., Temporary suspension for certificate verification or quality compliance review...",
+      "reason_hint": "Confirming immediately revokes all active sessions held by this Artisan."
+    },
+    "messages": {
+      "provision_success": "Provisioned account {email} and activated workshop {slug}.",
+      "lock_success": "Locked workshop {slug} and immediately revoked {revoked} active session(s).",
+      "unlock_success": "Unlocked workshop {slug}. The artisan can sign in again.",
+      "load_failed": "Unable to load workshops right now. Please try again.",
+      "action_failed": "Unable to complete the workshop management action. Please try again."
+    },
+    "errors": {
+      "invalid_status": "Invalid workshop status filter.",
+      "not_found": "The requested workshop was not found.",
+      "reason_too_long": "Lock reason must not exceed 255 characters."
     }
   },
   "media": {

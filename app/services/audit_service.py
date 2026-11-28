@@ -22,6 +22,9 @@ class AuditAction(StrEnum):
     WORKSHOP_APPLICATION_SUBMITTED = "workshop_application.submitted"
     WORKSHOP_APPLICATION_APPROVED = "workshop_application.approved"
     WORKSHOP_APPLICATION_REJECTED = "workshop_application.rejected"
+    WORKSHOP_PROVISIONED = "workshop.provisioned"
+    WORKSHOP_LOCKED = "workshop.locked"
+    WORKSHOP_UNLOCKED = "workshop.unlocked"
 
 
 class AuditLogEntry(BaseModel):

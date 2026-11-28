@@ -18,6 +18,7 @@ from app.repositories.media_repository import MediaRepository
 from app.repositories.workshop_application_repository import WorkshopApplicationRepository
 from app.repositories.workshop_repository import WorkshopRepository
 from app.services.admin_workshop_review_service import AdminWorkshopReviewService
+from app.services.admin_workshop_service import AdminWorkshopService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthError, AuthService, RateLimitExceededAuthError
 from app.services.media_service import MediaService
@@ -121,6 +122,22 @@ def get_admin_workshop_review_service(
         workshop_repository=WorkshopRepository(db),
         auth_repository=AuthRepository(db),
         media_repository=MediaRepository(db),
+        audit_service=build_audit_service(db, clock=clock),
+        clock=clock,
+    )
+
+
+def get_admin_workshop_service(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> AdminWorkshopService:
+    """Build AdminWorkshopService wired with request DB session, hasher, clock, and audit log."""
+    clock: Callable[[], datetime] = request.app.state.clock
+    password_hasher: Argon2PasswordHasher = request.app.state.password_hasher
+    return AdminWorkshopService(
+        workshop_repository=WorkshopRepository(db),
+        auth_repository=AuthRepository(db),
+        password_hasher=password_hasher,
         audit_service=build_audit_service(db, clock=clock),
         clock=clock,
     )
