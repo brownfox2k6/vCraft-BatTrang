@@ -13,10 +13,12 @@
   {% set portal_label = t("nav.admin_portal") if current_user and current_user.role == "admin" else (t("nav.artisan_portal") if current_user and current_user.role == "artisan" else "") %}
 
   <header class="sticky top-0 z-40 border-b border-clay-border/80 bg-cream/95 backdrop-blur-md">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-2.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-8">
-      {% include "partials/brand_mark.html" %}
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-3.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4 xl:gap-6 lg:px-8">
+      <div class="flex items-center lg:justify-self-start">
+        {% include "partials/brand_mark.html" %}
+      </div>
 
-      <nav class="hidden xl:flex items-center gap-8" aria-label="{{ t('nav.primary_aria') }}">
+      <nav class="hidden lg:flex items-center justify-center gap-4 xl:gap-7" aria-label="{{ t('nav.primary_aria') }}">
         {% for item in primary_nav %}
           <a
             href="{{ item.href }}"
@@ -28,39 +30,19 @@
         {% endfor %}
       </nav>
 
-      <div class="hidden xl:flex items-center gap-3">
-        {% include "partials/lang_switcher.html" %}
-        {% include "partials/theme_toggle.html" %}
-        {% if current_user %}
-          {% if portal_href %}
-            <a
-              href="{{ portal_href }}"
-              title="{{ current_user.full_name }}"
-              class="inline-flex shrink-0 items-center rounded-lg border border-cobalt/25 bg-cobalt-soft px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-cobalt transition-colors hover:bg-cobalt/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
-            >
-              {{ portal_label }}
-            </a>
-          {% else %}
-            <span class="max-w-44 truncate whitespace-nowrap shrink-0 text-sm font-semibold text-cobalt">
-              {{ current_user.full_name }}
-            </span>
+      <div class="flex items-center justify-end gap-2 sm:gap-2.5 lg:justify-self-end">
+        <div class="hidden lg:flex items-center gap-2 xl:gap-2.5">
+          {% if not current_user %}
+            <a href="/dang-nhap" class="btn-secondary h-10 px-3.5 py-0 xl:px-4">{{ t("nav.login") }}</a>
           {% endif %}
-          <form action="/dang-xuat" method="post" data-logout-form class="shrink-0">
-            {{ csrf_input() }}
-            <button type="submit" class="btn-secondary">{{ t("nav.logout") }}</button>
-          </form>
-        {% else %}
-          <a href="/dang-nhap" class="btn-secondary">{{ t("nav.login") }}</a>
-        {% endif %}
-        <a href="/yeu-cau-bao-gia/tao" class="btn-primary">{{ t("nav.rfq_cta") }}</a>
-      </div>
+          <a href="/yeu-cau-bao-gia/tao" class="btn-primary h-10 px-3.5 py-0 xl:px-4">{{ t("nav.rfq_cta") }}</a>
+        </div>
 
-      <div class="flex xl:hidden items-center gap-1 sm:gap-2">
-        {% include "partials/lang_switcher.html" %}
-        {% include "partials/theme_toggle.html" %}
+        {% include "partials/account_menu.html" %}
+
         <button
           type="button"
-          class="icon-btn"
+          class="icon-btn lg:hidden"
           data-drawer-toggle="mobile-nav"
           aria-controls="mobile-nav"
           aria-expanded="false"
@@ -75,7 +57,7 @@
       id="mobile-nav"
       data-drawer="mobile-nav"
       hidden
-      class="xl:hidden border-t border-b border-clay-border bg-cream px-4 pb-5 pt-3 shadow-lg"
+      class="lg:hidden border-t border-b border-clay-border bg-cream px-4 pb-5 pt-3 shadow-lg"
     >
       <nav class="flex flex-col gap-1" aria-label="{{ t('nav.mobile_aria') }}">
         {% for item in primary_nav %}
@@ -90,16 +72,11 @@
       </nav>
       <div class="mt-4 flex flex-col gap-2.5 border-t border-clay-border pt-4 sm:flex-row sm:items-center">
         {% if current_user %}
-          <p class="px-1 text-sm font-semibold text-cobalt sm:mr-auto">{{ current_user.full_name }}</p>
           {% if portal_href %}
             <a href="{{ portal_href }}" class="btn-secondary w-full justify-center bg-cobalt-soft/70 sm:w-auto">
               {{ portal_label }}
             </a>
           {% endif %}
-          <form action="/dang-xuat" method="post" data-logout-form class="w-full sm:w-auto">
-            {{ csrf_input() }}
-            <button type="submit" class="btn-secondary w-full justify-center">{{ t("nav.logout") }}</button>
-          </form>
         {% else %}
           <a href="/dang-nhap" class="btn-secondary w-full justify-center">{{ t("nav.login") }}</a>
         {% endif %}

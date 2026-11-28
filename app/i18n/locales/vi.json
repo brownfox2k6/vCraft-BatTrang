@@ -15,8 +15,15 @@
     "news": "Tin làng nghề",
     "login": "Đăng nhập",
     "logout": "Đăng xuất",
-    "admin_portal": "Quản trị",
-    "artisan_portal": "Quản lý xưởng",
+    "admin_portal": "Trang quản trị",
+    "artisan_portal": "Không gian Nghệ nhân",
+    "account_menu_aria": "Menu tài khoản và cài đặt",
+    "preferences_menu_aria": "Menu ngôn ngữ và giao diện",
+    "language_label": "Ngôn ngữ",
+    "appearance_label": "Giao diện",
+    "role_buyer": "Khách hàng",
+    "role_artisan": "Nghệ nhân",
+    "role_admin": "Ban Quản lý",
     "rfq_cta": "Yêu cầu báo giá"
   },
   "lang": {

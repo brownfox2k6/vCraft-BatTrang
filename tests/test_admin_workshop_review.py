@@ -681,11 +681,17 @@ def test_public_header_portal_links_workspace_logout_and_typography_consistency(
         _login(admin_client, email="admin@battrang.vn", password="AdminPassword1")
         home_admin = admin_client.get("/")
         assert home_admin.status_code == 200
+        assert 'data-dropdown-toggle="account-menu"' in home_admin.text
+        assert 'id="account-menu-panel"' in home_admin.text
         assert 'href="/quan-tri"' in home_admin.text
         assert 'href="/nghe-nhan"' not in home_admin.text
+        assert "data-theme-toggle" in home_admin.text
+        assert 'action="/lang"' in home_admin.text
 
         overview_resp = admin_client.get("/quan-tri")
         assert overview_resp.status_code == 200
+        assert 'data-dropdown-toggle="account-menu"' in overview_resp.text
+        assert 'id="account-menu-panel"' in overview_resp.text
         assert "text-2xl font-bold text-cobalt sm:text-3xl" in overview_resp.text
         assert "text-sm leading-relaxed text-ink-muted sm:text-base" in overview_resp.text
         assert 'action="/dang-xuat"' in overview_resp.text

@@ -15,8 +15,15 @@
     "news": "Village News",
     "login": "Sign in",
     "logout": "Sign out",
-    "admin_portal": "Admin",
-    "artisan_portal": "Workshop",
+    "admin_portal": "Admin Portal",
+    "artisan_portal": "Artisan Workspace",
+    "account_menu_aria": "Account and preferences menu",
+    "preferences_menu_aria": "Language and appearance menu",
+    "language_label": "Language",
+    "appearance_label": "Appearance",
+    "role_buyer": "Buyer",
+    "role_artisan": "Artisan",
+    "role_admin": "Management Board",
     "rfq_cta": "Request a Quote"
   },
   "lang": {

@@ -29,21 +29,6 @@
       </div>
 
       <div class="mt-8 space-y-3 border-t border-clay-border/80 pt-4">
-        {% if current_user %}
-          <div class="rounded-xl border border-clay-border/70 bg-surface/80 px-3.5 py-2.5">
-            <p class="truncate text-sm font-semibold text-cobalt">{{ current_user.full_name }}</p>
-            <p class="truncate text-xs text-ink-muted">{{ current_user.email }}</p>
-          </div>
-          <form action="/dang-xuat" method="post" data-logout-form>
-            {{ csrf_input() }}
-            <button
-              type="submit"
-              class="workspace-nav-link w-full text-left text-terracotta hover:bg-terracotta-soft/70 hover:text-terracotta"
-            >
-              <span>{{ t("nav.logout") }}</span>
-            </button>
-          </form>
-        {% endif %}
         <p class="px-3.5 font-display text-sm italic leading-relaxed text-terracotta/90">
           {{ t("site.tagline") }}
         </p>
@@ -110,10 +95,10 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-3 shrink-0">
-          {% include "partials/lang_switcher.html" %}
-          {% include "partials/theme_toggle.html" %}
+        <div class="flex items-center gap-2.5 shrink-0">
           {% block workspace_actions %}{% endblock %}
+          {% set in_workspace = true %}
+          {% include "partials/account_menu.html" %}
         </div>
       </header>
 

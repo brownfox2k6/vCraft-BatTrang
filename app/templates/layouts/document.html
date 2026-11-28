@@ -31,8 +31,8 @@
 
   {% block document_body %}{% endblock %}
 
-  <script type="module" src="/static/js/theme.js" defer></script>
-  <script type="module" src="/static/js/layout.js" defer></script>
+  <script type="module" src="{{ static_url('/static/js/theme.js') }}" defer></script>
+  <script type="module" src="{{ static_url('/static/js/layout.js') }}" defer></script>
   {% block scripts_extra %}{% endblock %}
 </body>
 </html>
