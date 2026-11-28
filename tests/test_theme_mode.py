@@ -70,9 +70,11 @@ def test_compiled_stylesheet_defines_semantic_surface_and_dark_palette_tokens(
         "#bfb4a6",
         "#3b332a",
         ".theme-transition",
+        ".theme-view-transition",
         "prefers-reduced-motion:no-preference",
     ):
         assert dark_token in css
 
-    # White text on cobalt stays #fff in both themes and never transitions.
-    assert "--color-on-cobalt" not in css.split(".theme-transition{", 1)[1].split("}", 1)[0]
+    # Avoid Safari/WebKit @property custom-property transitions that fall back to currentColor.
+    assert "@property --color-" not in css
+    assert "--color-on-cobalt" not in css.split(".theme-transition", 1)[1].split("}", 1)[0]

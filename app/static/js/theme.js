@@ -1,14 +1,19 @@
 /**
  * Light / Dark mode controller syncing localStorage, prefers-color-scheme, and toggle controls.
+ * Uses document.startViewTransition() for artifact-free full-frame crossfades, falling back to
+ * standard CSS property transitions on browsers without View Transition support.
  */
 
 const STORAGE_KEY = "vcraft-theme";
 const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
-const TRANSITION_CLASS = "theme-transition";
-const TRANSITION_FALLBACK_MS = 500;
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const VIEW_TRANSITION_CLASS = "theme-view-transition";
+const FALLBACK_TRANSITION_CLASS = "theme-transition";
+const FALLBACK_CLEANUP_MS = 280;
 
-let transitionTimerId = null;
-let transitionToken = 0;
+let fallbackTimerId = null;
+let fallbackToken = 0;
+let activeViewTransition = null;
 
 function getStoredTheme() {
   try {
@@ -35,65 +40,68 @@ function resolveInitialDark(mediaQuery) {
   return mediaQuery.matches;
 }
 
-function finishTransition(token) {
-  if (token !== transitionToken) {
-    return;
-  }
-  if (transitionTimerId !== null) {
-    window.clearTimeout(transitionTimerId);
-    transitionTimerId = null;
-  }
-  document.documentElement.classList.remove(TRANSITION_CLASS);
-}
-
-function scheduleTransitionCleanup(root, token) {
-  if (transitionTimerId !== null) {
-    window.clearTimeout(transitionTimerId);
-  }
-  transitionTimerId = window.setTimeout(() => {
-    finishTransition(token);
-  }, TRANSITION_FALLBACK_MS);
-
-  window.requestAnimationFrame(() => {
-    if (token !== transitionToken || typeof root.getAnimations !== "function") {
-      return;
-    }
-    const colorAnims = root
-      .getAnimations({ subtree: false })
-      .filter(
-        (anim) =>
-          typeof anim.transitionProperty === "string" &&
-          anim.transitionProperty.startsWith("--color-")
-      );
-    Promise.allSettled(colorAnims.map((anim) => anim.finished)).then(() => {
-      if (token !== transitionToken) {
-        return;
-      }
-      window.requestAnimationFrame(() => finishTransition(token));
-    });
+function applyDomTheme(isDark) {
+  const root = document.documentElement;
+  root.classList.toggle("dark", isDark);
+  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(isDark));
   });
 }
 
 function applyTheme(isDark, { animate = false } = {}) {
   const root = document.documentElement;
-  let token = transitionToken;
-  if (animate) {
-    token = ++transitionToken;
-    if (!root.classList.contains(TRANSITION_CLASS)) {
-      root.classList.add(TRANSITION_CLASS);
-      // Force style flush once before toggling .dark so :root transitions start from previous palette.
-      void root.offsetWidth;
+  const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches;
+
+  if (!animate || reducedMotion) {
+    if (activeViewTransition) {
+      activeViewTransition.skipTransition();
+      activeViewTransition = null;
     }
+    root.classList.remove(VIEW_TRANSITION_CLASS, FALLBACK_TRANSITION_CLASS);
+    applyDomTheme(isDark);
+    return;
   }
 
-  root.classList.toggle("dark", isDark);
-  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-    button.setAttribute("aria-pressed", String(isDark));
-  });
-
-  if (animate) {
-    scheduleTransitionCleanup(root, token);
+  if (typeof document.startViewTransition === "function") {
+    if (activeViewTransition) {
+      activeViewTransition.skipTransition();
+      activeViewTransition = null;
+    }
+    root.classList.remove(FALLBACK_TRANSITION_CLASS);
+    root.classList.add(VIEW_TRANSITION_CLASS);
+    const transition = document.startViewTransition(() => {
+      applyDomTheme(isDark);
+    });
+    activeViewTransition = transition;
+    // Silence AbortError rejections when rapid clicks invoke skipTransition().
+    transition.ready.catch(() => {});
+    transition.updateCallbackDone.catch(() => {});
+    transition.finished
+      .catch(() => {})
+      .finally(() => {
+        if (activeViewTransition === transition) {
+          activeViewTransition = null;
+          root.classList.remove(VIEW_TRANSITION_CLASS);
+        }
+      });
+    return;
   }
+
+  const token = ++fallbackToken;
+  if (fallbackTimerId !== null) {
+    window.clearTimeout(fallbackTimerId);
+  }
+  if (!root.classList.contains(FALLBACK_TRANSITION_CLASS)) {
+    root.classList.add(FALLBACK_TRANSITION_CLASS);
+    void root.offsetWidth;
+  }
+  applyDomTheme(isDark);
+  fallbackTimerId = window.setTimeout(() => {
+    if (token === fallbackToken) {
+      root.classList.remove(FALLBACK_TRANSITION_CLASS);
+      fallbackTimerId = null;
+    }
+  }, FALLBACK_CLEANUP_MS);
 }
 
 function initThemeToggle() {
