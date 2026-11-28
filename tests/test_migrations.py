@@ -71,6 +71,8 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
         "cover_media_id",
         "is_verified",
         "is_active",
+        "locked_reason",
+        "locked_at",
     }.issubset(_column_names(test_database_url, "workshops"))
     assert {
         "workshop_id",
@@ -94,6 +96,8 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
         "cover_media_id",
         "is_verified",
         "is_active",
+        "locked_reason",
+        "locked_at",
     }.issubset(_column_names(test_database_url, "workshops"))
     assert {
         "workshop_id",

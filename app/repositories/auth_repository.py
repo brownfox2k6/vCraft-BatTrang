@@ -97,6 +97,13 @@ class AuthRepository:
         """Delete any session matching the given token hash."""
         self._session.execute(delete(UserSession).where(UserSession.token_hash == token_hash))
 
+    def delete_sessions_for_user(self, user_id: uuid.UUID) -> int:
+        """Delete all active sessions belonging to a user and return the revoked count."""
+        deleted_ids = self._session.scalars(
+            delete(UserSession).where(UserSession.user_id == user_id).returning(UserSession.id)
+        ).all()
+        return len(deleted_ids)
+
     def count_recent_attempts(self, scope_key: str, window_start: datetime) -> int:
         """Count failed login attempts for a scope key within the active window."""
         count = self._session.scalar(

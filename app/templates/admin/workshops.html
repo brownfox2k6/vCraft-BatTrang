@@ -1,0 +1,501 @@
+{% extends "layouts/workspace.html" %}
+
+{% block workspace_header %}
+  <p class="truncate text-sm font-medium text-ink-muted">
+    {{ t("portals.admin.role_label") }} · {{ t("admin_workshops.page_title") }}
+  </p>
+{% endblock %}
+
+{% block workspace_content %}
+<div class="space-y-6" data-admin-workshops-root>
+  <section class="surface-card space-y-4 p-5 sm:p-7">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0 space-y-2">
+        <p class="eyebrow">{{ t("admin_workshops.eyebrow") }}</p>
+        <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">
+          {{ t("admin_workshops.heading") }}
+        </h1>
+        <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
+          {{ t("admin_workshops.lead") }}
+        </p>
+      </div>
+      <div class="shrink-0">
+        <button
+          type="button"
+          id="open-provision-modal"
+          class="btn-primary w-full justify-center whitespace-normal text-center sm:w-auto sm:whitespace-nowrap"
+        >
+          {{ t("admin_workshops.actions.open_provision") }}
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3 border-t border-clay-border pt-4 lg:flex-row lg:items-center lg:justify-between">
+      <div
+        role="tablist"
+        aria-label="{{ t('admin_workshops.heading') }}"
+        class="flex flex-wrap gap-2"
+        id="workshop-status-tabs"
+      >
+        {% set tab_defs = [
+          ("all", t("admin_workshops.tabs.all"), counts.all),
+          ("active", t("admin_workshops.tabs.active"), counts.active),
+          ("locked", t("admin_workshops.tabs.locked"), counts.locked),
+        ] %}
+        {% for status_key, tab_label, tab_count in tab_defs %}
+          {% set is_active = initial_status == status_key %}
+          <button
+            type="button"
+            role="tab"
+            data-status-tab="{{ status_key }}"
+            aria-selected="{{ 'true' if is_active else 'false' }}"
+            class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt {{ 'border-cobalt-action bg-cobalt-action text-on-cobalt shadow-xs' if is_active else 'border-clay-border bg-cream/70 text-ink hover:border-cobalt/40 hover:bg-cream-deep' }}"
+          >
+            <span>{{ tab_label }}</span>
+            <span
+              data-count-badge="{{ status_key }}"
+              class="inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold {{ 'bg-on-cobalt/20 text-on-cobalt' if is_active else 'bg-cobalt-soft text-cobalt' }}"
+            >
+              {{ tab_count }}
+            </span>
+          </button>
+        {% endfor %}
+      </div>
+
+      <form id="workshop-search-form" class="flex w-full gap-2 lg:max-w-sm" role="search">
+        <label class="sr-only" for="workshop-search-input">
+          {{ t("admin_workshops.search_label") }}
+        </label>
+        <input
+          id="workshop-search-input"
+          name="q"
+          type="search"
+          value="{{ initial_q }}"
+          placeholder="{{ t('admin_workshops.search_placeholder') }}"
+          class="form-input mt-0 min-w-0 flex-1"
+        >
+        <button type="submit" class="btn-secondary shrink-0 cursor-pointer px-4 py-2">
+          {{ t("admin_workshops.search_submit") }}
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <section
+    id="handover-banner"
+    hidden
+    role="status"
+    aria-live="polite"
+    class="surface-card space-y-4 border-cobalt/45 bg-cobalt-soft/55 p-5 sm:p-6"
+  >
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <p class="eyebrow text-cobalt">{{ t("admin_workshops.handover.eyebrow") }}</p>
+          <span
+            id="handover-mode-badge"
+            class="inline-flex items-center rounded-full bg-cobalt-action px-2.5 py-0.5 text-xs font-semibold text-on-cobalt"
+          ></span>
+        </div>
+        <h2 class="font-display text-lg font-bold text-cobalt sm:text-xl">
+          {{ t("admin_workshops.handover.heading") }}
+        </h2>
+        <p class="text-sm text-ink text-pretty">
+          {{ t("admin_workshops.handover.warning") }}
+        </p>
+      </div>
+      <button
+        type="button"
+        id="handover-dismiss"
+        class="btn-secondary shrink-0 cursor-pointer px-3.5 py-2 text-xs sm:text-sm"
+      >
+        {{ t("admin_workshops.actions.dismiss_banner") }}
+      </button>
+    </div>
+
+    <dl class="grid gap-3 rounded-xl border border-clay-border bg-surface p-4 text-sm sm:grid-cols-2">
+      <div class="min-w-0">
+        <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          {{ t("admin_workshops.handover.email_label") }}
+        </dt>
+        <dd id="handover-email" class="mt-1 font-mono text-sm font-semibold text-ink break-all"></dd>
+      </div>
+      <div class="min-w-0">
+        <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          {{ t("admin_workshops.handover.password_label") }}
+        </dt>
+        <dd id="handover-password" class="mt-1 font-mono text-sm font-bold text-cobalt break-all"></dd>
+      </div>
+    </dl>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        id="handover-copy"
+        class="btn-primary cursor-pointer"
+      >
+        {{ t("admin_workshops.actions.copy_credentials") }}
+      </button>
+    </div>
+  </section>
+
+  <div id="admin-workshops-banner" hidden class="alert-success text-pretty" role="status" aria-live="polite"></div>
+
+  <div id="workshops-list" class="space-y-4">
+    {% if not workshops %}
+      <div class="surface-card p-6 text-center text-sm text-ink-muted sm:p-10">
+        {{ t("admin_workshops.empty." ~ initial_status) }}
+      </div>
+    {% else %}
+      {% for ws in workshops %}
+        <article
+          class="surface-card space-y-4 p-5 sm:p-6"
+          data-workshop-card="{{ ws.id }}"
+        >
+          <div class="flex flex-col gap-3 border-b border-clay-border pb-4 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                {% if ws.is_active %}
+                  <span class="inline-flex items-center rounded-full bg-cobalt-soft px-2.5 py-0.5 text-xs font-semibold text-cobalt">
+                    {{ t("admin_workshops.status.active") }}
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center rounded-full bg-terracotta-soft px-2.5 py-0.5 text-xs font-semibold text-terracotta">
+                    {{ t("admin_workshops.status.locked") }}
+                  </span>
+                {% endif %}
+                {% if ws.is_verified %}
+                  <span class="inline-flex items-center rounded-full border border-cobalt/30 bg-cobalt-soft/60 px-2.5 py-0.5 text-xs font-semibold text-cobalt">
+                    {{ t("admin_workshops.badges.verified") }}
+                  </span>
+                {% endif %}
+                <span class="inline-flex items-center rounded-full border border-clay-border bg-cream px-2.5 py-0.5 text-xs font-medium text-ink-muted">
+                  {{ t("admin_workshops.origin.application") if ws.application_id else t("admin_workshops.origin.direct") }}
+                </span>
+              </div>
+              <h2 class="font-display text-xl font-bold text-cobalt break-words">
+                {{ localize(ws, "name") }}
+              </h2>
+            </div>
+            <p class="shrink-0 text-xs text-ink-muted">
+              {{ t("admin_workshops.fields.created_at") }}: {{ ws.created_at | format_datetime }}
+            </p>
+          </div>
+
+          <dl class="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <div class="min-w-0">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_workshops.fields.artisan") }}
+              </dt>
+              <dd class="mt-0.5 font-medium text-ink break-words">{{ ws.artisan_name }}</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_workshops.fields.email") }}
+              </dt>
+              <dd class="mt-0.5 text-ink break-all">{{ ws.owner_email }}</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_workshops.fields.phone") }}
+              </dt>
+              <dd class="mt-0.5 text-ink">{{ ws.phone }}</dd>
+            </div>
+            <div class="min-w-0 sm:col-span-2">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_workshops.fields.address") }}
+              </dt>
+              <dd class="mt-0.5 text-ink break-words">{{ localize(ws, "address") }}</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_workshops.fields.slug") }}
+              </dt>
+              <dd class="mt-0.5 font-mono text-xs text-ink break-all">/xuong/{{ ws.slug }}</dd>
+            </div>
+          </dl>
+
+          {% if not ws.is_active %}
+            <div class="alert-error space-y-1">
+              {% if ws.locked_at %}
+                <p class="text-xs font-semibold uppercase tracking-wide">
+                  {{ t("admin_workshops.fields.locked_at") }}: {{ ws.locked_at | format_datetime }}
+                </p>
+              {% endif %}
+              {% if ws.locked_reason %}
+                <p class="text-pretty">
+                  {{ t("admin_workshops.fields.locked_reason") }}: {{ ws.locked_reason }}
+                </p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <div class="border-t border-clay-border pt-4">
+            {% if ws.is_active %}
+              <div class="space-y-3">
+                <button
+                  type="button"
+                  data-lock-toggle="{{ ws.id }}"
+                  aria-expanded="false"
+                  class="btn-danger-outline cursor-pointer"
+                >
+                  {{ t("admin_workshops.actions.lock_toggle") }}
+                </button>
+                <form
+                  data-lock-form="{{ ws.id }}"
+                  hidden
+                  novalidate
+                  class="space-y-3 rounded-xl border border-terracotta/35 bg-cream/70 p-4"
+                >
+                  <div>
+                    <label class="form-label" for="lock-reason-{{ ws.id }}">
+                      {{ t("admin_workshops.lock_form.reason_label") }}
+                    </label>
+                    <textarea
+                      id="lock-reason-{{ ws.id }}"
+                      name="reason"
+                      rows="2"
+                      maxlength="255"
+                      placeholder="{{ t('admin_workshops.lock_form.reason_placeholder') }}"
+                      class="form-input"
+                    ></textarea>
+                    <p class="mt-1 text-xs text-ink-muted">
+                      {{ t("admin_workshops.lock_form.reason_hint") }}
+                    </p>
+                    <p class="form-error" data-lock-error="{{ ws.id }}" hidden></p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3">
+                    <button
+                      type="submit"
+                      data-lock-submit="{{ ws.id }}"
+                      class="btn-danger-outline cursor-pointer"
+                    >
+                      {{ t("admin_workshops.actions.confirm_lock") }}
+                    </button>
+                    <button
+                      type="button"
+                      data-lock-cancel="{{ ws.id }}"
+                      class="btn-secondary cursor-pointer"
+                    >
+                      {{ t("admin_workshops.actions.cancel_lock") }}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            {% else %}
+              <button
+                type="button"
+                data-unlock-btn="{{ ws.id }}"
+                class="btn-primary cursor-pointer"
+              >
+                {{ t("admin_workshops.actions.unlock") }}
+              </button>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>
+
+<div
+  id="provision-workshop-modal"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="provision-modal-title"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-backdrop/80 p-3 backdrop-blur-xs sm:p-5"
+>
+  <div class="surface-card flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden bg-surface">
+    <div class="flex items-start justify-between gap-3 border-b border-clay-border px-5 py-4">
+      <div class="min-w-0 space-y-1">
+        <h2 id="provision-modal-title" class="font-display text-lg font-bold text-cobalt sm:text-xl">
+          {{ t("admin_workshops.provision.title") }}
+        </h2>
+        <p class="text-xs leading-relaxed text-ink-muted sm:text-sm">
+          {{ t("admin_workshops.provision.subtitle") }}
+        </p>
+      </div>
+      <button
+        type="button"
+        id="provision-modal-close"
+        class="icon-btn h-9 w-9 cursor-pointer"
+        aria-label="{{ t('admin_workshops.provision.close_aria') }}"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <form id="provision-workshop-form" novalidate class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+      <div id="provision-form-alert" hidden class="alert-error text-pretty" role="alert"></div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="min-w-0">
+          <label class="form-label" for="prov-artisan-name">
+            {{ t("admin_workshops.provision.artisan_name_label") }}<span class="form-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="prov-artisan-name"
+            name="artisan_name"
+            type="text"
+            required
+            placeholder="{{ t('admin_workshops.provision.artisan_name_placeholder') }}"
+            class="form-input"
+          >
+          <p class="form-error" data-prov-error="artisan_name" hidden></p>
+        </div>
+
+        <div class="min-w-0">
+          <label class="form-label" for="prov-email">
+            {{ t("admin_workshops.provision.email_label") }}<span class="form-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="prov-email"
+            name="email"
+            type="email"
+            required
+            placeholder="{{ t('admin_workshops.provision.email_placeholder') }}"
+            class="form-input"
+          >
+          <p class="form-error" data-prov-error="email" hidden></p>
+        </div>
+
+        <div class="min-w-0">
+          <label class="form-label" for="prov-phone">
+            {{ t("admin_workshops.provision.phone_label") }}<span class="form-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="prov-phone"
+            name="phone"
+            type="tel"
+            required
+            placeholder="{{ t('admin_workshops.provision.phone_placeholder') }}"
+            class="form-input"
+          >
+          <p class="form-error" data-prov-error="phone" hidden></p>
+        </div>
+
+        <div class="min-w-0">
+          <label class="form-label" for="prov-opening-hours">
+            {{ t("admin_workshops.provision.opening_hours_label") }}<span class="form-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="prov-opening-hours"
+            name="opening_hours"
+            type="text"
+            required
+            value="08:00 - 17:30"
+            placeholder="{{ t('admin_workshops.provision.opening_hours_placeholder') }}"
+            class="form-input"
+          >
+          <p class="form-error" data-prov-error="opening_hours" hidden></p>
+        </div>
+
+        <div class="min-w-0">
+          <label class="form-label" for="prov-name-vi">
+            {{ t("admin_workshops.provision.name_vi_label") }}<span class="form-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="prov-name-vi"
+            name="name_vi"
+            type="text"
+            required
+            placeholder="{{ t('admin_workshops.provision.name_vi_placeholder') }}"
+            class="form-input"
+          >
+          <p class="form-error" data-prov-error="name_vi" hidden></p>
+        </div>
+
+        <div class="min-w-0">
+          <label class="form-label" for="prov-name-en">
+            {{ t("admin_workshops.provision.name_en_label") }}
+          </label>
+          <input
+            id="prov-name-en"
+            name="name_en"
+            type="text"
+            placeholder="{{ t('admin_workshops.provision.name_en_placeholder') }}"
+            class="form-input"
+          >
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label" for="prov-address-vi">
+          {{ t("admin_workshops.provision.address_vi_label") }}<span class="form-required" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="prov-address-vi"
+          name="address_vi"
+          type="text"
+          required
+          value="Xã Bát Tràng, Thành phố Hà Nội"
+          placeholder="{{ t('admin_workshops.provision.address_vi_placeholder') }}"
+          class="form-input"
+        >
+        <p class="form-error" data-prov-error="address_vi" hidden></p>
+      </div>
+
+      <div>
+        <label class="form-label" for="prov-history-vi">
+          {{ t("admin_workshops.provision.history_vi_label") }}<span class="form-required" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          id="prov-history-vi"
+          name="history_vi"
+          rows="3"
+          required
+          placeholder="{{ t('admin_workshops.provision.history_vi_placeholder') }}"
+          class="form-input"
+        ></textarea>
+        <p class="form-error" data-prov-error="history_vi" hidden></p>
+      </div>
+
+      <div>
+        <label class="form-label" for="prov-initial-password">
+          {{ t("admin_workshops.provision.initial_password_label") }}
+        </label>
+        <input
+          id="prov-initial-password"
+          name="initial_password"
+          type="text"
+          autocomplete="new-password"
+          placeholder="{{ t('admin_workshops.provision.initial_password_placeholder') }}"
+          class="form-input font-mono"
+        >
+        <p class="mt-1 text-xs text-ink-muted">
+          {{ t("admin_workshops.provision.initial_password_hint") }}
+        </p>
+        <p class="form-error" data-prov-error="initial_password" hidden></p>
+      </div>
+
+      <label class="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
+        <input
+          type="checkbox"
+          id="prov-has-experience"
+          name="has_experience"
+          class="mt-0.5 h-4 w-4 rounded border-clay-border text-cobalt focus:ring-cobalt"
+        >
+        <span>{{ t("admin_workshops.provision.has_experience_label") }}</span>
+      </label>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 border-t border-clay-border pt-4">
+        <button type="button" id="provision-modal-cancel" class="btn-secondary cursor-pointer">
+          {{ t("admin_workshops.provision.cancel") }}
+        </button>
+        <button type="submit" id="provision-submit-btn" class="btn-primary cursor-pointer">
+          {{ t("admin_workshops.provision.submit") }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script id="admin-workshops-bootstrap" type="application/json">
+  {{ bootstrap_payload | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts_extra %}
+  <script type="module" src="{{ static_url('/static/js/admin_workshops.js') }}" defer></script>
+{% endblock %}

@@ -4,10 +4,15 @@ import uuid
 from collections.abc import Sequence
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.models.auth import User
 from app.models.workshop import Workshop, WorkshopMedia, WorkshopMediaKind
+
+
+def _escape_like_term(raw: str) -> str:
+    return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 class WorkshopRepository:
@@ -20,6 +25,63 @@ class WorkshopRepository:
         """Return True if any verified workshop already uses the given slug."""
         existing = self._session.scalar(select(Workshop.id).where(Workshop.slug == slug))
         return existing is not None
+
+    def get_by_id_for_update(self, workshop_id: uuid.UUID) -> Workshop | None:
+        """Fetch a Workshop row locked with FOR UPDATE for atomic status changes."""
+        return self._session.scalar(
+            select(Workshop).where(Workshop.id == workshop_id).with_for_update()
+        )
+
+    def count_by_status(self) -> dict[str, int]:
+        """Return workshop counts split into active, locked, and all totals."""
+        row = self._session.execute(
+            select(
+                func.coalesce(func.sum(case((Workshop.is_active.is_(True), 1), else_=0)), 0),
+                func.coalesce(func.sum(case((Workshop.is_active.is_(False), 1), else_=0)), 0),
+                func.count(Workshop.id),
+            )
+        ).one()
+        return {
+            "active": int(row[0] or 0),
+            "locked": int(row[1] or 0),
+            "all": int(row[2] or 0),
+        }
+
+    def list_workshops_with_owners(
+        self,
+        *,
+        q: str | None = None,
+        is_active: bool | None = None,
+    ) -> list[tuple[Workshop, User]]:
+        """List workshops joined with owner accounts, filtered by query text and active flag."""
+        stmt = select(Workshop, User).join(User, Workshop.owner_user_id == User.id)
+        if is_active is not None:
+            stmt = stmt.where(Workshop.is_active.is_(is_active))
+        if q:
+            pattern = f"%{_escape_like_term(q)}%"
+            stmt = stmt.where(
+                or_(
+                    Workshop.name_vi.ilike(pattern, escape="\\"),
+                    Workshop.name_en.ilike(pattern, escape="\\"),
+                    Workshop.artisan_name.ilike(pattern, escape="\\"),
+                    Workshop.slug.ilike(pattern, escape="\\"),
+                    Workshop.phone.ilike(pattern, escape="\\"),
+                    User.email.ilike(pattern, escape="\\"),
+                )
+            )
+        stmt = stmt.order_by(Workshop.created_at.desc(), Workshop.id.desc())
+        rows = self._session.execute(stmt).all()
+        return [(row[0], row[1]) for row in rows]
+
+    def list_active_workshops(self) -> list[Workshop]:
+        """Return verified, unlocked workshops eligible for public village visibility."""
+        return list(
+            self._session.scalars(
+                select(Workshop)
+                .where(Workshop.is_active.is_(True), Workshop.is_verified.is_(True))
+                .order_by(Workshop.created_at.desc(), Workshop.id.desc())
+            ).all()
+        )
 
     def get_by_application_ids(
         self,
@@ -112,3 +174,11 @@ class WorkshopRepository:
         if items:
             self._session.flush()
         return items
+
+    def commit(self) -> None:
+        """Commit the current database transaction."""
+        self._session.commit()
+
+    def rollback(self) -> None:
+        """Roll back the current database transaction."""
+        self._session.rollback()
