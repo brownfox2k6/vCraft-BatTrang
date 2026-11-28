@@ -12,7 +12,7 @@
   {% set portal_href = "/quan-tri" if current_user and current_user.role == "admin" else ("/nghe-nhan" if current_user and current_user.role == "artisan" else "") %}
   {% set portal_label = t("nav.admin_portal") if current_user and current_user.role == "admin" else (t("nav.artisan_portal") if current_user and current_user.role == "artisan" else "") %}
 
-  <header class="sticky top-0 z-40 border-b border-clay-border/80 bg-cream/95 backdrop-blur-md">
+  <header class="sticky top-0 z-40 border-b border-clay-border bg-cream/95 backdrop-blur-md">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-3.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4 xl:gap-6 lg:px-8">
       <div class="flex items-center lg:justify-self-start">
         {% include "partials/brand_mark.html" %}
@@ -119,7 +119,7 @@
       </div>
     </div>
 
-    <div class="border-t border-clay-border/70">
+    <div class="border-t border-clay-border">
       <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-ink-muted sm:flex-row sm:px-6 lg:px-8">
         <span>{{ t("footer.copyright") }}</span>
         <span>{{ t("site.tagline") }}</span>

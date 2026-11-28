@@ -132,7 +132,7 @@ function renderStatusBadges(item, i18n) {
 function renderApplicationHeader(item, lang, i18n) {
   const header = makeEl(
     "div",
-    "flex flex-col gap-3 border-b border-clay-border/80 pb-4 sm:flex-row sm:items-start sm:justify-between"
+    "flex flex-col gap-3 border-b border-clay-border pb-4 sm:flex-row sm:items-start sm:justify-between"
   );
   const headerLeft = makeEl("div", "min-w-0 space-y-1.5");
   headerLeft.appendChild(renderStatusBadges(item, i18n));
@@ -213,7 +213,7 @@ function renderMetadataGrid(item, lang, i18n) {
 function renderStorySection(item, lang, i18n) {
   const storyBox = makeEl(
     "div",
-    "space-y-3 rounded-xl border border-clay-border/70 bg-cream/60 p-4 text-sm"
+    "space-y-3 rounded-xl border border-clay-border bg-cream/60 p-4 text-sm"
   );
   const historyWrap = makeEl("div");
   historyWrap.appendChild(
@@ -226,7 +226,7 @@ function renderStorySection(item, lang, i18n) {
 
   const expText = localizedValue(item, "experience_desc", lang);
   if (expText) {
-    const expWrap = makeEl("div", "border-t border-clay-border/60 pt-3");
+    const expWrap = makeEl("div", "border-t border-clay-border pt-3");
     expWrap.appendChild(
       makeEl(
         "p",
@@ -286,12 +286,12 @@ function renderActionSection(item, lang, i18n) {
     const reviewedText = item.reviewed_at_display || formatDateDisplay(item.reviewed_at, lang);
     return makeEl(
       "div",
-      "border-t border-clay-border/80 pt-3 text-xs text-ink-muted",
+      "border-t border-clay-border pt-3 text-xs text-ink-muted",
       `${i18n.fields.reviewed_at}: ${reviewedText}`
     );
   }
 
-  const actionWrap = makeEl("div", "space-y-4 border-t border-clay-border/80 pt-4");
+  const actionWrap = makeEl("div", "space-y-4 border-t border-clay-border pt-4");
   const btnRow = makeEl("div", "flex flex-wrap items-center gap-3");
 
   const approveBtn = makeEl(

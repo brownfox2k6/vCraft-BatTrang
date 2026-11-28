@@ -10,7 +10,7 @@
           {% include "partials/brand_mark.html" %}
         </div>
 
-        <div class="border-t border-clay-border/80 pt-4">
+        <div class="border-t border-clay-border pt-4">
           <p class="px-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-terracotta">
             {{ workspace_role_label | default(t("workspace.role_default")) }}
           </p>
@@ -28,7 +28,7 @@
         </div>
       </div>
 
-      <div class="mt-8 space-y-3 border-t border-clay-border/80 pt-4">
+      <div class="mt-8 space-y-3 border-t border-clay-border pt-4">
         <p class="px-3.5 font-display text-sm italic leading-relaxed text-terracotta/90">
           {{ t("site.tagline") }}
         </p>
@@ -41,7 +41,7 @@
   {% endmacro %}
 
   <div class="flex min-h-screen">
-    <aside class="hidden lg:flex lg:flex-col w-68 shrink-0 border-r border-clay-border bg-cream-deep/65">
+    <aside class="hidden lg:flex lg:flex-col w-68 shrink-0 border-r border-clay-border bg-cream-deep">
       {{ render_sidebar_nav(sidebar_items) }}
     </aside>
 
@@ -74,7 +74,7 @@
     </aside>
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <header class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-clay-border/80 bg-cream/95 px-4 py-3.5 backdrop-blur-md sm:px-6 lg:px-8">
+      <header class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-clay-border bg-cream/95 px-4 py-3.5 backdrop-blur-md sm:px-6 lg:px-8">
         <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"
