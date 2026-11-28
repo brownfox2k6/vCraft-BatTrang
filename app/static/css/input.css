@@ -248,7 +248,7 @@
   }
 
   .icon-btn {
-    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-clay-border bg-surface/90 text-cobalt transition-colors hover:border-cobalt/40 hover:bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt;
+    @apply inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg border border-clay-border bg-surface/90 text-cobalt transition-colors hover:border-cobalt/40 hover:bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt;
   }
 
   .surface-card {

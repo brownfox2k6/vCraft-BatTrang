@@ -82,10 +82,14 @@ def artisan_portal(
 def admin_portal(
     request: Request,
     admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
+    review_service: Annotated[
+        AdminWorkshopReviewService, Depends(get_admin_workshop_review_service)
+    ],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
 ) -> HTMLResponse:
     """Render the Management Board workspace portal shell (strictly Admin role)."""
+    counts = review_service.get_counts()
     return templates.TemplateResponse(
         request=request,
         name="portals/admin.html",
@@ -94,6 +98,7 @@ def admin_portal(
             "workspace_role_label": translate("portals.admin.role_label", lang),
             "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri"),
             "portal_user": admin,
+            "counts": counts,
         },
     )
 

@@ -1,9 +1,15 @@
 {% extends "layouts/workspace.html" %}
 
+{% block workspace_header %}
+  <p class="truncate text-sm font-medium text-ink-muted">
+    {{ t("portals.artisan.role_label") }} · {{ t("portals.artisan.nav_overview") }}
+  </p>
+{% endblock %}
+
 {% block workspace_content %}
-<div class="surface-card space-y-3 p-6 sm:p-8">
+<div class="surface-card space-y-3 p-5 sm:p-7">
   <p class="eyebrow">{{ t("portals.artisan.role_label") }}</p>
-  <h1 class="font-display text-2xl font-bold text-cobalt">{{ t("portals.artisan.heading") }}</h1>
-  <p class="text-sm leading-relaxed text-ink-muted">{{ t("portals.artisan.lead") }}</p>
+  <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">{{ t("portals.artisan.heading") }}</h1>
+  <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">{{ t("portals.artisan.lead") }}</p>
 </div>
 {% endblock %}

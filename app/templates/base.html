@@ -9,9 +9,11 @@
     {"id": "map", "label": t("nav.map"), "href": "/ban-do"},
     {"id": "news", "label": t("nav.news"), "href": "/tin-lang-nghe"},
   ] %}
+  {% set portal_href = "/quan-tri" if current_user and current_user.role == "admin" else ("/nghe-nhan" if current_user and current_user.role == "artisan" else "") %}
+  {% set portal_label = t("nav.admin_portal") if current_user and current_user.role == "admin" else (t("nav.artisan_portal") if current_user and current_user.role == "artisan" else "") %}
 
   <header class="sticky top-0 z-40 border-b border-clay-border/80 bg-cream/95 backdrop-blur-md">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-2.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-8">
       {% include "partials/brand_mark.html" %}
 
       <nav class="hidden xl:flex items-center gap-8" aria-label="{{ t('nav.primary_aria') }}">
@@ -30,9 +32,19 @@
         {% include "partials/lang_switcher.html" %}
         {% include "partials/theme_toggle.html" %}
         {% if current_user %}
-          <span class="max-w-44 truncate whitespace-nowrap shrink-0 text-sm font-semibold text-cobalt">
-            {{ current_user.full_name }}
-          </span>
+          {% if portal_href %}
+            <a
+              href="{{ portal_href }}"
+              title="{{ current_user.full_name }}"
+              class="inline-flex shrink-0 items-center rounded-lg border border-cobalt/25 bg-cobalt-soft px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-cobalt transition-colors hover:bg-cobalt/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+            >
+              {{ portal_label }}
+            </a>
+          {% else %}
+            <span class="max-w-44 truncate whitespace-nowrap shrink-0 text-sm font-semibold text-cobalt">
+              {{ current_user.full_name }}
+            </span>
+          {% endif %}
           <form action="/dang-xuat" method="post" data-logout-form class="shrink-0">
             {{ csrf_input() }}
             <button type="submit" class="btn-secondary">{{ t("nav.logout") }}</button>
@@ -43,7 +55,7 @@
         <a href="/yeu-cau-bao-gia/tao" class="btn-primary">{{ t("nav.rfq_cta") }}</a>
       </div>
 
-      <div class="flex xl:hidden items-center gap-2">
+      <div class="flex xl:hidden items-center gap-1 sm:gap-2">
         {% include "partials/lang_switcher.html" %}
         {% include "partials/theme_toggle.html" %}
         <button
@@ -79,6 +91,11 @@
       <div class="mt-4 flex flex-col gap-2.5 border-t border-clay-border pt-4 sm:flex-row sm:items-center">
         {% if current_user %}
           <p class="px-1 text-sm font-semibold text-cobalt sm:mr-auto">{{ current_user.full_name }}</p>
+          {% if portal_href %}
+            <a href="{{ portal_href }}" class="btn-secondary w-full justify-center bg-cobalt-soft/70 sm:w-auto">
+              {{ portal_label }}
+            </a>
+          {% endif %}
           <form action="/dang-xuat" method="post" data-logout-form class="w-full sm:w-auto">
             {{ csrf_input() }}
             <button type="submit" class="btn-secondary w-full justify-center">{{ t("nav.logout") }}</button>

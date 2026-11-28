@@ -15,6 +15,8 @@
     "news": "Tin làng nghề",
     "login": "Đăng nhập",
     "logout": "Đăng xuất",
+    "admin_portal": "Quản trị",
+    "artisan_portal": "Quản lý xưởng",
     "rfq_cta": "Yêu cầu báo giá"
   },
   "lang": {
@@ -137,7 +139,11 @@
       "nav_overview": "Tổng quan làng nghề",
       "nav_approvals": "Duyệt hộ gia đình",
       "heading": "Không gian Ban Quản lý Làng gốm Bát Tràng",
-      "lead": "Xác minh xưởng nghệ nhân, điều phối đơn báo giá nhiều xưởng và theo dõi nhật ký kiểm toán hệ thống."
+      "lead": "Xác minh xưởng nghệ nhân, điều phối đơn báo giá nhiều xưởng và theo dõi nhật ký kiểm toán hệ thống.",
+      "open_approvals_cta": "Mở danh sách chờ duyệt",
+      "summary_pending": "Hồ sơ chờ duyệt",
+      "summary_approved": "Xưởng đã phê duyệt",
+      "summary_rejected": "Hồ sơ đã từ chối"
     }
   },
   "admin_review": {
