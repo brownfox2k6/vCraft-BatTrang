@@ -24,6 +24,13 @@ class AuthRepository:
         """Find a user by normalized lowercase email."""
         return self._session.scalar(select(User).where(User.email == email))
 
+    def get_user_by_id(self, user_id: uuid.UUID, *, for_update: bool = False) -> User | None:
+        """Find a user by primary key, optionally locking the row with FOR UPDATE."""
+        stmt = select(User).where(User.id == user_id)
+        if for_update:
+            stmt = stmt.with_for_update()
+        return self._session.scalar(stmt)
+
     def create_user(
         self,
         *,

@@ -135,8 +135,89 @@
       "page_title": "Management Board",
       "role_label": "Management Board",
       "nav_overview": "Village Overview",
+      "nav_approvals": "Workshop Approvals",
       "heading": "Bát Tràng Management Board Portal",
       "lead": "Verify artisan workshops, coordinate multi-workshop quote requests, and review system audit logs."
+    }
+  },
+  "admin_review": {
+    "page_title": "Workshop Approvals",
+    "eyebrow": "Craft Village Review",
+    "heading": "Workshop Registration Applications",
+    "lead": "Review household details, workshop photography, and craft village certificates before approving verification or rejecting with a written reason.",
+    "tabs": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "all": "All"
+    },
+    "empty": {
+      "pending": "There are no pending workshop applications right now.",
+      "approved": "No workshop applications have been approved yet.",
+      "rejected": "No workshop applications have been rejected yet.",
+      "all": "No workshop applications have been submitted yet."
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "badges": {
+      "verified": "Verified Workshop",
+      "open_now": "Currently Open",
+      "has_experience": "Visitor Experience"
+    },
+    "fields": {
+      "code": "Application Code",
+      "slug": "Workshop Slug",
+      "artisan": "Artisan / Owner",
+      "email": "Sign-in Email",
+      "phone": "Contact Phone",
+      "address": "Workshop Address",
+      "opening_hours": "Opening Hours",
+      "coordinates": "Map Coordinates",
+      "submitted_at": "Submitted",
+      "reviewed_at": "Reviewed",
+      "history": "Craft Story & Heritage",
+      "experience": "Experience Description",
+      "rejection_reason": "Rejection Reason",
+      "workshop_photos": "Workshop & Ceramic Photos",
+      "certificate_photos": "Craft Village Certificates",
+      "no_photos": "No images attached."
+    },
+    "actions": {
+      "approve": "Approve & Activate Workshop",
+      "approving": "Approving...",
+      "reject_toggle": "Reject with Reason",
+      "confirm_reject": "Confirm Rejection",
+      "rejecting": "Processing...",
+      "cancel_reject": "Cancel",
+      "view_photo_aria": "Open full-size photo"
+    },
+    "reject_form": {
+      "reason_label": "Rejection Reason",
+      "reason_placeholder": "Explain why this application is rejected (e.g., blurry village certificate or incomplete household details)...",
+      "reason_hint": "At least 5 characters. The artisan account remains inactive."
+    },
+    "lightbox": {
+      "title": "Application Media Preview",
+      "close_aria": "Close image preview",
+      "prev_aria": "Previous photo",
+      "next_aria": "Next photo",
+      "caption_workshop": "Workshop Photo",
+      "caption_certificate": "Village Certificate"
+    },
+    "messages": {
+      "approved_success": "Approved application {code}, activated the Artisan account, and created Verified Workshop ({slug}).",
+      "rejected_success": "Rejected application {code} and recorded the review reason.",
+      "load_failed": "Unable to load workshop applications right now. Please try again.",
+      "review_failed": "Unable to complete the review action. Please try again."
+    },
+    "errors": {
+      "reason_invalid": "Please provide a rejection reason between 5 and 2000 characters.",
+      "not_found": "The requested workshop application was not found.",
+      "already_reviewed": "This application has already been reviewed.",
+      "invalid_status": "Invalid application status filter."
     }
   },
   "media": {
