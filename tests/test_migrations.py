@@ -56,12 +56,28 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
         "audit_logs",
         "media_assets",
         "workshop_applications",
+        "workshops",
+        "workshop_media",
     }
 
     command.upgrade(alembic_cfg, "head")
     assert _current_db_revision(test_database_url) == expected_head
     assert expected_tables.issubset(_table_names(test_database_url))
     assert "csrf_token" in _column_names(test_database_url, "user_sessions")
+    assert {
+        "owner_user_id",
+        "application_id",
+        "slug",
+        "cover_media_id",
+        "is_verified",
+        "is_active",
+    }.issubset(_column_names(test_database_url, "workshops"))
+    assert {
+        "workshop_id",
+        "media_asset_id",
+        "kind",
+        "sort_order",
+    }.issubset(_column_names(test_database_url, "workshop_media"))
 
     command.downgrade(alembic_cfg, "base")
     assert _current_db_revision(test_database_url) is None
@@ -71,3 +87,17 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
     assert _current_db_revision(test_database_url) == expected_head
     assert expected_tables.issubset(_table_names(test_database_url))
     assert "csrf_token" in _column_names(test_database_url, "user_sessions")
+    assert {
+        "owner_user_id",
+        "application_id",
+        "slug",
+        "cover_media_id",
+        "is_verified",
+        "is_active",
+    }.issubset(_column_names(test_database_url, "workshops"))
+    assert {
+        "workshop_id",
+        "media_asset_id",
+        "kind",
+        "sort_order",
+    }.issubset(_column_names(test_database_url, "workshop_media"))

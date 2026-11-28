@@ -20,6 +20,8 @@ class AuditAction(StrEnum):
     AUTH_LOGIN_FAILED = "auth.login_failed"
     AUTH_LOGOUT = "auth.logout"
     WORKSHOP_APPLICATION_SUBMITTED = "workshop_application.submitted"
+    WORKSHOP_APPLICATION_APPROVED = "workshop_application.approved"
+    WORKSHOP_APPLICATION_REJECTED = "workshop_application.rejected"
 
 
 class AuditLogEntry(BaseModel):

@@ -135,8 +135,89 @@
       "page_title": "Quản trị Ban Quản lý",
       "role_label": "Ban Quản lý",
       "nav_overview": "Tổng quan làng nghề",
+      "nav_approvals": "Duyệt hộ gia đình",
       "heading": "Không gian Ban Quản lý Làng gốm Bát Tràng",
       "lead": "Xác minh xưởng nghệ nhân, điều phối đơn báo giá nhiều xưởng và theo dõi nhật ký kiểm toán hệ thống."
+    }
+  },
+  "admin_review": {
+    "page_title": "Duyệt hộ gia đình",
+    "eyebrow": "Kiểm duyệt làng nghề",
+    "heading": "Kiểm duyệt hồ sơ mở xưởng gốm",
+    "lead": "Xem xét thông tin hộ gia đình, ảnh xưởng và giấy chứng nhận làng nghề trước khi phê duyệt xác minh hoặc từ chối kèm lý do.",
+    "tabs": {
+      "pending": "Chờ duyệt",
+      "approved": "Đã duyệt",
+      "rejected": "Từ chối",
+      "all": "Tất cả"
+    },
+    "empty": {
+      "pending": "Hiện không có hồ sơ mở xưởng nào đang chờ duyệt.",
+      "approved": "Chưa có hồ sơ xưởng nào được phê duyệt.",
+      "rejected": "Chưa có hồ sơ xưởng nào bị từ chối.",
+      "all": "Chưa có hồ sơ mở xưởng nào trong hệ thống."
+    },
+    "status": {
+      "pending": "Chờ duyệt",
+      "approved": "Đã phê duyệt",
+      "rejected": "Đã từ chối"
+    },
+    "badges": {
+      "verified": "Xưởng đã xác minh",
+      "open_now": "Đang mở cửa",
+      "has_experience": "Có trải nghiệm du khách"
+    },
+    "fields": {
+      "code": "Mã hồ sơ",
+      "slug": "Đường dẫn xưởng",
+      "artisan": "Nghệ nhân / Chủ xưởng",
+      "email": "Email đăng nhập",
+      "phone": "Số điện thoại",
+      "address": "Địa chỉ xưởng",
+      "opening_hours": "Giờ mở cửa",
+      "coordinates": "Tọa độ bản đồ",
+      "submitted_at": "Ngày gửi",
+      "reviewed_at": "Thời điểm duyệt",
+      "history": "Câu chuyện & lịch sử làm nghề",
+      "experience": "Mô tả trải nghiệm",
+      "rejection_reason": "Lý do từ chối",
+      "workshop_photos": "Ảnh xưởng & tác phẩm",
+      "certificate_photos": "Ảnh chứng nhận làng nghề",
+      "no_photos": "Không có ảnh đính kèm."
+    },
+    "actions": {
+      "approve": "Phê duyệt & Kích hoạt xưởng",
+      "approving": "Đang phê duyệt...",
+      "reject_toggle": "Từ chối kèm lý do",
+      "confirm_reject": "Xác nhận từ chối",
+      "rejecting": "Đang xử lý...",
+      "cancel_reject": "Hủy",
+      "view_photo_aria": "Xem ảnh kích thước lớn"
+    },
+    "reject_form": {
+      "reason_label": "Lý do từ chối hồ sơ",
+      "reason_placeholder": "Nhập rõ lý do từ chối (ví dụ: thiếu giấy chứng nhận hộ gia đình hoặc ảnh xưởng chưa rõ nét)...",
+      "reason_hint": "Tối thiểu 5 ký tự. Nghệ nhân vẫn giữ trạng thái chưa kích hoạt."
+    },
+    "lightbox": {
+      "title": "Ảnh chi tiết hồ sơ",
+      "close_aria": "Đóng hộp xem ảnh",
+      "prev_aria": "Ảnh trước",
+      "next_aria": "Ảnh tiếp theo",
+      "caption_workshop": "Ảnh xưởng gốm",
+      "caption_certificate": "Giấy chứng nhận làng nghề"
+    },
+    "messages": {
+      "approved_success": "Đã phê duyệt hồ sơ {code}, kích hoạt tài khoản Nghệ nhân và tạo Xưởng đã xác minh ({slug}).",
+      "rejected_success": "Đã từ chối hồ sơ {code} và lưu lý do kiểm duyệt.",
+      "load_failed": "Không thể tải danh sách hồ sơ lúc này. Vui lòng thử lại.",
+      "review_failed": "Không thể xử lý kiểm duyệt hồ sơ. Vui lòng thử lại."
+    },
+    "errors": {
+      "reason_invalid": "Vui lòng nhập lý do từ chối tối thiểu 5 ký tự.",
+      "not_found": "Không tìm thấy hồ sơ xưởng yêu cầu.",
+      "already_reviewed": "Hồ sơ này đã được kiểm duyệt trước đó.",
+      "invalid_status": "Trạng thái lọc hồ sơ không hợp lệ."
     }
   },
   "media": {

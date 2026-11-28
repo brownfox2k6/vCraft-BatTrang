@@ -286,4 +286,12 @@
   .alert-error {
     @apply rounded-xl border border-terracotta/40 bg-terracotta-soft px-4 py-3 text-sm font-medium text-pretty text-terracotta;
   }
+
+  .alert-success {
+    @apply rounded-xl border border-cobalt/35 bg-cobalt-soft px-4 py-3 text-sm font-medium text-pretty text-cobalt;
+  }
+
+  .btn-danger-outline {
+    @apply inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-terracotta/50 bg-surface/90 px-4 py-2.5 text-sm font-semibold text-terracotta transition-colors hover:bg-terracotta-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta;
+  }
 }

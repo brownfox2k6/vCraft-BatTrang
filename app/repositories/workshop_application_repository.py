@@ -4,7 +4,7 @@ import uuid
 from decimal import Decimal
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, lazyload
 
 from app.models.workshop import WorkshopApplication, WorkshopApplicationStatus
 
@@ -33,6 +33,48 @@ class WorkshopApplicationRepository:
         """Return the total number of workshop applications for sequential code generation."""
         count = self._session.scalar(select(func.count(WorkshopApplication.id)))
         return int(count or 0)
+
+    def count_by_status(self) -> dict[str, int]:
+        """Return per-status counts keyed by pending/approved/rejected plus all."""
+        rows = self._session.execute(
+            select(WorkshopApplication.status, func.count(WorkshopApplication.id)).group_by(
+                WorkshopApplication.status
+            )
+        ).all()
+        counts: dict[str, int] = {
+            WorkshopApplicationStatus.PENDING.value: 0,
+            WorkshopApplicationStatus.APPROVED.value: 0,
+            WorkshopApplicationStatus.REJECTED.value: 0,
+        }
+        for status_value, row_count in rows:
+            if status_value in counts:
+                counts[str(status_value)] = int(row_count or 0)
+        counts["all"] = sum(counts.values())
+        return counts
+
+    def list_by_status(
+        self,
+        status: WorkshopApplicationStatus | None = None,
+    ) -> list[WorkshopApplication]:
+        """Return applications ordered newest-first, optionally filtered by status."""
+        stmt = select(WorkshopApplication)
+        if status is not None:
+            stmt = stmt.where(WorkshopApplication.status == status.value)
+        stmt = stmt.order_by(
+            WorkshopApplication.created_at.desc(),
+            WorkshopApplication.id.desc(),
+        )
+        return list(self._session.scalars(stmt).all())
+
+    def get_by_id_for_update(self, application_id: uuid.UUID) -> WorkshopApplication | None:
+        """Fetch an application with a FOR UPDATE row lock (omitting outer-joined relations)."""
+        stmt = (
+            select(WorkshopApplication)
+            .options(lazyload(WorkshopApplication.user))
+            .where(WorkshopApplication.id == application_id)
+            .with_for_update()
+        )
+        return self._session.scalar(stmt)
 
     def create_application(
         self,

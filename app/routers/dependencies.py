@@ -16,6 +16,8 @@ from app.repositories.audit_repository import AuditRepository
 from app.repositories.auth_repository import AuthRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.workshop_application_repository import WorkshopApplicationRepository
+from app.repositories.workshop_repository import WorkshopRepository
+from app.services.admin_workshop_review_service import AdminWorkshopReviewService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthError, AuthService, RateLimitExceededAuthError
 from app.services.media_service import MediaService
@@ -105,6 +107,22 @@ def get_workshop_application_service(
         media_repository=MediaRepository(db),
         password_hasher=password_hasher,
         audit_service=build_audit_service(db, clock=clock),
+    )
+
+
+def get_admin_workshop_review_service(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> AdminWorkshopReviewService:
+    """Build AdminWorkshopReviewService wired with request DB session, clock, and audit log."""
+    clock: Callable[[], datetime] = request.app.state.clock
+    return AdminWorkshopReviewService(
+        application_repository=WorkshopApplicationRepository(db),
+        workshop_repository=WorkshopRepository(db),
+        auth_repository=AuthRepository(db),
+        media_repository=MediaRepository(db),
+        audit_service=build_audit_service(db, clock=clock),
+        clock=clock,
     )
 
 

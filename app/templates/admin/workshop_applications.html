@@ -1,0 +1,389 @@
+{% extends "layouts/workspace.html" %}
+
+{% block workspace_header %}
+  <p class="truncate text-sm font-medium text-ink-muted">
+    {{ t("portals.admin.role_label") }} · {{ t("admin_review.page_title") }}
+  </p>
+{% endblock %}
+
+{% block workspace_content %}
+<div class="space-y-6" data-admin-review-root>
+  <section class="surface-card space-y-3 p-5 sm:p-7">
+    <p class="eyebrow">{{ t("admin_review.eyebrow") }}</p>
+    <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">
+      {{ t("admin_review.heading") }}
+    </h1>
+    <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
+      {{ t("admin_review.lead") }}
+    </p>
+
+    <div
+      role="tablist"
+      aria-label="{{ t('admin_review.heading') }}"
+      class="flex flex-wrap gap-2 pt-2"
+      id="review-status-tabs"
+    >
+      {% set tab_defs = [
+        ("pending", t("admin_review.tabs.pending"), counts.pending),
+        ("approved", t("admin_review.tabs.approved"), counts.approved),
+        ("rejected", t("admin_review.tabs.rejected"), counts.rejected),
+        ("all", t("admin_review.tabs.all"), counts.all),
+      ] %}
+      {% for status_key, tab_label, tab_count in tab_defs %}
+        {% set is_active = initial_status == status_key %}
+        <button
+          type="button"
+          role="tab"
+          data-status-tab="{{ status_key }}"
+          aria-selected="{{ 'true' if is_active else 'false' }}"
+          class="inline-flex shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt {{ 'border-cobalt-action bg-cobalt-action text-on-cobalt shadow-xs' if is_active else 'border-clay-border bg-cream/70 text-ink hover:border-cobalt/40 hover:bg-cream-deep' }}"
+        >
+          <span>{{ tab_label }}</span>
+          <span
+            data-count-badge="{{ status_key }}"
+            class="inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold {{ 'bg-on-cobalt/20 text-on-cobalt' if is_active else 'bg-cobalt-soft text-cobalt' }}"
+          >
+            {{ tab_count }}
+          </span>
+        </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div id="admin-review-banner" hidden class="alert-success text-pretty" role="status" aria-live="polite"></div>
+
+  <div id="applications-list" class="space-y-5">
+    {% if not applications %}
+      <div class="surface-card p-6 text-center text-sm text-ink-muted sm:p-10">
+        {{ t("admin_review.empty." ~ initial_status) }}
+      </div>
+    {% else %}
+      {% for app in applications %}
+        <article
+          class="surface-card space-y-5 p-5 sm:p-6"
+          data-application-card="{{ app.id }}"
+        >
+          <div class="flex flex-col gap-3 border-b border-clay-border/80 pb-4 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-md bg-cream-deep px-2.5 py-0.5 font-mono text-xs font-semibold text-ink">
+                  {{ app.application_code }}
+                </span>
+                {% if app.status.value == "approved" %}
+                  <span class="inline-flex items-center rounded-full bg-cobalt-soft px-2.5 py-0.5 text-xs font-semibold text-cobalt">
+                    {{ t("admin_review.status.approved") }}
+                  </span>
+                  <span class="inline-flex items-center rounded-full border border-cobalt/30 bg-cobalt-soft/60 px-2.5 py-0.5 text-xs font-semibold text-cobalt">
+                    {{ t("admin_review.badges.verified") }}
+                  </span>
+                {% elif app.status.value == "rejected" %}
+                  <span class="inline-flex items-center rounded-full bg-terracotta-soft px-2.5 py-0.5 text-xs font-semibold text-terracotta">
+                    {{ t("admin_review.status.rejected") }}
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center rounded-full bg-terracotta-soft px-2.5 py-0.5 text-xs font-semibold text-terracotta">
+                    {{ t("admin_review.status.pending") }}
+                  </span>
+                {% endif %}
+                {% if app.has_experience %}
+                  <span class="inline-flex items-center rounded-full border border-clay-border bg-cream px-2.5 py-0.5 text-xs font-medium text-ink-muted">
+                    {{ t("admin_review.badges.has_experience") }}
+                  </span>
+                {% endif %}
+              </div>
+              <h2 class="font-display text-xl font-bold text-cobalt break-words">
+                {{ localize(app, "name") }}
+              </h2>
+              {% set tagline_text = localize(app, "tagline") %}
+              {% if tagline_text %}
+                <p class="text-sm text-ink-muted">{{ tagline_text }}</p>
+              {% endif %}
+            </div>
+            <p class="shrink-0 text-xs text-ink-muted">
+              {{ t("admin_review.fields.submitted_at") }}: {{ app.created_at | format_datetime }}
+            </p>
+          </div>
+
+          <dl class="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <div class="min-w-0">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_review.fields.artisan") }}
+              </dt>
+              <dd class="mt-0.5 font-medium text-ink break-words">{{ app.artisan_name }}</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_review.fields.email") }}
+              </dt>
+              <dd class="mt-0.5 text-ink break-all">{{ app.email }}</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_review.fields.phone") }}
+              </dt>
+              <dd class="mt-0.5 text-ink">{{ app.phone }}</dd>
+            </div>
+            <div class="min-w-0 sm:col-span-2">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_review.fields.address") }}
+              </dt>
+              <dd class="mt-0.5 text-ink break-words">{{ localize(app, "address") }}</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_review.fields.opening_hours") }}
+              </dt>
+              <dd class="mt-0.5 text-ink">
+                {{ app.opening_hours }}
+                {% if app.is_open_now %}
+                  <span class="ml-1.5 text-xs font-medium text-cobalt">({{ t("admin_review.badges.open_now") }})</span>
+                {% endif %}
+              </dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_review.fields.slug") }}
+              </dt>
+              <dd class="mt-0.5 font-mono text-xs text-ink break-all">
+                /xuong/{{ app.approved_workshop_slug or app.proposed_slug }}
+              </dd>
+            </div>
+            {% if app.latitude is not none and app.longitude is not none %}
+              <div class="min-w-0">
+                <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                  {{ t("admin_review.fields.coordinates") }}
+                </dt>
+                <dd class="mt-0.5 font-mono text-xs text-ink">
+                  {{ app.latitude }}, {{ app.longitude }}
+                </dd>
+              </div>
+            {% endif %}
+          </dl>
+
+          <div class="space-y-3 rounded-xl border border-clay-border/70 bg-cream/60 p-4 text-sm">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_review.fields.history") }}
+              </p>
+              <p class="mt-1 leading-relaxed text-ink">{{ localize(app, "history") }}</p>
+            </div>
+            {% set exp_text = localize(app, "experience_desc") %}
+            {% if exp_text %}
+              <div class="border-t border-clay-border/60 pt-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                  {{ t("admin_review.fields.experience") }}
+                </p>
+                <p class="mt-1 leading-relaxed text-ink">{{ exp_text }}</p>
+              </div>
+            {% endif %}
+          </div>
+
+          {% if app.status.value == "rejected" and app.rejection_reason %}
+            <div class="alert-error">
+              <p class="text-xs font-semibold uppercase tracking-wide">
+                {{ t("admin_review.fields.rejection_reason") }}
+              </p>
+              <p class="mt-1 text-pretty">{{ app.rejection_reason }}</p>
+            </div>
+          {% endif %}
+
+          <div class="grid gap-4 lg:grid-cols-2">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_review.fields.workshop_photos") }} ({{ app.workshop_media | length }})
+              </p>
+              {% if app.workshop_media %}
+                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {% for media in app.workshop_media %}
+                    <button
+                      type="button"
+                      data-lightbox-open
+                      data-app-id="{{ app.id }}"
+                      data-media-group="workshop"
+                      data-media-index="{{ loop.index0 }}"
+                      aria-label="{{ t('admin_review.actions.view_photo_aria') }}: {{ localize(app, 'name') }}"
+                      class="group overflow-hidden rounded-lg border border-clay-border bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                    >
+                      <img
+                        src="{{ media.thumb_url }}"
+                        alt="{{ localize(app, 'name') }}"
+                        loading="lazy"
+                        class="aspect-[4/3] h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                      >
+                    </button>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="text-xs text-ink-muted">{{ t("admin_review.fields.no_photos") }}</p>
+              {% endif %}
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {{ t("admin_review.fields.certificate_photos") }} ({{ app.certificate_media | length }})
+              </p>
+              {% if app.certificate_media %}
+                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {% for media in app.certificate_media %}
+                    <button
+                      type="button"
+                      data-lightbox-open
+                      data-app-id="{{ app.id }}"
+                      data-media-group="certificate"
+                      data-media-index="{{ loop.index0 }}"
+                      aria-label="{{ t('admin_review.actions.view_photo_aria') }}: {{ app.application_code }}"
+                      class="group overflow-hidden rounded-lg border border-clay-border bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                    >
+                      <img
+                        src="{{ media.thumb_url }}"
+                        alt="{{ t('admin_review.fields.certificate_photos') }}"
+                        loading="lazy"
+                        class="aspect-[4/3] h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                      >
+                    </button>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="text-xs text-ink-muted">{{ t("admin_review.fields.no_photos") }}</p>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if app.status.value == "pending" %}
+            <div class="space-y-4 border-t border-clay-border/80 pt-4">
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  data-approve-btn="{{ app.id }}"
+                  class="btn-primary"
+                >
+                  {{ t("admin_review.actions.approve") }}
+                </button>
+                <button
+                  type="button"
+                  data-reject-toggle="{{ app.id }}"
+                  aria-expanded="false"
+                  class="btn-danger-outline"
+                >
+                  {{ t("admin_review.actions.reject_toggle") }}
+                </button>
+              </div>
+
+              <form
+                data-reject-form="{{ app.id }}"
+                hidden
+                novalidate
+                class="space-y-3 rounded-xl border border-terracotta/35 bg-cream/70 p-4"
+              >
+                <div>
+                  <label class="form-label" for="reject-reason-{{ app.id }}">
+                    {{ t("admin_review.reject_form.reason_label") }}<span class="form-required" aria-hidden="true">*</span>
+                  </label>
+                  <textarea
+                    id="reject-reason-{{ app.id }}"
+                    name="reason"
+                    rows="3"
+                    required
+                    minlength="5"
+                    placeholder="{{ t('admin_review.reject_form.reason_placeholder') }}"
+                    class="form-input"
+                  ></textarea>
+                  <p class="mt-1 text-xs text-ink-muted">
+                    {{ t("admin_review.reject_form.reason_hint") }}
+                  </p>
+                  <p class="form-error" data-reject-error="{{ app.id }}" hidden></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    data-reject-submit="{{ app.id }}"
+                    class="btn-danger-outline"
+                  >
+                    {{ t("admin_review.actions.confirm_reject") }}
+                  </button>
+                  <button
+                    type="button"
+                    data-reject-cancel="{{ app.id }}"
+                    class="btn-secondary"
+                  >
+                    {{ t("admin_review.actions.cancel_reject") }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          {% elif app.reviewed_at %}
+            <div class="border-t border-clay-border/80 pt-3 text-xs text-ink-muted">
+              {{ t("admin_review.fields.reviewed_at") }}: {{ app.reviewed_at | format_datetime }}
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>
+
+<div
+  id="media-lightbox"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lightbox-title"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-backdrop/80 p-4 backdrop-blur-xs"
+>
+  <div class="surface-card flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden bg-surface">
+    <div class="flex items-center justify-between gap-3 border-b border-clay-border px-4 py-3 sm:px-5">
+      <div class="min-w-0">
+        <h2 id="lightbox-title" class="truncate font-display text-base font-bold text-cobalt">
+          {{ t("admin_review.lightbox.title") }}
+        </h2>
+        <p id="lightbox-caption" class="truncate text-xs text-ink-muted"></p>
+      </div>
+      <button
+        type="button"
+        id="lightbox-close"
+        class="icon-btn h-9 w-9"
+        aria-label="{{ t('admin_review.lightbox.close_aria') }}"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="relative flex min-h-0 flex-1 items-center justify-center bg-cream-deep/70 p-3 sm:p-5">
+      <img
+        id="lightbox-image"
+        src=""
+        alt=""
+        class="max-h-[70vh] w-auto max-w-full rounded-lg object-contain shadow-sm"
+      >
+    </div>
+
+    <div class="flex items-center justify-between gap-3 border-t border-clay-border px-4 py-3 sm:px-5">
+      <button
+        type="button"
+        id="lightbox-prev"
+        class="btn-secondary px-3.5 py-2 text-xs sm:text-sm"
+        aria-label="{{ t('admin_review.lightbox.prev_aria') }}"
+      >
+        &larr; {{ t("admin_review.lightbox.prev_aria") }}
+      </button>
+      <span id="lightbox-counter" class="text-xs font-semibold text-ink-muted"></span>
+      <button
+        type="button"
+        id="lightbox-next"
+        class="btn-secondary px-3.5 py-2 text-xs sm:text-sm"
+        aria-label="{{ t('admin_review.lightbox.next_aria') }}"
+      >
+        {{ t("admin_review.lightbox.next_aria") }} &rarr;
+      </button>
+    </div>
+  </div>
+</div>
+
+<script id="admin-review-bootstrap" type="application/json">
+  {{ bootstrap_payload | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts_extra %}
+  <script type="module" src="{{ static_url('/static/js/admin_workshop_review.js') }}" defer></script>
+{% endblock %}

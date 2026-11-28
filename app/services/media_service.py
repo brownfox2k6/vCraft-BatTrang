@@ -189,6 +189,11 @@ def _to_item(asset: MediaAsset) -> MediaAssetItem:
     )
 
 
+def media_asset_to_item(asset: MediaAsset) -> MediaAssetItem:
+    """Serialize a MediaAsset ORM row into a MediaAssetItem with 3 WebP URLs."""
+    return _to_item(asset)
+
+
 class MediaService:
     """Service validating, transforming to 3 WebP sizes, and persisting media assets."""
 
