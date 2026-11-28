@@ -19,7 +19,8 @@ docker compose up --build
 ```bash
 cp .env.example .env
 python3 -m venv .venv
-.venv/bin/pip install --upgrade pip && .venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install --upgrade pip
+.venv/bin/pip install -e ".[dev]"
 .venv/bin/pre-commit install
 ```
 
@@ -30,8 +31,10 @@ Sau bước này, mỗi lần `git commit` hệ thống sẽ tự động chạy
 Không cần Node.js hay `node_modules`. Khi sửa template hoặc `app/static/css/input.css`, chạy:
 
 ```bash
-.venv/bin/python scripts/build_css.py          # build tối ưu (minify) ra app/static/css/app.css
-.venv/bin/python scripts/build_css.py --watch  # tự build lại khi đang phát triển
+# build tối ưu (minify) ra app/static/css/app.css
+.venv/bin/python scripts/build_css.py
+# tự build lại khi đang phát triển
+.venv/bin/python scripts/build_css.py --watch
 ```
 
 ## 4. Migration & Kiểm thử
@@ -47,7 +50,8 @@ Hoặc chạy bằng `.venv` ở máy local:
 
 ```bash
 .venv/bin/alembic upgrade head
-.venv/bin/ruff check app tests alembic scripts && .venv/bin/ruff format --check app tests alembic scripts
+.venv/bin/ruff check app tests alembic scripts
+.venv/bin/ruff format --check app tests alembic scripts
 .venv/bin/mypy
 .venv/bin/pytest
 ```
