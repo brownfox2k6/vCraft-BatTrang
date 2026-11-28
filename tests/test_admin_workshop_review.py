@@ -685,6 +685,7 @@ def test_public_header_portal_links_workspace_logout_and_typography_consistency(
         assert 'id="account-menu-panel"' in home_admin.text
         assert 'href="/quan-tri"' in home_admin.text
         assert 'href="/nghe-nhan"' not in home_admin.text
+        assert 'href="/yeu-cau-bao-gia/tao"' not in home_admin.text
         assert "data-theme-toggle" in home_admin.text
         assert 'action="/lang"' in home_admin.text
 
@@ -703,6 +704,7 @@ def test_public_header_portal_links_workspace_logout_and_typography_consistency(
         assert home_artisan.status_code == 200
         assert 'href="/nghe-nhan"' in home_artisan.text
         assert 'href="/quan-tri"' not in home_artisan.text
+        assert 'href="/yeu-cau-bao-gia/tao"' not in home_artisan.text
 
         portal_artisan = artisan_client.get("/nghe-nhan")
         assert portal_artisan.status_code == 200
@@ -718,6 +720,7 @@ def test_public_header_portal_links_workspace_logout_and_typography_consistency(
         _login(buyer_client, email="buyer@battrang.vn", password="BuyerPassword1")
         home_buyer = buyer_client.get("/")
         assert home_buyer.status_code == 200
+        assert 'href="/yeu-cau-bao-gia/tao"' in home_buyer.text
         assert 'href="/quan-tri"' not in home_buyer.text
         assert 'href="/nghe-nhan"' not in home_buyer.text
         assert "Khách Hàng Bình" in home_buyer.text
