@@ -22,6 +22,7 @@ from app.services.admin_workshop_service import AdminWorkshopService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthError, AuthService, RateLimitExceededAuthError
 from app.services.media_service import MediaService
+from app.services.public_workshop_service import PublicWorkshopService
 from app.services.workshop_application_service import WorkshopApplicationService
 
 
@@ -140,6 +141,16 @@ def get_admin_workshop_service(
         password_hasher=password_hasher,
         audit_service=build_audit_service(db, clock=clock),
         clock=clock,
+    )
+
+
+def get_public_workshop_service(
+    db: Annotated[Session, Depends(get_db)],
+) -> PublicWorkshopService:
+    """Build PublicWorkshopService wired with the request DB session."""
+    return PublicWorkshopService(
+        workshop_repository=WorkshopRepository(db),
+        media_repository=MediaRepository(db),
     )
 
 

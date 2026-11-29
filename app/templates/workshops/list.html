@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="border-b border-clay-border/80 bg-gradient-to-br from-cream via-cream to-cream-deep/85 py-10 sm:py-14">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl space-y-3">
+        <p class="eyebrow">{{ t("workshops_public.list.eyebrow") }}</p>
+        <h1 class="font-display text-3xl font-bold tracking-tight text-cobalt sm:text-4xl">
+          {{ t("workshops_public.list.heading") }}
+        </h1>
+        <p class="text-lead text-ink-muted">{{ t("workshops_public.list.lead") }}</p>
+      </div>
+
+      {% if not current_user or current_user.role == "buyer" %}
+        <div class="shrink-0">
+          <a href="/dang-ky-xuong" class="btn-secondary">
+            {{ t("workshops_public.list.register_cta") }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <form
+      action="/xuong"
+      method="get"
+      class="surface-card mt-8 grid grid-cols-1 gap-4 p-4 sm:p-5 lg:grid-cols-12 lg:items-end"
+    >
+      <div class="lg:col-span-5">
+        <label for="workshops-search-q" class="form-label">
+          {{ t("workshops_public.list.search_label") }}
+        </label>
+        <input
+          id="workshops-search-q"
+          name="q"
+          type="search"
+          value="{{ filter_q }}"
+          placeholder="{{ t('workshops_public.list.search_placeholder') }}"
+          class="form-input"
+        >
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5 lg:col-span-4 lg:pb-2.5">
+        <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+          <input
+            type="checkbox"
+            name="open_now"
+            value="true"
+            {% if filter_open_now is sameas true %}checked{% endif %}
+            class="h-4 w-4 shrink-0 rounded border-clay-border"
+          >
+          <span>{{ t("workshops_public.list.filter_open_now") }}</span>
+        </label>
+
+        <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+          <input
+            type="checkbox"
+            name="has_experience"
+            value="true"
+            {% if filter_has_experience is sameas true %}checked{% endif %}
+            class="h-4 w-4 shrink-0 rounded border-clay-border"
+          >
+          <span>{{ t("workshops_public.list.filter_has_experience") }}</span>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 lg:col-span-3 lg:justify-end">
+        <button type="submit" class="btn-primary">
+          {{ t("workshops_public.list.filter_submit") }}
+        </button>
+        {% if has_active_filters %}
+          <a href="/xuong" class="btn-secondary">
+            {{ t("workshops_public.list.filter_reset") }}
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="py-10 sm:py-14">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-muted">
+      <p>{{ t("workshops_public.list.results_count", total=total) }}</p>
+      {% if total_pages > 1 %}
+        <p>{{ t("workshops_public.list.page_status", page=page, total_pages=total_pages) }}</p>
+      {% endif %}
+    </div>
+
+    {% if workshops %}
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {% for workshop in workshops %}
+          <article class="surface-card flex flex-col overflow-hidden transition-colors hover:border-cobalt/40">
+            <a
+              href="/xuong/{{ workshop.slug }}"
+              class="relative block aspect-[4/3] w-full overflow-hidden bg-cream-deep"
+            >
+              {% if workshop.cover_image %}
+                {% set thumb_url = workshop.cover_image.thumb_url %}
+                {% set medium_url = workshop.cover_image.medium_url %}
+                {% set large_url = workshop.cover_image.large_url %}
+                {% set alt = workshop.name %}
+                {% set sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" %}
+                {% set loading = "lazy" %}
+                {% set css_class = "h-full w-full object-cover" %}
+                {% include "partials/responsive_image.html" %}
+              {% else %}
+                <div class="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center text-ink-muted">
+                  <span class="font-display text-lg font-semibold text-cobalt">{{ workshop.name }}</span>
+                  <span class="text-xs uppercase tracking-[0.18em] text-terracotta">
+                    {{ t("workshops_public.list.no_cover_label") }}
+                  </span>
+                </div>
+              {% endif %}
+            </a>
+
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span class="inline-flex items-center gap-1 rounded-full bg-cobalt-soft px-2.5 py-1 text-cobalt">
+                  <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
+                  </svg>
+                  <span>{{ t("workshops_public.list.verified_badge") }}</span>
+                </span>
+
+                {% if workshop.is_open_now %}
+                  <span class="inline-flex items-center rounded-full border border-clay-border bg-cream-deep px-2.5 py-1 text-ink">
+                    {{ t("workshops_public.list.open_now_badge") }}
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center rounded-full border border-clay-border bg-cream px-2.5 py-1 text-ink-muted">
+                    {{ t("workshops_public.list.closed_now_badge") }}
+                  </span>
+                {% endif %}
+
+                {% if workshop.has_experience %}
+                  <span class="inline-flex items-center rounded-full bg-terracotta-soft px-2.5 py-1 text-terracotta">
+                    {{ t("workshops_public.list.experience_badge") }}
+                  </span>
+                {% endif %}
+              </div>
+
+              <h2 class="mt-3 font-display text-xl font-bold text-cobalt">
+                <a href="/xuong/{{ workshop.slug }}" class="hover:underline">
+                  {{ workshop.name }}
+                </a>
+              </h2>
+
+              <p class="mt-1 text-xs font-semibold uppercase tracking-wider text-terracotta">
+                {{ workshop.artisan_name }}
+              </p>
+
+              {% if workshop.tagline %}
+                <p class="mt-2.5 text-sm leading-relaxed text-ink">
+                  {{ workshop.tagline }}
+                </p>
+              {% endif %}
+
+              <dl class="mt-4 space-y-1.5 border-t border-clay-border/70 pt-3.5 text-xs text-ink-muted">
+                <div class="flex items-start gap-2">
+                  <dt class="sr-only">{{ t("workshops_public.detail.address_label") }}</dt>
+                  <dd class="leading-relaxed">{{ workshop.address }}</dd>
+                </div>
+                <div class="flex items-center gap-2 font-medium text-ink">
+                  <dt class="sr-only">{{ t("workshops_public.detail.hours_label") }}</dt>
+                  <dd>{{ workshop.opening_hours }}</dd>
+                </div>
+              </dl>
+
+              <div class="mt-5 pt-2">
+                <a href="/xuong/{{ workshop.slug }}" class="btn-secondary w-full justify-center">
+                  {{ t("workshops_public.list.view_profile") }}
+                </a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if total_pages > 1 %}
+        <nav
+          aria-label="{{ t('workshops_public.list.pagination_aria') }}"
+          class="mt-10 flex flex-wrap items-center justify-center gap-3"
+        >
+          {% if prev_url %}
+            <a href="{{ prev_url }}" class="btn-secondary">{{ t("workshops_public.list.prev_page") }}</a>
+          {% endif %}
+          <span class="px-3 text-sm font-medium text-ink-muted">
+            {{ t("workshops_public.list.page_status", page=page, total_pages=total_pages) }}
+          </span>
+          {% if next_url %}
+            <a href="{{ next_url }}" class="btn-secondary">{{ t("workshops_public.list.next_page") }}</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="surface-card mx-auto max-w-xl space-y-4 p-8 text-center">
+        <h2 class="font-display text-xl font-bold text-cobalt">
+          {{ t("workshops_public.list.empty_heading") }}
+        </h2>
+        <p class="text-sm leading-relaxed text-ink-muted">
+          {% if has_active_filters %}
+            {{ t("workshops_public.list.empty_filtered_body") }}
+          {% else %}
+            {{ t("workshops_public.list.empty_default_body") }}
+          {% endif %}
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          {% if has_active_filters %}
+            <a href="/xuong" class="btn-primary">{{ t("workshops_public.list.filter_reset") }}</a>
+          {% elif not current_user or current_user.role == "buyer" %}
+            <a href="/dang-ky-xuong" class="btn-primary">{{ t("workshops_public.list.register_cta") }}</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

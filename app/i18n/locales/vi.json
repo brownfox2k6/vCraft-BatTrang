@@ -130,6 +130,14 @@
       "heading": "Bạn không có quyền thực hiện thao tác này",
       "back_home": "Về trang chủ",
       "sign_in": "Đăng nhập"
+    },
+    "404": {
+      "page_title": "Không tìm thấy trang",
+      "eyebrow": "404 · Không tìm thấy nội dung",
+      "heading": "Không tìm thấy nội dung bạn yêu cầu",
+      "message": "Đường dẫn có thể đã thay đổi, chưa được công khai hoặc không còn tồn tại trên vCraft Bát Tràng.",
+      "back_home": "Về trang chủ",
+      "browse_workshops": "Xem xưởng gốm"
     }
   },
   "portals": {
@@ -432,6 +440,64 @@
       "certificate_media_required": "Vui lòng tải lên ít nhất 1 ảnh giấy tờ chứng nhận.",
       "media_invalid": "Danh sách ảnh đính kèm không hợp lệ hoặc không đúng danh mục.",
       "media_rate_limited": "Bạn đã tải ảnh quá nhiều lần. Vui lòng thử lại sau {minutes} phút."
+    }
+  },
+  "workshops_public": {
+    "list": {
+      "page_title": "Xưởng gốm Bát Tràng",
+      "eyebrow": "Danh bạ làng nghề xác minh",
+      "heading": "Các xưởng gốm Bát Tràng đã xác minh",
+      "lead": "Khám phá các hộ gia đình và xưởng chế tác gốm thủ công đã được Ban Quản lý xác minh tại Xã Bát Tràng, Thành phố Hà Nội.",
+      "register_cta": "Đăng ký mở xưởng",
+      "search_label": "Tìm theo tên xưởng, nghệ nhân hoặc địa chỉ",
+      "search_placeholder": "Nhập tên xưởng, dòng men hoặc nghệ nhân...",
+      "filter_open_now": "Đang mở cửa",
+      "filter_has_experience": "Có trải nghiệm làm gốm",
+      "filter_submit": "Lọc xưởng",
+      "filter_reset": "Xóa bộ lọc",
+      "results_count": "Tìm thấy {total} xưởng gốm đã xác minh",
+      "verified_badge": "Xưởng đã xác minh",
+      "open_now_badge": "Đang mở cửa",
+      "closed_now_badge": "Ngoài giờ mở cửa",
+      "experience_badge": "Có trải nghiệm",
+      "view_profile": "Xem hồ sơ xưởng",
+      "no_cover_label": "Xưởng gốm Bát Tràng",
+      "empty_heading": "Chưa tìm thấy xưởng gốm phù hợp",
+      "empty_filtered_body": "Thử thay đổi từ khóa tìm kiếm hoặc bỏ bớt bộ lọc để xem toàn bộ danh sách xưởng đã xác minh.",
+      "empty_default_body": "Danh sách xưởng gốm đã xác minh đang được Ban Quản lý Làng gốm Bát Tràng cập nhật.",
+      "pagination_aria": "Phân trang danh sách xưởng gốm",
+      "prev_page": "Trang trước",
+      "next_page": "Trang sau",
+      "page_status": "Trang {page} / {total_pages}"
+    },
+    "detail": {
+      "back_to_list": "Quay lại danh sách xưởng",
+      "view_on_map": "Xem trên bản đồ",
+      "rfq_cta": "Gửi yêu cầu báo giá",
+      "gallery_heading": "Không gian xưởng & chế tác",
+      "gallery_count": "{count} hình ảnh",
+      "zoom_aria": "Phóng to hình ảnh",
+      "lightbox_close_aria": "Đóng chế độ xem ảnh lớn",
+      "lightbox_prev": "Ảnh trước",
+      "lightbox_next": "Ảnh tiếp",
+      "lightbox_prev_aria": "Xem ảnh trước",
+      "lightbox_next_aria": "Xem ảnh tiếp theo",
+      "story_heading": "Câu chuyện & lịch sử gia đình",
+      "info_heading": "Thông tin tham quan & liên hệ",
+      "artisan_label": "Nghệ nhân phụ trách",
+      "address_label": "Địa chỉ xưởng",
+      "hours_label": "Giờ mở cửa",
+      "phone_label": "Số điện thoại",
+      "experience_heading": "Trải nghiệm làm gốm tại xưởng",
+      "experience_default_desc": "Xưởng có tổ chức hoạt động trải nghiệm vuốt gốm và vẽ men thủ công cho du khách khi ghé thăm.",
+      "certificates_heading": "Chứng nhận chất lượng & làng nghề",
+      "certificates_lead": "Các chứng nhận nghệ nhân và giấy tờ xác minh nguồn gốc đã được Ban Quản lý đối chiếu.",
+      "certificates_empty": "Thông tin chứng nhận đã được Ban Quản lý xác minh trong hồ sơ lưu trữ.",
+      "products_heading": "Tác phẩm của xưởng",
+      "products_lead": "Bộ sưu tập sản phẩm gốm thủ công tiêu biểu do xưởng chế tác sẽ hiển thị tại đây.",
+      "products_placeholder": "Danh mục tác phẩm trực tuyến của xưởng đang được hoàn thiện. Bạn vẫn có thể gửi yêu cầu báo giá trực tiếp cho xưởng.",
+      "not_found_heading": "Không tìm thấy hồ sơ xưởng gốm",
+      "not_found_message": "Xưởng gốm bạn tìm kiếm hiện không tồn tại hoặc chưa được công khai trên danh bạ vCraft Bát Tràng."
     }
   }
 }

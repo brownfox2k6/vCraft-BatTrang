@@ -4,8 +4,8 @@ import uuid
 from collections.abc import Sequence
 from decimal import Decimal
 
-from sqlalchemy import case, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy import ColumnElement, case, func, or_, select
+from sqlalchemy.orm import Session, selectinload
 
 from app.models.auth import User
 from app.models.workshop import Workshop, WorkshopMedia, WorkshopMediaKind
@@ -73,14 +73,71 @@ class WorkshopRepository:
         rows = self._session.execute(stmt).all()
         return [(row[0], row[1]) for row in rows]
 
+    @staticmethod
+    def public_filter() -> tuple[ColumnElement[bool], ...]:
+        """Shared SQL predicates ensuring only verified, active workshops are publicly visible."""
+        return (Workshop.is_verified.is_(True), Workshop.is_active.is_(True))
+
     def list_active_workshops(self) -> list[Workshop]:
         """Return verified, unlocked workshops eligible for public village visibility."""
         return list(
             self._session.scalars(
                 select(Workshop)
-                .where(Workshop.is_active.is_(True), Workshop.is_verified.is_(True))
+                .where(*self.public_filter())
                 .order_by(Workshop.created_at.desc(), Workshop.id.desc())
             ).all()
+        )
+
+    def list_public_workshops(
+        self,
+        *,
+        q: str | None = None,
+        open_now: bool | None = None,
+        has_experience: bool | None = None,
+        page: int = 1,
+        page_size: int = 12,
+    ) -> tuple[list[Workshop], int]:
+        """Return a paginated list of publicly visible workshops and total matching count."""
+        conditions: list[ColumnElement[bool]] = [*self.public_filter()]
+        if open_now is not None:
+            conditions.append(Workshop.is_open_now.is_(open_now))
+        if has_experience is not None:
+            conditions.append(Workshop.has_experience.is_(has_experience))
+        cleaned_q = (q or "").strip()
+        if cleaned_q:
+            pattern = f"%{_escape_like_term(cleaned_q)}%"
+            conditions.append(
+                or_(
+                    Workshop.name_vi.ilike(pattern, escape="\\"),
+                    Workshop.name_en.ilike(pattern, escape="\\"),
+                    Workshop.tagline_vi.ilike(pattern, escape="\\"),
+                    Workshop.tagline_en.ilike(pattern, escape="\\"),
+                    Workshop.artisan_name.ilike(pattern, escape="\\"),
+                    Workshop.address_vi.ilike(pattern, escape="\\"),
+                    Workshop.address_en.ilike(pattern, escape="\\"),
+                )
+            )
+
+        total = int(self._session.scalar(select(func.count(Workshop.id)).where(*conditions)) or 0)
+        offset = (max(1, page) - 1) * page_size
+        rows = list(
+            self._session.scalars(
+                select(Workshop)
+                .options(selectinload(Workshop.media_items))
+                .where(*conditions)
+                .order_by(Workshop.created_at.desc(), Workshop.id.desc())
+                .offset(offset)
+                .limit(page_size)
+            ).all()
+        )
+        return rows, total
+
+    def get_public_by_slug(self, slug: str) -> Workshop | None:
+        """Fetch a verified, active workshop by slug with attached media items."""
+        return self._session.scalar(
+            select(Workshop)
+            .options(selectinload(Workshop.media_items))
+            .where(Workshop.slug == slug, *self.public_filter())
         )
 
     def get_by_application_ids(
