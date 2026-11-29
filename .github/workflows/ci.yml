@@ -54,7 +54,9 @@ jobs:
           pip install -e ".[dev]"
 
       - name: Validate Docker Compose configuration
-        run: docker compose config -q
+        run: |
+          docker compose config -q
+          DOMAIN=example.com POSTGRES_PASSWORD=TestPassword1 docker compose -f docker-compose.prod.yml config -q
 
       - name: Lint and format check (Ruff)
         run: |
