@@ -8,7 +8,7 @@
     <div class="surface-card p-6 sm:p-8">
       <div class="space-y-2">
         <p class="eyebrow">{{ t("auth.register.eyebrow") }}</p>
-        <h1 class="font-display text-2xl font-bold text-cobalt">{{ t("auth.register.heading") }}</h1>
+        <h1 class="font-display text-2xl font-bold text-ink">{{ t("auth.register.heading") }}</h1>
         <p class="text-sm leading-relaxed text-ink-muted">{{ t("auth.register.lead") }}</p>
       </div>
 
@@ -87,18 +87,22 @@
 
         <div>
           <label for="register-password" class="form-label">{{ t("auth.register.password_label") }}{{ required_mark() }}</label>
-          <input
-            id="register-password"
-            name="password"
-            type="password"
-            autocomplete="new-password"
-            required
-            minlength="8"
-            maxlength="128"
-            aria-invalid="{{ 'true' if field_errors.get('password') else 'false' }}"
-            aria-describedby="register-password-hint register-password-error"
-            class="form-input {% if field_errors.get('password') %}form-input-error{% endif %}"
-          >
+          <div class="relative mt-1.5">
+            <input
+              id="register-password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              maxlength="128"
+              aria-invalid="{{ 'true' if field_errors.get('password') else 'false' }}"
+              aria-describedby="register-password-hint register-password-error"
+              class="form-input mt-0 pr-11 {% if field_errors.get('password') %}form-input-error{% endif %}"
+            >
+            {% set password_input_id = "register-password" %}
+            {% include "partials/password_toggle_btn.html" %}
+          </div>
           <p id="register-password-hint" class="mt-1.5 text-xs text-ink-muted">
             {{ t("auth.register.password_hint") }}
           </p>
@@ -112,18 +116,22 @@
 
         <div>
           <label for="register-confirm-password" class="form-label">{{ t("auth.register.confirm_password_label") }}{{ required_mark() }}</label>
-          <input
-            id="register-confirm-password"
-            name="confirm_password"
-            type="password"
-            autocomplete="new-password"
-            required
-            minlength="8"
-            maxlength="128"
-            aria-invalid="{{ 'true' if field_errors.get('confirm_password') else 'false' }}"
-            aria-describedby="register-confirm-password-error"
-            class="form-input {% if field_errors.get('confirm_password') %}form-input-error{% endif %}"
-          >
+          <div class="relative mt-1.5">
+            <input
+              id="register-confirm-password"
+              name="confirm_password"
+              type="password"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              maxlength="128"
+              aria-invalid="{{ 'true' if field_errors.get('confirm_password') else 'false' }}"
+              aria-describedby="register-confirm-password-error"
+              class="form-input mt-0 pr-11 {% if field_errors.get('confirm_password') %}form-input-error{% endif %}"
+            >
+            {% set password_input_id = "register-confirm-password" %}
+            {% include "partials/password_toggle_btn.html" %}
+          </div>
           <p
             id="register-confirm-password-error"
             data-field-error="confirm_password"
@@ -149,5 +157,5 @@
 {% endblock %}
 
 {% block scripts_extra %}
-  <script type="module" src="/static/js/auth.js" defer></script>
+  <script type="module" src="{{ static_url('/static/js/auth.js') }}" defer></script>
 {% endblock %}

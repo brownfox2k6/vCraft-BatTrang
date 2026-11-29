@@ -121,7 +121,8 @@
       "forbidden": "You do not have permission to access this resource.",
       "csrf_invalid": "Invalid or missing CSRF security token. Please reload the page and try again.",
       "generic": "Unable to process your request right now. Please try again."
-    }
+    },
+    "password_toggle_aria": "Show password"
   },
   "errors": {
     "403": {

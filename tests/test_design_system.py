@@ -108,3 +108,130 @@ def test_subpage_and_workspace_default_titles_follow_brand_suffix_convention() -
     assert "<title>Workspace | vCraft Bát Tràng</title>" in workspace_template.render(
         lang="en", sidebar_items=[]
     )
+
+
+def test_compiled_stylesheet_exposes_visual_craft_tokens_and_surface_hierarchy(
+    client: TestClient,
+) -> None:
+    response = client.get("/static/css/app.css")
+
+    assert response.status_code == 200
+    css = response.text.lower()
+
+    # Positive status semantic tokens (Light & Dark) for open/completed badges.
+    assert "--color-sage" in css
+    assert "--color-sage-soft" in css
+    assert "#1e6b47" in css
+    assert "#6ed4a0" in css
+
+    # Elevation hierarchy and interactive surface utilities.
+    assert ".surface-card-interactive" in css
+    assert ".surface-subtle" in css
+    assert "translatey" in css or "translate:" in css
+
+
+def test_guest_header_groups_theme_and_language_controls_in_preferences_menu(
+    client: TestClient,
+) -> None:
+    response = client.get("/")
+
+    assert response.status_code == 200
+    html = response.text
+    header_html = html.split("<header", 1)[1].split("</header>", 1)[0]
+
+    assert 'data-dropdown-toggle="account-menu"' in header_html
+    assert "data-theme-toggle" in header_html
+    assert 'action="/lang"' in header_html
+
+
+def test_login_page_hides_redundant_login_button_in_header(client: TestClient) -> None:
+    response = client.get("/dang-nhap")
+
+    assert response.status_code == 200
+    header_html = response.text.split("<header", 1)[1].split("</header>", 1)[0]
+    assert 'href="/dang-nhap"' not in header_html
+
+
+def test_workshop_list_card_avoids_duplicate_name_in_placeholder_and_aligns_footer() -> None:
+    templates = create_templates()
+    html = templates.env.get_template("workshops/list.html").render(
+        lang="vi",
+        current_url="/xuong",
+        current_user=None,
+        active_nav="workshops",
+        filter_q="",
+        filter_open_now=None,
+        filter_has_experience=None,
+        has_active_filters=False,
+        total=1,
+        page=1,
+        total_pages=1,
+        prev_url=None,
+        next_url=None,
+        workshops=[
+            {
+                "slug": "xuong-an-gom",
+                "name": "Xưởng An Gốm",
+                "artisan_name": "Nghệ nhân Nguyễn Văn An",
+                "tagline": "Gìn giữ nét mộc truyền thống",
+                "address": "Xóm 3, Xã Bát Tràng, Thành phố Hà Nội",
+                "opening_hours": "08:00 - 17:30",
+                "is_open_now": True,
+                "has_experience": True,
+                "cover_image": None,
+            }
+        ],
+    )
+
+    article_html = html.split("<article", 1)[1].split("</article>", 1)[0]
+    assert article_html.count("Xưởng An Gốm") == 1
+    assert "surface-card-interactive" in article_html
+    assert "mt-auto" in article_html
+    assert "text-sage" in article_html
+
+
+def test_workshop_detail_hides_duplicate_header_ctas_on_desktop() -> None:
+    templates = create_templates()
+    html = templates.env.get_template("workshops/detail.html").render(
+        lang="vi",
+        current_url="/xuong/xuong-an-gom",
+        current_user=None,
+        active_nav="workshops",
+        workshop={
+            "slug": "xuong-an-gom",
+            "name": "Xưởng An Gốm",
+            "artisan_name": "Nghệ nhân Nguyễn Văn An",
+            "tagline": "Gìn giữ nét mộc truyền thống",
+            "history": "Bốn đời làm gốm tại Bát Tràng.",
+            "address": "Xóm 3, Xã Bát Tràng, Thành phố Hà Nội",
+            "opening_hours": "08:00 - 17:30",
+            "phone": "0912345678",
+            "is_open_now": True,
+            "has_experience": False,
+            "experience_desc": None,
+            "gallery_photos": [],
+            "certificate_photos": [],
+        },
+    )
+
+    header_section = html.split("<section", 1)[1].split("</section>", 1)[0]
+    assert "lg:hidden" in header_section
+    assert "/ban-do?workshop=xuong-an-gom" in header_section
+
+
+def test_auth_pages_expose_bilingual_password_visibility_toggles(client: TestClient) -> None:
+    vi_login = client.get("/dang-nhap")
+    assert vi_login.status_code == 200
+    assert 'data-password-toggle="login-password"' in vi_login.text
+    assert 'aria-pressed="false"' in vi_login.text
+    assert 'aria-label="Hiện mật khẩu"' in vi_login.text
+
+    vi_register = client.get("/dang-ky")
+    assert vi_register.status_code == 200
+    assert 'data-password-toggle="register-password"' in vi_register.text
+    assert 'data-password-toggle="register-confirm-password"' in vi_register.text
+
+    client.cookies.set("vcraft_lang", "en")
+    en_login = client.get("/dang-nhap")
+    assert en_login.status_code == 200
+    assert 'aria-label="Show password"' in en_login.text

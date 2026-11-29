@@ -11,8 +11,9 @@
   ] %}
   {% set portal_href = "/quan-tri" if current_user and current_user.role == "admin" else ("/nghe-nhan" if current_user and current_user.role == "artisan" else "") %}
   {% set portal_label = t("nav.admin_portal") if current_user and current_user.role == "admin" else (t("nav.artisan_portal") if current_user and current_user.role == "artisan" else "") %}
+  {% set show_login_cta = not current_user and active_nav != "login" %}
 
-  <header class="sticky top-0 z-40 border-b border-clay-border bg-cream/95 backdrop-blur-md">
+  <header class="sticky top-0 z-40 border-b border-clay-border/80 bg-cream/95 backdrop-blur-md">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-3.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4 xl:gap-6 lg:px-8">
       <div class="flex items-center lg:justify-self-start">
         {% include "partials/brand_mark.html" %}
@@ -35,7 +36,7 @@
           {% if portal_href %}
             <a href="{{ portal_href }}" class="btn-primary h-10 px-3.5 py-0 xl:px-4">{{ portal_label }}</a>
           {% else %}
-            {% if not current_user %}
+            {% if show_login_cta %}
               <a href="/dang-nhap" class="btn-secondary h-10 px-3.5 py-0 xl:px-4">{{ t("nav.login") }}</a>
             {% endif %}
             <a href="/yeu-cau-bao-gia/tao" class="btn-primary h-10 px-3.5 py-0 xl:px-4">{{ t("nav.rfq_cta") }}</a>
@@ -80,7 +81,7 @@
             {{ portal_label }}
           </a>
         {% else %}
-          {% if not current_user %}
+          {% if show_login_cta %}
             <a href="/dang-nhap" class="btn-secondary w-full justify-center">{{ t("nav.login") }}</a>
           {% endif %}
           <a href="/yeu-cau-bao-gia/tao" class="btn-primary w-full justify-center">{{ t("nav.rfq_cta") }}</a>
@@ -103,7 +104,7 @@
       </div>
 
       <div>
-        <h2 class="text-base font-semibold text-cobalt">{{ t("footer.explore_heading") }}</h2>
+        <h2 class="text-base font-semibold text-ink">{{ t("footer.explore_heading") }}</h2>
         <ul class="mt-3 space-y-2 text-sm text-ink-muted">
           <li><a href="/kham-pha" class="hover:text-cobalt transition-colors">{{ t("footer.catalog") }}</a></li>
           <li><a href="/xuong" class="hover:text-cobalt transition-colors">{{ t("footer.verified_workshops") }}</a></li>
@@ -113,7 +114,7 @@
       </div>
 
       <div>
-        <h2 class="text-base font-semibold text-cobalt">{{ t("footer.contact_heading") }}</h2>
+        <h2 class="text-base font-semibold text-ink">{{ t("footer.contact_heading") }}</h2>
         <p class="mt-3 text-sm leading-relaxed text-ink-muted">
           {{ t("footer.address") }}
         </p>
