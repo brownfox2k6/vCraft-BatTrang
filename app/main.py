@@ -23,6 +23,7 @@ from app.routers.api.auth import router as auth_api_router
 from app.routers.api.health import router as health_router
 from app.routers.api.media import router as media_api_router
 from app.routers.api.workshop_applications import router as workshop_applications_api_router
+from app.routers.api.workshops import router as workshops_api_router
 from app.routers.auth_cookies import is_secure_request, set_csrf_cookie
 from app.routers.dependencies import build_auth_service, get_request_lang
 from app.routers.guards import ApiGuardError, WebForbiddenError, WebRedirectError
@@ -247,6 +248,7 @@ def create_app(
     app.include_router(admin_api_router)
     app.include_router(media_api_router)
     app.include_router(workshop_applications_api_router)
+    app.include_router(workshops_api_router)
     app.include_router(lang_router)
     app.include_router(auth_web_router)
     app.include_router(media_web_router)

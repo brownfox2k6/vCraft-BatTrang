@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="bg-gradient-to-br from-cream via-cream to-cream-deep/80 py-14 sm:py-20">
+  <div class="mx-auto max-w-md px-4 sm:px-6">
+    <div class="surface-card space-y-5 p-6 text-center sm:p-8">
+      <p class="eyebrow">{{ t("errors.404.eyebrow") }}</p>
+      <h1 class="font-display text-2xl font-bold text-cobalt">
+        {{ error_heading or t("errors.404.heading") }}
+      </h1>
+      <p class="text-sm leading-relaxed text-ink-muted">
+        {{ error_message or t("errors.404.message") }}
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <a href="{{ primary_cta_href or '/' }}" class="btn-primary">
+          {{ primary_cta_label or t("errors.404.back_home") }}
+        </a>
+        <a href="{{ secondary_cta_href or '/xuong' }}" class="btn-secondary">
+          {{ secondary_cta_label or t("errors.404.browse_workshops") }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

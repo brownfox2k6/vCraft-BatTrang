@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="border-b border-clay-border/80 bg-gradient-to-br from-cream via-cream to-cream-deep/85 py-8 sm:py-12">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-6">
+      <a
+        href="/xuong"
+        class="inline-flex items-center gap-1.5 text-sm font-semibold text-cobalt hover:underline"
+      >
+        <span aria-hidden="true">&larr;</span>
+        <span>{{ t("workshops_public.detail.back_to_list") }}</span>
+      </a>
+    </div>
+
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl space-y-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span class="inline-flex items-center gap-1 rounded-full bg-cobalt-soft px-3 py-1 text-cobalt">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
+            </svg>
+            <span>{{ t("workshops_public.list.verified_badge") }}</span>
+          </span>
+
+          {% if workshop.is_open_now %}
+            <span class="inline-flex items-center rounded-full border border-clay-border bg-surface/90 px-3 py-1 text-ink">
+              {{ t("workshops_public.list.open_now_badge") }}
+            </span>
+          {% else %}
+            <span class="inline-flex items-center rounded-full border border-clay-border bg-cream px-3 py-1 text-ink-muted">
+              {{ t("workshops_public.list.closed_now_badge") }}
+            </span>
+          {% endif %}
+
+          {% if workshop.has_experience %}
+            <span class="inline-flex items-center rounded-full bg-terracotta-soft px-3 py-1 text-terracotta">
+              {{ t("workshops_public.list.experience_badge") }}
+            </span>
+          {% endif %}
+        </div>
+
+        <h1 class="font-display text-3xl font-bold tracking-tight text-cobalt sm:text-4xl">
+          {{ workshop.name }}
+        </h1>
+
+        <p class="text-sm font-semibold uppercase tracking-wider text-terracotta">
+          {{ workshop.artisan_name }}
+        </p>
+
+        {% if workshop.tagline %}
+          <p class="text-lead text-ink-muted">{{ workshop.tagline }}</p>
+        {% endif %}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="/ban-do?workshop={{ workshop.slug }}" class="btn-secondary">
+          {{ t("workshops_public.detail.view_on_map") }}
+        </a>
+        {% if not current_user or current_user.role == "buyer" %}
+          <a href="/yeu-cau-bao-gia/tao" class="btn-primary">
+            {{ t("workshops_public.detail.rfq_cta") }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-10 sm:py-14">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div class="space-y-8 lg:col-span-8">
+        {% if workshop.gallery_photos %}
+          <div class="surface-card space-y-4 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-xl font-bold text-cobalt">
+                {{ t("workshops_public.detail.gallery_heading") }}
+              </h2>
+              <span class="text-xs font-semibold uppercase tracking-wider text-terracotta">
+                {{ t("workshops_public.detail.gallery_count", count=workshop.gallery_photos | length) }}
+              </span>
+            </div>
+
+            {% set hero_photo = workshop.gallery_photos[0] %}
+            <button
+              type="button"
+              data-lightbox-trigger
+              data-lightbox-group="workshop"
+              data-lightbox-index="0"
+              data-lightbox-src="{{ hero_photo.large_url }}"
+              data-lightbox-alt="{{ workshop.name }}"
+              aria-label="{{ t('workshops_public.detail.zoom_aria') }}"
+              class="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-clay-border bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+            >
+              {% set thumb_url = hero_photo.thumb_url %}
+              {% set medium_url = hero_photo.medium_url %}
+              {% set large_url = hero_photo.large_url %}
+              {% set width = hero_photo.width %}
+              {% set height = hero_photo.height %}
+              {% set alt = workshop.name %}
+              {% set sizes = "(max-width: 1024px) 100vw, 66vw" %}
+              {% set loading = "eager" %}
+              {% set css_class = "h-full w-full object-cover" %}
+              {% include "partials/responsive_image.html" %}
+            </button>
+
+            {% if workshop.gallery_photos | length > 1 %}
+              <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                {% for photo in workshop.gallery_photos %}
+                  <button
+                    type="button"
+                    data-lightbox-trigger
+                    data-lightbox-group="workshop"
+                    data-lightbox-index="{{ loop.index0 }}"
+                    data-lightbox-src="{{ photo.large_url }}"
+                    data-lightbox-alt="{{ workshop.name }} ({{ loop.index }})"
+                    aria-label="{{ t('workshops_public.detail.zoom_aria') }}"
+                    class="block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg border border-clay-border bg-cream-deep transition-colors hover:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                  >
+                    {% set thumb_url = photo.thumb_url %}
+                    {% set medium_url = photo.medium_url %}
+                    {% set large_url = photo.large_url %}
+                    {% set width = photo.width %}
+                    {% set height = photo.height %}
+                    {% set alt = workshop.name ~ " (" ~ loop.index ~ ")" %}
+                    {% set sizes = "(max-width: 640px) 50vw, 200px" %}
+                    {% set loading = "lazy" %}
+                    {% set css_class = "h-full w-full object-cover" %}
+                    {% include "partials/responsive_image.html" %}
+                  </button>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <article class="surface-card space-y-4 p-5 sm:p-6">
+          <h2 class="font-display text-xl font-bold text-cobalt">
+            {{ t("workshops_public.detail.story_heading") }}
+          </h2>
+          <p class="whitespace-pre-line text-sm leading-relaxed text-ink sm:text-base">
+            {{ workshop.history }}
+          </p>
+        </article>
+
+        {% if workshop.has_experience %}
+          <section class="surface-card space-y-3 border-l-4 border-l-terracotta p-5 sm:p-6">
+            <h2 class="font-display text-xl font-bold text-cobalt">
+              {{ t("workshops_public.detail.experience_heading") }}
+            </h2>
+            <p class="whitespace-pre-line text-sm leading-relaxed text-ink">
+              {{ workshop.experience_desc or t("workshops_public.detail.experience_default_desc") }}
+            </p>
+          </section>
+        {% endif %}
+
+        <section class="surface-card space-y-4 p-5 sm:p-6">
+          <div class="space-y-1.5">
+            <h2 class="font-display text-xl font-bold text-cobalt">
+              {{ t("workshops_public.detail.certificates_heading") }}
+            </h2>
+            <p class="text-sm leading-relaxed text-ink-muted">
+              {{ t("workshops_public.detail.certificates_lead") }}
+            </p>
+          </div>
+
+          {% if workshop.certificate_photos %}
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {% for cert in workshop.certificate_photos %}
+                <button
+                  type="button"
+                  data-lightbox-trigger
+                  data-lightbox-group="certificates"
+                  data-lightbox-index="{{ loop.index0 }}"
+                  data-lightbox-src="{{ cert.large_url }}"
+                  data-lightbox-alt="{{ t('workshops_public.detail.certificates_heading') }} ({{ loop.index }})"
+                  aria-label="{{ t('workshops_public.detail.zoom_aria') }}"
+                  class="block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg border border-clay-border bg-cream-deep transition-colors hover:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                >
+                  {% set thumb_url = cert.thumb_url %}
+                  {% set medium_url = cert.medium_url %}
+                  {% set large_url = cert.large_url %}
+                  {% set width = cert.width %}
+                  {% set height = cert.height %}
+                  {% set alt = t("workshops_public.detail.certificates_heading") ~ " (" ~ loop.index ~ ")" %}
+                  {% set sizes = "(max-width: 640px) 50vw, 240px" %}
+                  {% set loading = "lazy" %}
+                  {% set css_class = "h-full w-full object-cover" %}
+                  {% include "partials/responsive_image.html" %}
+                </button>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="rounded-xl border border-clay-border bg-cream-deep/60 p-4 text-sm text-ink-muted">
+              {{ t("workshops_public.detail.certificates_empty") }}
+            </p>
+          {% endif %}
+        </section>
+
+        <section
+          id="workshop-products-section"
+          data-workshop-products-slot
+          class="surface-card space-y-4 p-5 sm:p-6"
+        >
+          <div class="space-y-1.5">
+            <h2 class="font-display text-xl font-bold text-cobalt">
+              {{ t("workshops_public.detail.products_heading") }}
+            </h2>
+            <p class="text-sm leading-relaxed text-ink-muted">
+              {{ t("workshops_public.detail.products_lead") }}
+            </p>
+          </div>
+          <div class="rounded-xl border border-clay-border bg-cream-deep/60 p-5 text-sm leading-relaxed text-ink-muted">
+            <p>{{ t("workshops_public.detail.products_placeholder") }}</p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="lg:col-span-4">
+        <div class="surface-card space-y-5 p-5 sm:p-6 lg:sticky lg:top-24">
+          <h2 class="font-display text-lg font-bold text-cobalt">
+            {{ t("workshops_public.detail.info_heading") }}
+          </h2>
+
+          <dl class="space-y-4 text-sm">
+            <div class="border-b border-clay-border/70 pb-3">
+              <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">
+                {{ t("workshops_public.detail.artisan_label") }}
+              </dt>
+              <dd class="mt-1 font-medium text-ink">{{ workshop.artisan_name }}</dd>
+            </div>
+
+            <div class="border-b border-clay-border/70 pb-3">
+              <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">
+                {{ t("workshops_public.detail.address_label") }}
+              </dt>
+              <dd class="mt-1 leading-relaxed text-ink">{{ workshop.address }}</dd>
+            </div>
+
+            <div class="border-b border-clay-border/70 pb-3">
+              <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">
+                {{ t("workshops_public.detail.hours_label") }}
+              </dt>
+              <dd class="mt-1 font-medium text-ink">{{ workshop.opening_hours }}</dd>
+            </div>
+
+            <div>
+              <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">
+                {{ t("workshops_public.detail.phone_label") }}
+              </dt>
+              <dd class="mt-1 font-medium text-ink">{{ workshop.phone }}</dd>
+            </div>
+          </dl>
+
+          <div class="space-y-2.5 pt-2">
+            <a href="/ban-do?workshop={{ workshop.slug }}" class="btn-secondary w-full justify-center">
+              {{ t("workshops_public.detail.view_on_map") }}
+            </a>
+            {% if not current_user or current_user.role == "buyer" %}
+              <a href="/yeu-cau-bao-gia/tao" class="btn-primary w-full justify-center">
+                {{ t("workshops_public.detail.rfq_cta") }}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<div
+  data-gallery-lightbox
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ workshop.name }}"
+  hidden
+  class="fixed inset-0 z-50 flex items-center justify-center bg-backdrop/85 p-4 backdrop-blur-xs"
+>
+  <div class="relative flex max-h-[90vh] w-full max-w-4xl flex-col gap-3">
+    <div class="flex items-center justify-between gap-3 text-sm font-semibold text-on-cobalt">
+      <span data-lightbox-counter></span>
+      <button
+        type="button"
+        data-lightbox-close
+        aria-label="{{ t('workshops_public.detail.lightbox_close_aria') }}"
+        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-clay-border/40 bg-surface/90 text-lg font-bold text-cobalt transition-colors hover:bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+      >&times;</button>
+    </div>
+
+    <div class="relative flex items-center justify-center overflow-hidden rounded-xl border border-clay-border/60 bg-surface">
+      <img
+        data-lightbox-image
+        alt=""
+        class="max-h-[75vh] w-auto max-w-full object-contain"
+      >
+    </div>
+
+    <div class="flex items-center justify-between gap-3">
+      <button
+        type="button"
+        data-lightbox-prev
+        aria-label="{{ t('workshops_public.detail.lightbox_prev_aria') }}"
+        class="btn-secondary"
+      >&larr; {{ t("workshops_public.detail.lightbox_prev") }}</button>
+      <button
+        type="button"
+        data-lightbox-next
+        aria-label="{{ t('workshops_public.detail.lightbox_next_aria') }}"
+        class="btn-secondary"
+      >{{ t("workshops_public.detail.lightbox_next") }} &rarr;</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+  <script type="module" src="{{ static_url('/static/js/workshop_gallery.js') }}" defer></script>
+{% endblock %}

@@ -130,6 +130,14 @@
       "heading": "You do not have permission for this action",
       "back_home": "Back to Home",
       "sign_in": "Sign in"
+    },
+    "404": {
+      "page_title": "Page Not Found",
+      "eyebrow": "404 · Not Found",
+      "heading": "We could not find what you are looking for",
+      "message": "The link may have moved, is not publicly available, or no longer exists on vCraft Bát Tràng.",
+      "back_home": "Back to Home",
+      "browse_workshops": "Browse Workshops"
     }
   },
   "portals": {
@@ -432,6 +440,64 @@
       "certificate_media_required": "Please upload at least 1 certificate or verification photo.",
       "media_invalid": "One or more attached media IDs are invalid or belong to the wrong category.",
       "media_rate_limited": "Too many image upload attempts. Please try again in {minutes} minute(s)."
+    }
+  },
+  "workshops_public": {
+    "list": {
+      "page_title": "Bát Tràng Workshops",
+      "eyebrow": "Verified Village Directory",
+      "heading": "Verified Bát Tràng Ceramic Workshops",
+      "lead": "Explore artisan families and traditional pottery studios verified by the Management Board in Bát Tràng Commune, Hanoi.",
+      "register_cta": "Register a Workshop",
+      "search_label": "Search by workshop name, artisan, or address",
+      "search_placeholder": "Search workshop name, glaze style, or artisan...",
+      "filter_open_now": "Open now",
+      "filter_has_experience": "Hands-on experience",
+      "filter_submit": "Apply filters",
+      "filter_reset": "Clear filters",
+      "results_count": "Showing {total} verified workshops",
+      "verified_badge": "Verified Workshop",
+      "open_now_badge": "Open now",
+      "closed_now_badge": "Currently closed",
+      "experience_badge": "Experience available",
+      "view_profile": "View workshop profile",
+      "no_cover_label": "Bát Tràng Ceramic Workshop",
+      "empty_heading": "No matching workshops found",
+      "empty_filtered_body": "Try adjusting your search keywords or clearing filters to browse all verified workshops.",
+      "empty_default_body": "The Bát Tràng Management Board is actively onboarding verified family workshops.",
+      "pagination_aria": "Workshop directory pagination",
+      "prev_page": "Previous",
+      "next_page": "Next",
+      "page_status": "Page {page} of {total_pages}"
+    },
+    "detail": {
+      "back_to_list": "Back to workshops",
+      "view_on_map": "View on Map",
+      "rfq_cta": "Request a Quote",
+      "gallery_heading": "Workshop Space & Craftsmanship",
+      "gallery_count": "{count} photos",
+      "zoom_aria": "Open enlarged image",
+      "lightbox_close_aria": "Close enlarged image viewer",
+      "lightbox_prev": "Previous",
+      "lightbox_next": "Next",
+      "lightbox_prev_aria": "View previous image",
+      "lightbox_next_aria": "View next image",
+      "story_heading": "Family Heritage & Craft Story",
+      "info_heading": "Visiting & Contact Details",
+      "artisan_label": "Master Artisan",
+      "address_label": "Workshop Address",
+      "hours_label": "Opening Hours",
+      "phone_label": "Contact Phone",
+      "experience_heading": "Hands-On Pottery Experience",
+      "experience_default_desc": "This workshop welcomes visitors for hands-on pottery wheel throwing and traditional glazing sessions.",
+      "certificates_heading": "Quality & Village Certificates",
+      "certificates_lead": "Artisan credentials and craft village verification records reviewed by the Management Board.",
+      "certificates_empty": "Verification credentials have been reviewed and archived by the Management Board.",
+      "products_heading": "Workshop Ceramics",
+      "products_lead": "Featured handcrafted ceramic pieces created by this workshop will be showcased here.",
+      "products_placeholder": "This workshop's online ceramic catalog is being curated. You can still submit a quote request directly.",
+      "not_found_heading": "Workshop Profile Not Found",
+      "not_found_message": "The workshop you requested does not exist or is not publicly available in the vCraft Bát Tràng directory."
     }
   }
 }
