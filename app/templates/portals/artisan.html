@@ -7,9 +7,14 @@
 {% endblock %}
 
 {% block workspace_content %}
-<div class="surface-card space-y-3 p-5 sm:p-7">
+<div class="surface-card space-y-4 p-5 sm:p-7">
   <p class="eyebrow">{{ t("portals.artisan.role_label") }}</p>
   <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">{{ t("portals.artisan.heading") }}</h1>
   <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">{{ t("portals.artisan.lead") }}</p>
+  <div class="flex flex-wrap gap-3 pt-1">
+    <a href="/nghe-nhan/ho-so" class="btn-primary whitespace-normal text-center sm:whitespace-nowrap">
+      {{ t("portals.artisan.open_profile_cta") }}
+    </a>
+  </div>
 </div>
 {% endblock %}

@@ -1,0 +1,530 @@
+{% extends "layouts/workspace.html" %}
+
+{% macro required_mark() %}<span class="form-required" aria-hidden="true">*</span>{% endmacro %}
+
+{% block workspace_header %}
+  <p class="truncate text-sm font-medium text-ink-muted">
+    {{ t("portals.artisan.role_label") }} · {{ t("artisan_profile.page_title") }}
+  </p>
+{% endblock %}
+
+{% block workspace_content %}
+<div class="space-y-6" data-artisan-profile-root>
+  <section class="surface-card space-y-4 p-5 sm:p-7">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0 space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <p class="eyebrow">{{ t("artisan_profile.eyebrow") }}</p>
+          {% if workshop.is_verified %}
+            <span class="inline-flex items-center rounded-full bg-cobalt-soft px-2.5 py-0.5 text-xs font-semibold text-cobalt">
+              {{ t("artisan_profile.verified_badge") }}
+            </span>
+          {% endif %}
+        </div>
+        <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">
+          {{ t("artisan_profile.heading") }}
+        </h1>
+        <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
+          {{ t("artisan_profile.lead") }}
+        </p>
+        <p class="text-xs text-ink-muted">
+          <span class="font-semibold text-ink">{{ t("artisan_profile.slug_label") }}:</span>
+          <code class="rounded bg-cream-deep px-1.5 py-0.5 text-cobalt">/xuong/{{ workshop.slug }}</code>
+        </p>
+      </div>
+      <div class="shrink-0">
+        <a
+          href="/xuong/{{ workshop.slug }}"
+          class="btn-secondary w-full justify-center whitespace-normal text-center sm:w-auto sm:whitespace-nowrap"
+        >
+          {{ t("artisan_profile.view_public") }}
+        </a>
+      </div>
+    </div>
+
+    <div
+      data-profile-success
+      role="status"
+      aria-live="polite"
+      hidden
+      class="alert-success text-pretty"
+    ></div>
+
+    <div
+      data-profile-alert
+      role="alert"
+      hidden
+      class="alert-error text-pretty"
+    ></div>
+  </section>
+
+  <form
+    id="artisan-workshop-profile-form"
+    data-artisan-profile-form
+    data-endpoint="/api/artisan/workshop"
+    data-msg-validation="{{ t('auth.errors.validation_failed') }}"
+    data-msg-name-vi="{{ t('artisan_profile.errors.name_vi_invalid') }}"
+    data-msg-artisan-name="{{ t('artisan_profile.errors.artisan_name_invalid') }}"
+    data-msg-phone="{{ t('artisan_profile.errors.phone_invalid') }}"
+    data-msg-address-vi="{{ t('artisan_profile.errors.address_vi_invalid') }}"
+    data-msg-history-vi="{{ t('artisan_profile.errors.history_vi_invalid') }}"
+    data-msg-opening-hours="{{ t('artisan_profile.errors.opening_hours_invalid') }}"
+    data-msg-latitude="{{ t('artisan_profile.errors.latitude_invalid') }}"
+    data-msg-longitude="{{ t('artisan_profile.errors.longitude_invalid') }}"
+    data-msg-coords-pair="{{ t('artisan_profile.errors.coordinates_pair_required') }}"
+    class="space-y-6"
+  >
+    {{ csrf_input() }}
+
+    <section class="surface-card space-y-5 p-5 sm:p-7">
+      <div class="space-y-1 border-b border-clay-border pb-4">
+        <h2 class="font-display text-xl font-bold text-cobalt">
+          {{ t("artisan_profile.sections.bilingual") }}
+        </h2>
+        <p class="text-sm text-ink-muted">{{ t("artisan_profile.sections.bilingual_hint") }}</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="min-w-0">
+          <label for="profile-artisan-name" class="form-label">
+            {{ t("artisan_profile.fields.artisan_name") }}{{ required_mark() }}
+          </label>
+          <input
+            id="profile-artisan-name"
+            name="artisan_name"
+            type="text"
+            required
+            value="{{ workshop.artisan_name }}"
+            placeholder="{{ t('artisan_profile.fields.artisan_name_placeholder') }}"
+            class="form-input"
+          >
+          <p data-field-error="artisan_name" hidden class="form-error"></p>
+        </div>
+
+        <div class="min-w-0">
+          <label for="profile-phone" class="form-label">
+            {{ t("artisan_profile.fields.phone") }}{{ required_mark() }}
+          </label>
+          <input
+            id="profile-phone"
+            name="phone"
+            type="tel"
+            required
+            value="{{ workshop.phone }}"
+            placeholder="{{ t('artisan_profile.fields.phone_placeholder') }}"
+            class="form-input"
+          >
+          <p data-field-error="phone" hidden class="form-error"></p>
+        </div>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="{{ t('artisan_profile.tabs.nav_aria') }}"
+        class="flex flex-wrap gap-2 border-b border-clay-border pb-3"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="tab-lang-vi"
+          data-lang-tab="vi"
+          aria-selected="true"
+          aria-controls="panel-lang-vi"
+          class="cursor-pointer rounded-lg border border-cobalt-action bg-cobalt-action px-4 py-2 text-sm font-semibold text-on-cobalt shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+        >
+          {{ t("artisan_profile.tabs.vi") }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-lang-en"
+          data-lang-tab="en"
+          aria-selected="false"
+          aria-controls="panel-lang-en"
+          class="cursor-pointer rounded-lg border border-clay-border bg-cream/70 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-cobalt/40 hover:bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+        >
+          {{ t("artisan_profile.tabs.en") }}
+        </button>
+      </div>
+
+      <div
+        id="panel-lang-vi"
+        role="tabpanel"
+        aria-labelledby="tab-lang-vi"
+        data-lang-panel="vi"
+        class="space-y-4"
+      >
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label for="profile-name-vi" class="form-label">
+              {{ t("artisan_profile.fields.name_vi") }}{{ required_mark() }}
+            </label>
+            <input
+              id="profile-name-vi"
+              name="name_vi"
+              type="text"
+              required
+              value="{{ workshop.name_vi }}"
+              placeholder="{{ t('artisan_profile.fields.name_vi_placeholder') }}"
+              class="form-input"
+            >
+            <p data-field-error="name_vi" hidden class="form-error"></p>
+          </div>
+
+          <div class="min-w-0">
+            <label for="profile-tagline-vi" class="form-label">
+              {{ t("artisan_profile.fields.tagline_vi") }}
+            </label>
+            <input
+              id="profile-tagline-vi"
+              name="tagline_vi"
+              type="text"
+              value="{{ workshop.tagline_vi or '' }}"
+              placeholder="{{ t('artisan_profile.fields.tagline_vi_placeholder') }}"
+              class="form-input"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label for="profile-address-vi" class="form-label">
+            {{ t("artisan_profile.fields.address_vi") }}{{ required_mark() }}
+          </label>
+          <input
+            id="profile-address-vi"
+            name="address_vi"
+            type="text"
+            required
+            value="{{ workshop.address_vi }}"
+            placeholder="{{ t('artisan_profile.fields.address_vi_placeholder') }}"
+            class="form-input"
+          >
+          <p data-field-error="address_vi" hidden class="form-error"></p>
+        </div>
+
+        <div>
+          <label for="profile-history-vi" class="form-label">
+            {{ t("artisan_profile.fields.history_vi") }}{{ required_mark() }}
+          </label>
+          <textarea
+            id="profile-history-vi"
+            name="history_vi"
+            rows="4"
+            required
+            placeholder="{{ t('artisan_profile.fields.history_vi_placeholder') }}"
+            class="form-input"
+          >{{ workshop.history_vi }}</textarea>
+          <p data-field-error="history_vi" hidden class="form-error"></p>
+        </div>
+      </div>
+
+      <div
+        id="panel-lang-en"
+        role="tabpanel"
+        aria-labelledby="tab-lang-en"
+        data-lang-panel="en"
+        hidden
+        class="space-y-4"
+      >
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label for="profile-name-en" class="form-label">
+              {{ t("artisan_profile.fields.name_en") }}
+            </label>
+            <input
+              id="profile-name-en"
+              name="name_en"
+              type="text"
+              value="{{ workshop.name_en or '' }}"
+              placeholder="{{ t('artisan_profile.fields.name_en_placeholder') }}"
+              class="form-input"
+            >
+          </div>
+
+          <div class="min-w-0">
+            <label for="profile-tagline-en" class="form-label">
+              {{ t("artisan_profile.fields.tagline_en") }}
+            </label>
+            <input
+              id="profile-tagline-en"
+              name="tagline_en"
+              type="text"
+              value="{{ workshop.tagline_en or '' }}"
+              placeholder="{{ t('artisan_profile.fields.tagline_en_placeholder') }}"
+              class="form-input"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label for="profile-address-en" class="form-label">
+            {{ t("artisan_profile.fields.address_en") }}
+          </label>
+          <input
+            id="profile-address-en"
+            name="address_en"
+            type="text"
+            value="{{ workshop.address_en or '' }}"
+            placeholder="{{ t('artisan_profile.fields.address_en_placeholder') }}"
+            class="form-input"
+          >
+        </div>
+
+        <div>
+          <label for="profile-history-en" class="form-label">
+            {{ t("artisan_profile.fields.history_en") }}
+          </label>
+          <textarea
+            id="profile-history-en"
+            name="history_en"
+            rows="4"
+            placeholder="{{ t('artisan_profile.fields.history_en_placeholder') }}"
+            class="form-input"
+          >{{ workshop.history_en or '' }}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card space-y-5 p-5 sm:p-7">
+      <div class="border-b border-clay-border pb-4">
+        <h2 class="font-display text-xl font-bold text-cobalt">
+          {{ t("artisan_profile.sections.hours_experience") }}
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="min-w-0">
+          <label for="profile-opening-hours" class="form-label">
+            {{ t("artisan_profile.fields.opening_hours") }}{{ required_mark() }}
+          </label>
+          <input
+            id="profile-opening-hours"
+            name="opening_hours"
+            type="text"
+            required
+            value="{{ workshop.opening_hours }}"
+            placeholder="{{ t('artisan_profile.fields.opening_hours_placeholder') }}"
+            class="form-input"
+          >
+          <p data-field-error="opening_hours" hidden class="form-error"></p>
+        </div>
+
+        <div class="flex flex-col justify-end space-y-2.5 pt-2">
+          <label class="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-pretty text-ink">
+            <input
+              id="profile-is-open-now"
+              name="is_open_now"
+              type="checkbox"
+              {% if workshop.is_open_now %}checked{% endif %}
+              class="mt-0.5 h-4 w-4 shrink-0 rounded border-clay-border"
+            >
+            <span>{{ t("artisan_profile.fields.is_open_now") }}</span>
+          </label>
+          <label class="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-pretty text-ink">
+            <input
+              id="profile-has-experience"
+              name="has_experience"
+              type="checkbox"
+              {% if workshop.has_experience %}checked{% endif %}
+              class="mt-0.5 h-4 w-4 shrink-0 rounded border-clay-border"
+            >
+            <span>{{ t("artisan_profile.fields.has_experience") }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="min-w-0">
+          <label for="profile-exp-vi" class="form-label">
+            {{ t("artisan_profile.fields.experience_desc_vi") }}
+          </label>
+          <textarea
+            id="profile-exp-vi"
+            name="experience_desc_vi"
+            rows="3"
+            placeholder="{{ t('artisan_profile.fields.experience_desc_vi_placeholder') }}"
+            class="form-input"
+          >{{ workshop.experience_desc_vi or '' }}</textarea>
+        </div>
+
+        <div class="min-w-0">
+          <label for="profile-exp-en" class="form-label">
+            {{ t("artisan_profile.fields.experience_desc_en") }}
+          </label>
+          <textarea
+            id="profile-exp-en"
+            name="experience_desc_en"
+            rows="3"
+            placeholder="{{ t('artisan_profile.fields.experience_desc_en_placeholder') }}"
+            class="form-input"
+          >{{ workshop.experience_desc_en or '' }}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card space-y-5 p-5 sm:p-7">
+      <div class="border-b border-clay-border pb-4">
+        <h2 class="font-display text-xl font-bold text-cobalt">
+          {{ t("artisan_profile.sections.coordinates") }}
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="min-w-0">
+          <label for="profile-latitude" class="form-label">
+            {{ t("artisan_profile.fields.latitude") }}
+          </label>
+          <input
+            id="profile-latitude"
+            name="latitude"
+            type="number"
+            step="0.000001"
+            min="-90"
+            max="90"
+            value="{{ '%.6f'|format(workshop.latitude) if workshop.latitude is not none else '' }}"
+            placeholder="20.977200"
+            class="form-input"
+          >
+          <p data-field-error="latitude" hidden class="form-error"></p>
+        </div>
+
+        <div class="min-w-0">
+          <label for="profile-longitude" class="form-label">
+            {{ t("artisan_profile.fields.longitude") }}
+          </label>
+          <input
+            id="profile-longitude"
+            name="longitude"
+            type="number"
+            step="0.000001"
+            min="-180"
+            max="180"
+            value="{{ '%.6f'|format(workshop.longitude) if workshop.longitude is not none else '' }}"
+            placeholder="105.914500"
+            class="form-input"
+          >
+          <p data-field-error="longitude" hidden class="form-error"></p>
+        </div>
+      </div>
+
+      <div
+        id="workshop-coord-picker"
+        data-coord-picker
+        class="rounded-xl border border-clay-border bg-cream-deep/60 p-4 text-xs leading-relaxed text-pretty text-ink-muted"
+      >
+        {{ t("artisan_profile.fields.coord_picker_hint") }}
+      </div>
+    </section>
+
+    <section class="surface-card space-y-6 p-5 sm:p-7">
+      <div class="border-b border-clay-border pb-4">
+        <h2 class="font-display text-xl font-bold text-cobalt">
+          {{ t("artisan_profile.sections.media") }}
+        </h2>
+      </div>
+
+      {% for group_key, category, field_name, heading_key, hint_key, initial_items in [
+        (
+          "gallery",
+          "workshop",
+          "gallery_media_ids",
+          "artisan_profile.media.gallery_heading",
+          "artisan_profile.media.gallery_hint",
+          workshop.gallery_media,
+        ),
+        (
+          "certificate",
+          "certificate",
+          "certificate_media_ids",
+          "artisan_profile.media.certificate_heading",
+          "artisan_profile.media.certificate_hint",
+          workshop.certificate_media,
+        ),
+      ] %}
+        <div
+          data-media-uploader
+          data-auto-upload="true"
+          data-uploader-group="{{ group_key }}"
+          data-managed-count="{{ initial_items | length }}"
+          data-endpoint="/api/media/upload"
+          data-category="{{ category }}"
+          data-max-files="{{ max_files }}"
+          data-max-bytes="{{ max_bytes }}"
+          data-msg-no-files="{{ t('media.errors.no_files') }}"
+          data-msg-too-many="{{ t('media.errors.too_many_files', max_files=max_files) }}"
+          data-msg-too-large="{{ t('media.errors.too_large', max_mb=max_mb) }}"
+          data-msg-invalid-format="{{ t('media.errors.invalid_format') }}"
+          data-msg-uploading="{{ t('media.uploader.uploading') }}"
+          data-msg-upload-failed="{{ t('media.errors.upload_failed') }}"
+          data-msg-remove-aria="{{ t('media.uploader.remove_aria') }}"
+          class="space-y-3"
+        >
+          <div class="space-y-1">
+            <h3 class="font-display text-base font-semibold text-cobalt">{{ t(heading_key) }}</h3>
+            <p class="text-xs leading-relaxed text-ink-muted">{{ t(hint_key) }}</p>
+          </div>
+
+          <div
+            data-media-dropzone
+            class="rounded-xl border border-clay-border bg-cream-deep/60 p-4 text-center transition-colors"
+          >
+            <p class="text-sm font-medium text-ink">{{ t("media.uploader.dropzone_prompt") }}</p>
+            <p class="mt-1 text-xs text-ink-muted">
+              {{ t("media.uploader.dropzone_hint", max_files=max_files, max_mb=max_mb) }}
+            </p>
+            <div class="mt-3 flex items-center justify-center">
+              <label class="btn-primary cursor-pointer">
+                <span>{{ t("media.uploader.upload_button") }}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  data-media-input
+                  class="sr-only"
+                >
+              </label>
+            </div>
+          </div>
+
+          <p data-media-status hidden class="text-xs font-medium text-cobalt"></p>
+          <div data-media-error role="alert" hidden class="alert-error text-pretty"></div>
+          <div data-media-previews class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+          <div
+            data-managed-media-list="{{ group_key }}"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          ></div>
+          <p data-field-error="{{ field_name }}" hidden class="form-error"></p>
+          {% if group_key == "gallery" %}
+            <p data-field-error="cover_media_id" hidden class="form-error"></p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <a
+        href="/xuong/{{ workshop.slug }}"
+        class="btn-secondary justify-center whitespace-normal text-center sm:whitespace-nowrap"
+      >
+        {{ t("artisan_profile.view_public") }}
+      </a>
+      <button
+        type="submit"
+        data-profile-submit
+        class="btn-primary justify-center whitespace-normal text-center sm:whitespace-nowrap"
+      >
+        {{ t("artisan_profile.actions.save") }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<script id="artisan-workshop-bootstrap" type="application/json">
+  {{ bootstrap_payload | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts_extra %}
+  <script type="module" src="{{ static_url('/static/js/media_uploader.js') }}" defer></script>
+  <script type="module" src="{{ static_url('/static/js/artisan_workshop_profile.js') }}" defer></script>
+{% endblock %}

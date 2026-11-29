@@ -87,7 +87,11 @@ export class MediaUploader {
   addFiles(fileList) {
     this._setError("");
     const incoming = Array.from(fileList);
-    if (this.uploadedAssets.length + this.queue.length + incoming.length > this.maxFiles) {
+    const currentCount =
+      this.root.dataset.managedCount !== undefined
+        ? Number(this.root.dataset.managedCount) || 0
+        : this.uploadedAssets.length;
+    if (currentCount + this.queue.length + incoming.length > this.maxFiles) {
       this._setError(this.root.dataset.msgTooMany || "Too many files selected.");
       return;
     }

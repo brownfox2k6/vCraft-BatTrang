@@ -228,6 +228,8 @@ def _is_plain_text_key(key: str) -> bool:
                 "admin_review.messages.",
                 "admin_workshops.errors.",
                 "admin_workshops.messages.",
+                "artisan_profile.errors.",
+                "artisan_profile.messages.",
             )
         )
     )

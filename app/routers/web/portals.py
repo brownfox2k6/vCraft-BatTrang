@@ -3,9 +3,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from fastapi.templating import Jinja2Templates
 
+from app.core.config import Settings
 from app.i18n import Lang
 from app.i18n.catalog import translate
 from app.i18n.formatting import format_datetime
@@ -13,10 +14,12 @@ from app.models.auth import UserRole
 from app.routers.dependencies import (
     get_admin_workshop_review_service,
     get_admin_workshop_service,
+    get_artisan_workshop_service,
     get_request_lang,
+    get_settings,
     get_templates,
 )
-from app.routers.guards import require_roles_web
+from app.routers.guards import WebForbiddenError, require_roles_web
 from app.services.admin_workshop_review_service import (
     AdminWorkshopApplicationItem,
     AdminWorkshopReviewService,
@@ -25,12 +28,32 @@ from app.services.admin_workshop_service import (
     AdminWorkshopItem,
     AdminWorkshopService,
 )
+from app.services.artisan_workshop_service import (
+    ArtisanWorkshopError,
+    ArtisanWorkshopService,
+)
 from app.services.auth_service import AuthenticatedUser
 
 router = APIRouter(tags=["web-portals"])
 
 _VALID_STATUS_FILTERS: frozenset[str] = frozenset({"pending", "approved", "rejected", "all"})
 _VALID_WORKSHOP_STATUS_FILTERS: frozenset[str] = frozenset({"all", "active", "locked"})
+
+
+def build_artisan_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, object]]:
+    """Build synchronized Artisan Workspace navigation links shared across /nghe-nhan/* pages."""
+    return [
+        {
+            "label": translate("portals.artisan.nav_overview", lang),
+            "href": "/nghe-nhan",
+            "active": active_href == "/nghe-nhan",
+        },
+        {
+            "label": translate("portals.artisan.nav_profile", lang),
+            "href": "/nghe-nhan/ho-so",
+            "active": active_href == "/nghe-nhan/ho-so",
+        },
+    ]
 
 
 def build_admin_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, object]]:
@@ -77,14 +100,83 @@ def artisan_portal(
         context={
             "page_title": translate("portals.artisan.page_title", lang),
             "workspace_role_label": translate("portals.artisan.role_label", lang),
-            "sidebar_items": [
-                {
-                    "label": translate("portals.artisan.nav_overview", lang),
-                    "href": "/nghe-nhan",
-                    "active": True,
-                }
-            ],
+            "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan"),
             "portal_user": artisan,
+        },
+    )
+
+
+@router.get("/nghe-nhan/ho-so", response_class=HTMLResponse)
+def artisan_workshop_profile_page(
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ARTISAN))],
+    service: Annotated[ArtisanWorkshopService, Depends(get_artisan_workshop_service)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    templates: Annotated[Jinja2Templates, Depends(get_templates)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+) -> Response:
+    """Render the Artisan workshop profile self-management form."""
+    try:
+        profile = service.get_profile_for_user(artisan)
+    except ArtisanWorkshopError as exc:
+        if exc.status_code == 403:
+            raise WebForbiddenError(exc.message_key) from exc
+        return templates.TemplateResponse(
+            request=request,
+            name="errors/404.html",
+            context={
+                "page_title": translate("errors.404.page_title", lang),
+                "error_heading": translate("workshops_public.detail.not_found_heading", lang),
+                "error_message": translate(exc.message_key, lang),
+                "primary_cta_href": "/nghe-nhan",
+                "primary_cta_label": translate("portals.artisan.nav_overview", lang),
+            },
+            status_code=404,
+        )
+
+    max_files = settings.media_max_files_per_request
+    max_bytes = settings.media_max_bytes
+    max_mb = max(1, max_bytes // (1024 * 1024))
+    bootstrap_payload = {
+        "lang": lang,
+        "workshop": profile.model_dump(mode="json"),
+        "i18n": {
+            "media": {
+                "cover_badge": translate("artisan_profile.media.cover_badge", lang),
+                "set_cover": translate("artisan_profile.media.set_cover", lang),
+                "move_up": translate("artisan_profile.media.move_up", lang),
+                "move_down": translate("artisan_profile.media.move_down", lang),
+                "move_up_aria": translate("artisan_profile.media.move_up_aria", lang),
+                "move_down_aria": translate("artisan_profile.media.move_down_aria", lang),
+                "remove": translate("artisan_profile.media.remove", lang),
+                "remove_aria": translate("artisan_profile.media.remove_aria", lang),
+                "empty_gallery": translate("artisan_profile.media.empty_gallery", lang),
+                "empty_certificate": translate("artisan_profile.media.empty_certificate", lang),
+            },
+            "actions": {
+                "save": translate("artisan_profile.actions.save", lang),
+                "saving": translate("artisan_profile.actions.saving", lang),
+            },
+            "messages": {
+                "save_success": translate("artisan_profile.messages.save_success", lang),
+                "save_failed": translate("artisan_profile.messages.save_failed", lang),
+            },
+        },
+    }
+
+    return templates.TemplateResponse(
+        request=request,
+        name="artisan/workshop_profile.html",
+        context={
+            "page_title": translate("artisan_profile.page_title", lang),
+            "workspace_role_label": translate("portals.artisan.role_label", lang),
+            "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan/ho-so"),
+            "portal_user": artisan,
+            "workshop": profile,
+            "max_files": max_files,
+            "max_bytes": max_bytes,
+            "max_mb": max_mb,
+            "bootstrap_payload": bootstrap_payload,
         },
     )
 
