@@ -8,7 +8,7 @@
     <div class="surface-card p-6 sm:p-8">
       <div class="space-y-2">
         <p class="eyebrow">{{ t("auth.login.eyebrow") }}</p>
-        <h1 class="font-display text-2xl font-bold text-cobalt">{{ t("auth.login.heading") }}</h1>
+        <h1 class="font-display text-2xl font-bold text-ink">{{ t("auth.login.heading") }}</h1>
         <p class="text-sm leading-relaxed text-ink-muted">{{ t("auth.login.lead") }}</p>
       </div>
 
@@ -59,17 +59,21 @@
 
         <div>
           <label for="login-password" class="form-label">{{ t("auth.login.password_label") }}{{ required_mark() }}</label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            required
-            placeholder="{{ t('auth.login.password_placeholder') }}"
-            aria-invalid="{{ 'true' if field_errors.get('password') else 'false' }}"
-            aria-describedby="login-password-error"
-            class="form-input {% if field_errors.get('password') %}form-input-error{% endif %}"
-          >
+          <div class="relative mt-1.5">
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="{{ t('auth.login.password_placeholder') }}"
+              aria-invalid="{{ 'true' if field_errors.get('password') else 'false' }}"
+              aria-describedby="login-password-error"
+              class="form-input mt-0 pr-11 {% if field_errors.get('password') %}form-input-error{% endif %}"
+            >
+            {% set password_input_id = "login-password" %}
+            {% include "partials/password_toggle_btn.html" %}
+          </div>
           <p
             id="login-password-error"
             data-field-error="password"
@@ -99,5 +103,5 @@
 {% endblock %}
 
 {% block scripts_extra %}
-  <script type="module" src="/static/js/auth.js" defer></script>
+  <script type="module" src="{{ static_url('/static/js/auth.js') }}" defer></script>
 {% endblock %}

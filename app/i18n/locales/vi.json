@@ -121,7 +121,8 @@
       "forbidden": "Bạn không có quyền truy cập tài nguyên này.",
       "csrf_invalid": "Mã xác thực bảo mật CSRF không hợp lệ hoặc đã hết hạn. Vui lòng tải lại trang.",
       "generic": "Không thể xử lý yêu cầu lúc này. Vui lòng thử lại."
-    }
+    },
+    "password_toggle_aria": "Hiện mật khẩu"
   },
   "errors": {
     "403": {

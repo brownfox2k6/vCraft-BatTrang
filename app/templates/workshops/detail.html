@@ -24,12 +24,14 @@
           </span>
 
           {% if workshop.is_open_now %}
-            <span class="inline-flex items-center rounded-full border border-clay-border bg-surface/90 px-3 py-1 text-ink">
-              {{ t("workshops_public.list.open_now_badge") }}
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-sage/20 bg-sage-soft px-3 py-1 text-sage">
+              <span class="h-2 w-2 rounded-full bg-sage" aria-hidden="true"></span>
+              <span>{{ t("workshops_public.list.open_now_badge") }}</span>
             </span>
           {% else %}
-            <span class="inline-flex items-center rounded-full border border-clay-border bg-cream px-3 py-1 text-ink-muted">
-              {{ t("workshops_public.list.closed_now_badge") }}
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-clay-border bg-cream px-3 py-1 text-ink-muted">
+              <span class="h-2 w-2 rounded-full bg-ink-muted/60" aria-hidden="true"></span>
+              <span>{{ t("workshops_public.list.closed_now_badge") }}</span>
             </span>
           {% endif %}
 
@@ -40,7 +42,7 @@
           {% endif %}
         </div>
 
-        <h1 class="font-display text-3xl font-bold tracking-tight text-cobalt sm:text-4xl">
+        <h1 class="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {{ workshop.name }}
         </h1>
 
@@ -53,7 +55,7 @@
         {% endif %}
       </div>
 
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3 lg:hidden">
         <a href="/ban-do?workshop={{ workshop.slug }}" class="btn-secondary">
           {{ t("workshops_public.detail.view_on_map") }}
         </a>
@@ -72,9 +74,9 @@
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
       <div class="space-y-8 lg:col-span-8">
         {% if workshop.gallery_photos %}
-          <div class="surface-card space-y-4 p-5 sm:p-6">
+          <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-display text-xl font-bold text-cobalt">
+              <h2 class="font-display text-xl font-bold text-ink">
                 {{ t("workshops_public.detail.gallery_heading") }}
               </h2>
               <span class="text-xs font-semibold uppercase tracking-wider text-terracotta">
@@ -91,7 +93,7 @@
               data-lightbox-src="{{ hero_photo.large_url }}"
               data-lightbox-alt="{{ workshop.name }}"
               aria-label="{{ t('workshops_public.detail.zoom_aria') }}"
-              class="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-clay-border bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+              class="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-2xl border border-clay-border bg-cream-deep shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
             >
               {% set thumb_url = hero_photo.thumb_url %}
               {% set medium_url = hero_photo.medium_url %}
@@ -101,7 +103,7 @@
               {% set alt = workshop.name %}
               {% set sizes = "(max-width: 1024px) 100vw, 66vw" %}
               {% set loading = "eager" %}
-              {% set css_class = "h-full w-full object-cover" %}
+              {% set css_class = "h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" %}
               {% include "partials/responsive_image.html" %}
             </button>
 
@@ -116,7 +118,7 @@
                     data-lightbox-src="{{ photo.large_url }}"
                     data-lightbox-alt="{{ workshop.name }} ({{ loop.index }})"
                     aria-label="{{ t('workshops_public.detail.zoom_aria') }}"
-                    class="block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg border border-clay-border bg-cream-deep transition-colors hover:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                    class="group block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-xl border border-clay-border bg-cream-deep transition-colors hover:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
                   >
                     {% set thumb_url = photo.thumb_url %}
                     {% set medium_url = photo.medium_url %}
@@ -126,7 +128,7 @@
                     {% set alt = workshop.name ~ " (" ~ loop.index ~ ")" %}
                     {% set sizes = "(max-width: 640px) 50vw, 200px" %}
                     {% set loading = "lazy" %}
-                    {% set css_class = "h-full w-full object-cover" %}
+                    {% set css_class = "h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" %}
                     {% include "partials/responsive_image.html" %}
                   </button>
                 {% endfor %}
@@ -136,7 +138,7 @@
         {% endif %}
 
         <article class="surface-card space-y-4 p-5 sm:p-6">
-          <h2 class="font-display text-xl font-bold text-cobalt">
+          <h2 class="font-display text-xl font-bold text-ink">
             {{ t("workshops_public.detail.story_heading") }}
           </h2>
           <p class="whitespace-pre-line text-sm leading-relaxed text-ink sm:text-base">
@@ -146,7 +148,7 @@
 
         {% if workshop.has_experience %}
           <section class="surface-card space-y-3 border-l-4 border-l-terracotta p-5 sm:p-6">
-            <h2 class="font-display text-xl font-bold text-cobalt">
+            <h2 class="font-display text-xl font-bold text-ink">
               {{ t("workshops_public.detail.experience_heading") }}
             </h2>
             <p class="whitespace-pre-line text-sm leading-relaxed text-ink">
@@ -157,7 +159,7 @@
 
         <section class="surface-card space-y-4 p-5 sm:p-6">
           <div class="space-y-1.5">
-            <h2 class="font-display text-xl font-bold text-cobalt">
+            <h2 class="font-display text-xl font-bold text-ink">
               {{ t("workshops_public.detail.certificates_heading") }}
             </h2>
             <p class="text-sm leading-relaxed text-ink-muted">
@@ -176,7 +178,7 @@
                   data-lightbox-src="{{ cert.large_url }}"
                   data-lightbox-alt="{{ t('workshops_public.detail.certificates_heading') }} ({{ loop.index }})"
                   aria-label="{{ t('workshops_public.detail.zoom_aria') }}"
-                  class="block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg border border-clay-border bg-cream-deep transition-colors hover:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                  class="group block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg border border-clay-border bg-cream-deep transition-colors hover:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
                 >
                   {% set thumb_url = cert.thumb_url %}
                   {% set medium_url = cert.medium_url %}
@@ -186,13 +188,13 @@
                   {% set alt = t("workshops_public.detail.certificates_heading") ~ " (" ~ loop.index ~ ")" %}
                   {% set sizes = "(max-width: 640px) 50vw, 240px" %}
                   {% set loading = "lazy" %}
-                  {% set css_class = "h-full w-full object-cover" %}
+                  {% set css_class = "h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" %}
                   {% include "partials/responsive_image.html" %}
                 </button>
               {% endfor %}
             </div>
           {% else %}
-            <p class="rounded-xl border border-clay-border bg-cream-deep/60 p-4 text-sm text-ink-muted">
+            <p class="surface-subtle border-dashed p-4 text-sm text-ink-muted">
               {{ t("workshops_public.detail.certificates_empty") }}
             </p>
           {% endif %}
@@ -204,14 +206,14 @@
           class="surface-card space-y-4 p-5 sm:p-6"
         >
           <div class="space-y-1.5">
-            <h2 class="font-display text-xl font-bold text-cobalt">
+            <h2 class="font-display text-xl font-bold text-ink">
               {{ t("workshops_public.detail.products_heading") }}
             </h2>
             <p class="text-sm leading-relaxed text-ink-muted">
               {{ t("workshops_public.detail.products_lead") }}
             </p>
           </div>
-          <div class="rounded-xl border border-clay-border bg-cream-deep/60 p-5 text-sm leading-relaxed text-ink-muted">
+          <div class="surface-subtle border-dashed p-5 text-sm leading-relaxed text-ink-muted">
             <p>{{ t("workshops_public.detail.products_placeholder") }}</p>
           </div>
         </section>
@@ -219,7 +221,7 @@
 
       <aside class="lg:col-span-4">
         <div class="surface-card space-y-5 p-5 sm:p-6 lg:sticky lg:top-24">
-          <h2 class="font-display text-lg font-bold text-cobalt">
+          <h2 class="font-display text-lg font-bold text-ink">
             {{ t("workshops_public.detail.info_heading") }}
           </h2>
 

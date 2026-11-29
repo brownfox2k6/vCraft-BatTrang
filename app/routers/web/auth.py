@@ -57,6 +57,7 @@ def _render_login(
         name="auth/login.html",
         context={
             "page_title": translate("auth.login.page_title", lang),
+            "active_nav": "login",
             "next_url": resolve_safe_next(next_url, default="") if next_url else "",
             "form_values": {"email": email.strip()},
             "form_error": form_error,
