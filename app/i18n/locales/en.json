@@ -145,8 +145,10 @@
       "page_title": "Artisan Workspace",
       "role_label": "Artisan",
       "nav_overview": "Workshop Overview",
+      "nav_profile": "Workshop Profile",
       "heading": "Artisan Workspace",
-      "lead": "Manage your pottery workshop profile, ceramic listings, QR batch logs, and buyer quotes."
+      "lead": "Manage your pottery workshop profile, ceramic listings, QR batch logs, and buyer quotes.",
+      "open_profile_cta": "Manage Workshop Profile"
     },
     "admin": {
       "page_title": "Management Board",
@@ -498,6 +500,100 @@
       "products_placeholder": "This workshop's online ceramic catalog is being curated. You can still submit a quote request directly.",
       "not_found_heading": "Workshop Profile Not Found",
       "not_found_message": "The workshop you requested does not exist or is not publicly available in the vCraft Bát Tràng directory."
+    }
+  },
+  "artisan_profile": {
+    "page_title": "Workshop Profile",
+    "eyebrow": "Artisan Workspace",
+    "heading": "Manage Workshop Profile",
+    "lead": "Update bilingual workshop details, opening hours, hands-on experiences, and photo galleries. All saved changes sync immediately to your public page.",
+    "view_public": "View public page",
+    "verified_badge": "Verified Workshop",
+    "slug_label": "Public URL",
+    "tabs": {
+      "nav_aria": "Profile content language",
+      "vi": "Tiếng Việt (Required)",
+      "en": "English (Optional)"
+    },
+    "sections": {
+      "bilingual": "Bilingual Details & Craft Story",
+      "bilingual_hint": "Vietnamese fields are required; English fields are optional for international visitors.",
+      "hours_experience": "Opening Hours & Pottery Experience",
+      "coordinates": "Village Map Coordinates",
+      "media": "Workshop Gallery & Quality Certificates"
+    },
+    "fields": {
+      "name_vi": "Workshop Name (Vietnamese)",
+      "name_vi_placeholder": "e.g. Xưởng Gốm Men Lam Cổ",
+      "name_en": "Workshop Name (English)",
+      "name_en_placeholder": "e.g. Heritage Cobalt Workshop",
+      "tagline_vi": "Short Tagline (Vietnamese)",
+      "tagline_vi_placeholder": "Four generations of traditional cobalt glaze",
+      "tagline_en": "Short Tagline (English)",
+      "tagline_en_placeholder": "Four generations of hand-painted cobalt glaze",
+      "artisan_name": "Master Artisan",
+      "artisan_name_placeholder": "Artisan Nguyễn Văn Hùng",
+      "phone": "Contact Phone",
+      "phone_placeholder": "0912 345 678",
+      "address_vi": "Workshop Address (Vietnamese)",
+      "address_vi_placeholder": "Hamlet 3, Bát Tràng Commune, Hanoi",
+      "address_en": "Workshop Address (English)",
+      "address_en_placeholder": "Hamlet 3, Bát Tràng Commune, Hanoi",
+      "history_vi": "Family Heritage & Craft Story (Vietnamese)",
+      "history_vi_placeholder": "Describe your family ceramic lineage, signature glazes, and crafting techniques...",
+      "history_en": "Family Heritage & Craft Story (English)",
+      "history_en_placeholder": "Share your family pottery heritage and signature craft techniques...",
+      "opening_hours": "Opening Hours",
+      "opening_hours_placeholder": "08:00 - 17:30",
+      "is_open_now": "Currently open to visitors today",
+      "has_experience": "Offers hands-on pottery wheel & glazing sessions",
+      "experience_desc_vi": "Experience Description (Vietnamese)",
+      "experience_desc_vi_placeholder": "Guided wheel throwing and hand-painted cobalt glazing...",
+      "experience_desc_en": "Experience Description (English)",
+      "experience_desc_en_placeholder": "Hands-on pottery wheel throwing and cobalt brushwork...",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "coord_picker_hint": "Enter WGS84 coordinates in Bát Tràng Commune (e.g. 20.977200, 105.914500) or leave blank. An interactive mini-map picker will attach here."
+    },
+    "media": {
+      "gallery_heading": "Workshop & Kiln Photos",
+      "gallery_hint": "Choose one photo as your directory cover image, reorder photos, or remove photos.",
+      "certificate_heading": "Artisan & Quality Certificates",
+      "certificate_hint": "Upload and order artisan recognitions, craft village certificates, or quality documents.",
+      "cover_badge": "Cover Image",
+      "set_cover": "Set as cover",
+      "move_up": "Up",
+      "move_down": "Down",
+      "move_up_aria": "Move photo earlier",
+      "move_down_aria": "Move photo later",
+      "remove": "Remove",
+      "remove_aria": "Remove photo from profile",
+      "empty_gallery": "No workshop photos yet. Upload images to showcase your studio publicly.",
+      "empty_certificate": "No certificate photos yet."
+    },
+    "actions": {
+      "save": "Save Profile Changes",
+      "saving": "Saving changes..."
+    },
+    "errors": {
+      "workshop_not_found": "No verified workshop profile is linked to this artisan account.",
+      "workshop_locked": "This workshop has been locked by the Management Board and cannot be edited.",
+      "name_vi_invalid": "Vietnamese workshop name must be between 2 and 160 characters.",
+      "artisan_name_invalid": "Master artisan name must be between 2 and 120 characters.",
+      "phone_invalid": "Please enter a valid contact phone number (8-15 digits).",
+      "address_vi_invalid": "Vietnamese workshop address must be between 5 and 255 characters.",
+      "history_vi_invalid": "Vietnamese craft story must be at least 10 characters.",
+      "opening_hours_invalid": "Opening hours must be between 3 and 80 characters (e.g. 08:00 - 17:30).",
+      "latitude_invalid": "Latitude must be between -90 and 90.",
+      "longitude_invalid": "Longitude must be between -180 and 180.",
+      "coordinates_pair_required": "Please provide both latitude and longitude, or leave both blank.",
+      "media_invalid": "One or more media IDs are invalid, exceed the limit, or belong to the wrong category.",
+      "cover_media_invalid": "Cover image must be one of the workshop gallery photos.",
+      "media_forbidden": "You do not have permission to attach media owned by another account."
+    },
+    "messages": {
+      "save_success": "Workshop profile saved and synchronized with your public page.",
+      "save_failed": "Unable to save workshop profile changes. Please try again."
     }
   }
 }

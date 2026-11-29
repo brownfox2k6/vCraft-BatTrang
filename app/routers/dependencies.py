@@ -19,6 +19,7 @@ from app.repositories.workshop_application_repository import WorkshopApplication
 from app.repositories.workshop_repository import WorkshopRepository
 from app.services.admin_workshop_review_service import AdminWorkshopReviewService
 from app.services.admin_workshop_service import AdminWorkshopService
+from app.services.artisan_workshop_service import ArtisanWorkshopService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthError, AuthService, RateLimitExceededAuthError
 from app.services.media_service import MediaService
@@ -151,6 +152,21 @@ def get_public_workshop_service(
     return PublicWorkshopService(
         workshop_repository=WorkshopRepository(db),
         media_repository=MediaRepository(db),
+    )
+
+
+def get_artisan_workshop_service(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ArtisanWorkshopService:
+    """Build ArtisanWorkshopService wired with request DB session and audit service."""
+    clock: Callable[[], datetime] = request.app.state.clock
+    return ArtisanWorkshopService(
+        workshop_repository=WorkshopRepository(db),
+        media_repository=MediaRepository(db),
+        audit_service=build_audit_service(db, clock=clock),
+        max_media_per_group=settings.media_max_files_per_request,
     )
 
 

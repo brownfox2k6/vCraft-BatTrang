@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Sequence
 from decimal import Decimal
 
-from sqlalchemy import ColumnElement, case, func, or_, select
+from sqlalchemy import ColumnElement, case, delete, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.auth import User
@@ -30,6 +30,52 @@ class WorkshopRepository:
         """Fetch a Workshop row locked with FOR UPDATE for atomic status changes."""
         return self._session.scalar(
             select(Workshop).where(Workshop.id == workshop_id).with_for_update()
+        )
+
+    def get_by_owner_user_id(self, owner_user_id: uuid.UUID) -> Workshop | None:
+        """Fetch the Workshop owned by a user with ordered media attachments."""
+        return self._session.scalar(
+            select(Workshop)
+            .options(selectinload(Workshop.media_items))
+            .where(Workshop.owner_user_id == owner_user_id)
+        )
+
+    def get_by_owner_user_id_for_update(self, owner_user_id: uuid.UUID) -> Workshop | None:
+        """Fetch and row-lock a user's Workshop without outer joins."""
+        return self._session.scalar(
+            select(Workshop).where(Workshop.owner_user_id == owner_user_id).with_for_update()
+        )
+
+    def list_media_items(self, workshop_id: uuid.UUID) -> list[WorkshopMedia]:
+        """Return ordered WorkshopMedia attachments for a workshop directly from the DB."""
+        return list(
+            self._session.scalars(
+                select(WorkshopMedia)
+                .where(WorkshopMedia.workshop_id == workshop_id)
+                .order_by(WorkshopMedia.sort_order.asc(), WorkshopMedia.created_at.asc())
+            ).all()
+        )
+
+    def replace_media_items(
+        self,
+        *,
+        workshop_id: uuid.UUID,
+        media_asset_ids: Sequence[uuid.UUID],
+        kind: WorkshopMediaKind,
+    ) -> list[WorkshopMedia]:
+        """Replace all WorkshopMedia rows of a given kind in exact display order."""
+        self._session.execute(
+            delete(WorkshopMedia).where(
+                WorkshopMedia.workshop_id == workshop_id,
+                WorkshopMedia.kind == kind.value,
+            )
+        )
+        self._session.flush()
+        return self.add_media_items(
+            workshop_id=workshop_id,
+            media_asset_ids=media_asset_ids,
+            kind=kind,
+            start_order=0,
         )
 
     def count_by_status(self) -> dict[str, int]:
