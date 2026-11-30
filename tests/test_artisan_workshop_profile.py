@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from decimal import Decimal
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
@@ -760,6 +761,18 @@ def test_artisan_workspace_profile_ssr_guards_sidebar_and_bilingual_render(
         assert 'href="/nghe-nhan/ho-so"' in vi_resp.text
         assert 'href="/xuong/xuong-ssr-minh"' in vi_resp.text
         assert 'id="workshop-coord-picker"' in vi_resp.text
+        assert "/static/vendor/leaflet/leaflet.css" in vi_resp.text
+        assert "/static/vendor/leaflet/leaflet.js" in vi_resp.text
+        assert "/static/js/coord_picker.js" in vi_resp.text
+        assert "/static/data/battrang_boundary.geojson" in vi_resp.text
+        assert 'data-lat-input="profile-latitude"' in vi_resp.text
+        assert 'data-lng-input="profile-longitude"' in vi_resp.text
+        assert "data-coord-reset-center" in vi_resp.text
+        assert "data-coord-clear" in vi_resp.text
+        assert "data-coord-warning" in vi_resp.text
+        assert 'value="20.977100"' in vi_resp.text
+        assert 'value="105.914200"' in vi_resp.text
+        assert "Đặt về tâm Bát Tràng" in vi_resp.text.replace("\u00a0", " ")
         assert 'data-field-error="cover_media_id"' in vi_resp.text
         assert 'aria-label="Ngôn ngữ nội dung hồ sơ"' in vi_resp.text
         assert "Xưởng Gốm Minh Gia SSR" in vi_resp.text
@@ -771,4 +784,79 @@ def test_artisan_workspace_profile_ssr_guards_sidebar_and_bilingual_render(
         assert '<html lang="en"' in en_resp.text
         assert "Workshop Profile | vCraft Bát Tràng" in en_resp.text
         assert "View public page" in en_resp.text
+        assert "Reset to Bát Tràng Center" in en_resp.text.replace("\u00a0", " ")
+        assert "Clear coordinates" in en_resp.text.replace("\u00a0", " ")
         assert "Minh Gia Ceramic SSR" in en_resp.text
+
+
+@pytest.mark.parametrize("lang", ["vi", "en"])
+def test_artisan_patch_validates_normalizes_and_clears_coordinates(
+    make_client: ClientFactory,
+    clean_auth_db: str,
+    lang: str,
+) -> None:
+    _seed_artisan_workshop(
+        clean_auth_db,
+        email=f"coord-artisan-{lang}@battrang.vn",
+        artisan_name="Nghệ nhân Tọa Độ",
+        slug=f"xuong-coord-{lang}",
+        name_vi="Xưởng Tọa Độ",
+        with_media=False,
+    )
+
+    with make_client() as client:
+        client.cookies.set(LANG_COOKIE_NAME, lang)
+        _login(client, email=f"coord-artisan-{lang}@battrang.vn")
+
+        # Non-finite coordinates (NaN / Infinity) MUST return 422
+        for bad_lat, bad_lng in (
+            ("NaN", "105.9145"),
+            ("20.9772", "Infinity"),
+            ("-Infinity", "NaN"),
+        ):
+            resp = client.patch(
+                "/api/artisan/workshop",
+                json={"latitude": bad_lat, "longitude": bad_lng},
+            )
+            assert resp.status_code == 422
+            field_errors = resp.json()["meta"]["field_errors"]
+            assert "latitude" in field_errors or "longitude" in field_errors
+
+        # Out-of-range coordinates MUST return 422
+        oor = client.patch(
+            "/api/artisan/workshop",
+            json={"latitude": -90.000001, "longitude": 180.000001},
+        )
+        assert oor.status_code == 422
+        assert "latitude" in oor.json()["meta"]["field_errors"]
+        assert "longitude" in oor.json()["meta"]["field_errors"]
+
+        # Clearing only one half of an existing coordinate pair MUST return 422
+        half_clear = client.patch("/api/artisan/workshop", json={"latitude": None})
+        assert half_clear.status_code == 422
+        assert "latitude" in half_clear.json()["meta"]["field_errors"]
+        assert "longitude" in half_clear.json()["meta"]["field_errors"]
+
+        # Valid 7-decimal coordinates round cleanly to 6 decimal places
+        rounded = client.patch(
+            "/api/artisan/workshop",
+            json={"latitude": "20.9772346", "longitude": "105.9145674"},
+        )
+        assert rounded.status_code == 200
+        assert rounded.json()["data"]["latitude"] == pytest.approx(20.977235)
+        assert rounded.json()["data"]["longitude"] == pytest.approx(105.914567)
+
+        # Clearing both coordinates together succeeds
+        cleared = client.patch(
+            "/api/artisan/workshop",
+            json={"latitude": None, "longitude": None},
+        )
+        assert cleared.status_code == 200
+        assert cleared.json()["data"]["latitude"] is None
+        assert cleared.json()["data"]["longitude"] is None
+
+        # Setting only latitude when both are None MUST return 422
+        half_set = client.patch("/api/artisan/workshop", json={"latitude": "20.9772"})
+        assert half_set.status_code == 422
+        assert "latitude" in half_set.json()["meta"]["field_errors"]
+        assert "longitude" in half_set.json()["meta"]["field_errors"]

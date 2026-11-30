@@ -2,6 +2,10 @@
 
 {% macro required_mark() %}<span class="form-required" aria-hidden="true">*</span>{% endmacro %}
 
+{% block head_extra %}
+  <link rel="stylesheet" href="{{ static_url('/static/vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+
 {% block workspace_header %}
   <p class="truncate text-sm font-medium text-ink-muted">
     {{ t("portals.artisan.role_label") }} · {{ t("artisan_profile.page_title") }}
@@ -407,13 +411,9 @@
         </div>
       </div>
 
-      <div
-        id="workshop-coord-picker"
-        data-coord-picker
-        class="rounded-xl border border-clay-border bg-cream-deep/60 p-4 text-xs leading-relaxed text-pretty text-ink-muted"
-      >
-        {{ t("artisan_profile.fields.coord_picker_hint") }}
-      </div>
+      {% set coord_lat_input_id = "profile-latitude" %}
+      {% set coord_lng_input_id = "profile-longitude" %}
+      {% include "partials/coord_picker.html" %}
     </section>
 
     <section class="surface-card space-y-6 p-5 sm:p-7">
@@ -525,6 +525,8 @@
 {% endblock %}
 
 {% block scripts_extra %}
+  <script src="{{ static_url('/static/vendor/leaflet/leaflet.js') }}" defer></script>
+  <script type="module" src="{{ static_url('/static/js/coord_picker.js') }}" defer></script>
   <script type="module" src="{{ static_url('/static/js/media_uploader.js') }}" defer></script>
   <script type="module" src="{{ static_url('/static/js/artisan_workshop_profile.js') }}" defer></script>
 {% endblock %}

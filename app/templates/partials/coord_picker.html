@@ -1,0 +1,64 @@
+<div
+  id="workshop-coord-picker"
+  data-coord-picker
+  data-lat-input="{{ coord_lat_input_id }}"
+  data-lng-input="{{ coord_lng_input_id }}"
+  data-geojson-url="{{ static_url('/static/data/battrang_boundary.geojson') }}"
+  data-default-lat="20.977200"
+  data-default-lng="105.914500"
+  data-default-zoom="16"
+  data-bounds-min-lat="20.930000"
+  data-bounds-max-lat="21.015000"
+  data-bounds-min-lng="105.880000"
+  data-bounds-max-lng="105.945000"
+  data-msg-pin-tooltip="{{ t('coord_picker.pin_tooltip') }}"
+  data-msg-status-empty="{{ t('coord_picker.status_empty') }}"
+  data-msg-status-pinned="{{ t('coord_picker.status_pinned') }}"
+  class="space-y-3 rounded-xl border border-clay-border bg-cream-deep/60 p-3.5 sm:p-4"
+>
+  <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-xs leading-relaxed text-pretty text-ink-muted">
+      {{ t("coord_picker.hint") }}
+    </p>
+    <div class="flex shrink-0 flex-wrap items-center gap-2">
+      <button
+        type="button"
+        data-coord-reset-center
+        class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-clay-border bg-surface/90 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-cobalt transition-colors hover:border-cobalt/40 hover:bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+      >
+        {{ t("coord_picker.reset_center") }}
+      </button>
+      <button
+        type="button"
+        data-coord-clear
+        class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-clay-border bg-surface/90 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-ink-muted transition-colors hover:border-terracotta/50 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+      >
+        {{ t("coord_picker.clear") }}
+      </button>
+    </div>
+  </div>
+
+  <div
+    data-coord-picker-map
+    role="application"
+    aria-label="{{ t('coord_picker.map_aria') }}"
+    class="vcraft-leaflet-map h-64 w-full overflow-hidden rounded-xl border border-clay-border bg-cream sm:h-72"
+  ></div>
+
+  <p
+    data-coord-status
+    aria-live="polite"
+    class="text-xs font-medium text-pretty text-ink-muted"
+  >
+    {{ t("coord_picker.status_empty") }}
+  </p>
+
+  <div
+    data-coord-warning
+    role="status"
+    hidden
+    class="rounded-lg border border-terracotta/40 bg-terracotta-soft px-3.5 py-2.5 text-xs font-medium leading-relaxed text-pretty text-terracotta"
+  >
+    {{ t("coord_picker.outside_battrang_warning") }}
+  </div>
+</div>

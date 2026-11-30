@@ -629,5 +629,15 @@
     "filter_reset": "Xóa bộ lọc",
     "empty_filtered_heading": "Không tìm thấy xưởng phù hợp",
     "empty_filtered_body": "Thử đổi từ khóa hoặc tắt bớt bộ lọc để xem các xưởng gốm khác tại Bát Tràng."
+  },
+  "coord_picker": {
+    "hint": "Nhấp lên bản đồ hoặc kéo thả ghim để tự điền tọa độ (làm tròn 6 chữ số thập phân). Bạn cũng có thể nhập tay trực tiếp vào 2 ô tọa độ phía trên.",
+    "map_aria": "Bản đồ nhỏ chọn tọa độ xưởng tại Xã Bát Tràng, Thành phố Hà Nội",
+    "reset_center": "Đặt về tâm Bát Tràng",
+    "clear": "Xóa tọa độ",
+    "pin_tooltip": "Kéo thả ghim để điều chỉnh vị trí xưởng",
+    "status_empty": "Chưa ghim tọa độ — nhấp lên bản đồ để chọn vị trí xưởng.",
+    "status_pinned": "Đang ghim tại: __LAT__, __LNG__",
+    "outside_battrang_warning": "Lưu ý: Ghim hiện nằm ngoài phạm vi gần đúng của Xã Bát Tràng, Thành phố Hà Nội. Vui lòng kiểm tra lại vị trí (bạn vẫn có thể lưu nếu xưởng ở khu vực giáp ranh)."
   }
 }
