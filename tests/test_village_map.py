@@ -284,7 +284,9 @@ def test_village_map_ssr_page_renders_bilingually_with_leaflet_and_focus_slug() 
     vi_html = vi_resp.text
     vi_plain = vi_html.replace("\u00a0", " ")
     assert "Bản đồ làng nghề | vCraft Bát Tràng" in vi_plain
-    assert "Một ngày ở làng gốm" in vi_plain
+    assert "Một ngày ở Bát Tràng" in vi_plain
+    assert 'data-map-view="commune"' in vi_html
+    assert 'data-map-view="village"' in vi_html
     assert "Xã Bát Tràng" in vi_plain
     assert "Gia Lâm" not in vi_plain
     assert "/static/vendor/leaflet/leaflet.css" in vi_html
@@ -303,7 +305,7 @@ def test_village_map_ssr_page_renders_bilingually_with_leaflet_and_focus_slug() 
     assert en_resp.status_code == 200
     en_plain = en_resp.text.replace("\u00a0", " ")
     assert "Village Map | vCraft Bát Tràng" in en_plain
-    assert "A Day in the Ceramic Village" in en_plain
+    assert "A Day in Bát Tràng" in en_plain
     assert "Bát Tràng Commune" in en_plain
     assert "An Ceramic Workshop" in en_plain
 

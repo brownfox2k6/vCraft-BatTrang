@@ -599,11 +599,11 @@
   },
   "village_map": {
     "page_title": "Village Map",
-    "eyebrow": "Explore ceramic workshops",
-    "heading": "A Day in the Ceramic Village",
-    "lead": "Find open workshops, locate verified artisans, and plan a hands-on pottery visit in Bát Tràng Commune, Hanoi.",
+    "eyebrow": "Craft village map",
+    "heading": "A Day in Bát Tràng",
+    "lead": "Find open ceramic workshops, hands-on wheel experiences, and cultural landmarks along the Red River.",
     "location_badge": "Bát Tràng Commune, Hanoi",
-    "stat_total": "{count} workshops mapped",
+    "stat_total": "{count} verified workshops",
     "stat_open": "{count} open now",
     "list_heading": "Workshops on the map",
     "list_hint": "Select a workshop to focus its pin on the map.",
@@ -617,6 +617,8 @@
     "legend_boundary": "Historic village boundary",
     "legend_workshop": "Verified workshop",
     "legend_landmark": "Cultural landmark",
-    "load_error": "Unable to load map data right now. Please try again."
+    "load_error": "Unable to load map data right now. Please try again.",
+    "view_commune": "Full commune",
+    "view_village": "Historic core"
   }
 }

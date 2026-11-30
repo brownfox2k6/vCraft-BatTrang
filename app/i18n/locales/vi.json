@@ -599,11 +599,11 @@
   },
   "village_map": {
     "page_title": "Bản đồ làng nghề",
-    "eyebrow": "Khám phá xưởng gốm",
-    "heading": "Một ngày ở làng gốm",
-    "lead": "Tìm xưởng đang mở cửa, xem vị trí thực tế và trải nghiệm làm gốm tại Xã Bát Tràng, Thành phố Hà Nội.",
+    "eyebrow": "Bản đồ làng nghề",
+    "heading": "Một ngày ở Bát Tràng",
+    "lead": "Xem xưởng gốm đang mở cửa, điểm trải nghiệm bàn xoay và các di tích văn hóa dọc bờ Sông Hồng.",
     "location_badge": "Xã Bát Tràng, Thành phố Hà Nội",
-    "stat_total": "{count} xưởng trên bản đồ",
+    "stat_total": "{count} xưởng xác minh",
     "stat_open": "{count} đang mở cửa",
     "list_heading": "Xưởng gốm trên bản đồ",
     "list_hint": "Chọn một xưởng để định vị nhanh trên bản đồ.",
@@ -617,6 +617,8 @@
     "legend_boundary": "Ranh giới làng cổ",
     "legend_workshop": "Xưởng xác minh",
     "legend_landmark": "Điểm mốc văn hóa",
-    "load_error": "Không thể tải dữ liệu bản đồ lúc này. Vui lòng thử lại."
+    "load_error": "Không thể tải dữ liệu bản đồ lúc này. Vui lòng thử lại.",
+    "view_commune": "Toàn xã Bát Tràng",
+    "view_village": "Khu làng cổ"
   }
 }

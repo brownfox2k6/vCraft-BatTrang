@@ -189,6 +189,36 @@ async function initVillageMap() {
     attributeFilter: ["class"],
   });
 
+
+  const viewButtons = Array.from(document.querySelectorAll("[data-map-view]"));
+  const setActiveViewButton = (activeMode) => {
+    viewButtons.forEach((btn) => {
+      const isActive = btn.getAttribute("data-map-view") === activeMode;
+      btn.setAttribute("aria-pressed", String(isActive));
+      btn.classList.toggle("bg-cobalt-action", isActive);
+      btn.classList.toggle("text-on-cobalt", isActive);
+      btn.classList.toggle("text-ink-muted", !isActive);
+      btn.classList.toggle("hover:bg-cream-deep", !isActive);
+      btn.classList.toggle("hover:text-cobalt", !isActive);
+    });
+  };
+
+  viewButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-map-view");
+      if (mode === "commune" && boundaryLayer) {
+        const bounds = boundaryLayer.getBounds();
+        if (bounds.isValid()) {
+          setActiveViewButton("commune");
+          map.fitBounds(bounds, { padding: [28, 28] });
+        }
+      } else if (mode === "village") {
+        setActiveViewButton("village");
+        map.flyTo([centerLat, centerLng], zoom, { duration: 0.5 });
+      }
+    });
+  });
+
   const markersBySlug = new Map();
 
   try {
@@ -229,6 +259,9 @@ async function initVillageMap() {
         }
         const entry = markersBySlug.get(slug);
         setCardHighlight(slug);
+        if (window.innerWidth < 1024) {
+          container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
         map.flyTo([entry.workshop.latitude, entry.workshop.longitude], 17, { duration: 0.5 });
         entry.marker.openPopup();
       });
