@@ -18,6 +18,7 @@ from app.main import create_app
 from app.models.audit import AuditLog
 from app.models.auth import LoginAttempt, User, UserSession
 from app.models.media import MediaAsset
+from app.models.product import Product, ProductMedia
 from app.models.workshop import Workshop, WorkshopApplication, WorkshopMedia
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -127,6 +128,8 @@ def clean_auth_db(migrated_test_db: str) -> str:
     engine = create_engine(migrated_test_db)
     try:
         with engine.begin() as connection:
+            connection.execute(delete(ProductMedia))
+            connection.execute(delete(Product))
             connection.execute(delete(WorkshopMedia))
             connection.execute(delete(Workshop))
             connection.execute(delete(WorkshopApplication))

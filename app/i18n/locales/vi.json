@@ -149,7 +149,9 @@
       "nav_profile": "Hồ sơ xưởng",
       "heading": "Không gian làm việc Nghệ nhân",
       "lead": "Quản lý hồ sơ xưởng gốm, danh mục tác phẩm, nhật ký lô gốm QR và báo giá khách hàng.",
-      "open_profile_cta": "Quản lý hồ sơ xưởng"
+      "open_profile_cta": "Quản lý hồ sơ xưởng",
+      "nav_products": "Sản phẩm",
+      "open_products_cta": "Quản lý sản phẩm"
     },
     "admin": {
       "page_title": "Quản trị Ban Quản lý",
@@ -639,5 +641,84 @@
     "status_empty": "Chưa ghim tọa độ — nhấp lên bản đồ để chọn vị trí xưởng.",
     "status_pinned": "Đang ghim tại: __LAT__, __LNG__",
     "outside_battrang_warning": "Lưu ý: Ghim hiện nằm ngoài phạm vi gần đúng của Xã Bát Tràng, Thành phố Hà Nội. Vui lòng kiểm tra lại vị trí (bạn vẫn có thể lưu nếu xưởng ở khu vực giáp ranh)."
+  },
+  "artisan_products": {
+    "page_title": "Quản lý sản phẩm",
+    "eyebrow": "Không gian Nghệ nhân",
+    "heading": "Tác phẩm gốm của xưởng",
+    "lead": "Đăng tải tác phẩm độc bản, quản lý bộ ảnh WebP, dòng men và trạng thái hiển thị trên triển lãm số.",
+    "count_badge": "{count} tác phẩm",
+    "actions": {
+      "new_product": "Thêm tác phẩm mới",
+      "create": "Đăng tác phẩm",
+      "creating": "Đang đăng...",
+      "save": "Lưu thay đổi",
+      "saving": "Đang lưu...",
+      "cancel_edit": "Hủy chỉnh sửa",
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa",
+      "deleting": "Đang xóa...",
+      "publish": "Hiển thị",
+      "hide": "Ẩn tạm",
+      "confirm_delete": "Bạn có chắc muốn xóa tác phẩm này không?"
+    },
+    "form": {
+      "create_heading": "Thêm tác phẩm gốm mới",
+      "edit_heading": "Chỉnh sửa tác phẩm",
+      "tabs_aria": "Ngôn ngữ nội dung sản phẩm",
+      "tab_vi": "Tiếng Việt (Bắt buộc)",
+      "tab_en": "Tiếng Anh (Tùy chọn)",
+      "category": "Phân loại",
+      "category_placeholder": "Chọn phân loại tác phẩm",
+      "glaze_type": "Dòng men",
+      "price_vnd": "Giá tham khảo (VND)",
+      "price_placeholder": "480000",
+      "dimensions": "Kích thước",
+      "dimensions_placeholder": "VD: Cao 12cm × ĐK 8.5cm",
+      "is_published": "Hiển thị công khai trên triển lãm số",
+      "name_vi": "Tên tác phẩm (Tiếng Việt)",
+      "name_vi_placeholder": "VD: Ấm trà men lam vẽ sen",
+      "name_en": "Tên tác phẩm (Tiếng Anh)",
+      "name_en_placeholder": "VD: Cobalt Glaze Lotus Tea Set",
+      "description_vi": "Mô tả & câu chuyện tác phẩm (Tiếng Việt)",
+      "description_vi_placeholder": "Mô tả chất đất, kỹ thuật vẽ men, nhiệt độ nung và ý nghĩa hoa văn...",
+      "description_en": "Mô tả tác phẩm (Tiếng Anh)",
+      "description_en_placeholder": "Describe clay, glaze technique, firing temperature, and motif story...",
+      "media_heading": "Hình ảnh tác phẩm (WebP)",
+      "media_hint": "Tải nhiều góc chụp sắc nét. Chọn 1 ảnh làm ảnh đại diện hiển thị trên danh mục triển lãm."
+    },
+    "glazes": {
+      "men_lam": "Men lam",
+      "men_ran": "Men rạn",
+      "men_ngoc": "Men ngọc",
+      "gom_moc": "Gốm mộc",
+      "men_nau": "Men nâu",
+      "men_khac": "Men khác"
+    },
+    "status": {
+      "published": "Đang hiển thị",
+      "hidden": "Đang ẩn"
+    },
+    "empty": {
+      "heading": "Chưa có tác phẩm nào",
+      "body": "Hãy đăng tác phẩm gốm đầu tiên để giới thiệu trên triển lãm số Bát Tràng."
+    },
+    "messages": {
+      "create_success": "Đã đăng tác phẩm mới thành công.",
+      "update_success": "Đã cập nhật thông tin tác phẩm.",
+      "delete_success": "Đã xóa tác phẩm khỏi danh mục xưởng.",
+      "action_failed": "Không thể thực hiện thao tác lúc này. Vui lòng thử lại."
+    },
+    "errors": {
+      "product_not_found": "Không tìm thấy tác phẩm yêu cầu.",
+      "category_invalid": "Vui lòng chọn phân loại sản phẩm hợp lệ.",
+      "name_vi_invalid": "Tên sản phẩm tiếng Việt phải có từ 2 đến 200 ký tự.",
+      "description_vi_invalid": "Mô tả sản phẩm tiếng Việt phải có từ 10 đến 5000 ký tự.",
+      "glaze_invalid": "Dòng men không hợp lệ.",
+      "price_invalid": "Giá bán VND phải là số nguyên dương lớn hơn 0.",
+      "media_invalid": "Danh sách ảnh sản phẩm không hợp lệ.",
+      "cover_media_invalid": "Ảnh đại diện phải thuộc danh sách ảnh của sản phẩm.",
+      "media_forbidden": "Bạn không có quyền sử dụng ảnh thuộc tài khoản khác."
+    }
   }
 }
