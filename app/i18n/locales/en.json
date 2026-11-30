@@ -149,7 +149,9 @@
       "nav_profile": "Workshop Profile",
       "heading": "Artisan Workspace",
       "lead": "Manage your pottery workshop profile, ceramic listings, QR batch logs, and buyer quotes.",
-      "open_profile_cta": "Manage Workshop Profile"
+      "open_profile_cta": "Manage Workshop Profile",
+      "nav_products": "Products",
+      "open_products_cta": "Manage Products"
     },
     "admin": {
       "page_title": "Management Board",
@@ -639,5 +641,84 @@
     "status_empty": "No pin placed yet — click anywhere on the map to set workshop coordinates.",
     "status_pinned": "Pinned at: __LAT__, __LNG__",
     "outside_battrang_warning": "Note: This pin is outside the approximate boundary of Bát Tràng Commune, Hanoi. Please double-check the location (you may still save if your studio is on the commune border)."
+  },
+  "artisan_products": {
+    "page_title": "Manage Products",
+    "eyebrow": "Artisan Workspace",
+    "heading": "Workshop Ceramic Products",
+    "lead": "Publish handcrafted pieces, manage WebP photo galleries, glaze types, and exhibition visibility.",
+    "count_badge": "{count} products",
+    "actions": {
+      "new_product": "Add New Product",
+      "create": "Publish Product",
+      "creating": "Publishing...",
+      "save": "Save Changes",
+      "saving": "Saving...",
+      "cancel_edit": "Cancel Edit",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "publish": "Publish",
+      "hide": "Hide",
+      "confirm_delete": "Are you sure you want to delete this product?"
+    },
+    "form": {
+      "create_heading": "Add a New Ceramic Piece",
+      "edit_heading": "Edit Ceramic Piece",
+      "tabs_aria": "Product content language",
+      "tab_vi": "Vietnamese (Required)",
+      "tab_en": "English (Optional)",
+      "category": "Category",
+      "category_placeholder": "Select a category",
+      "glaze_type": "Glaze type",
+      "price_vnd": "Reference price (VND)",
+      "price_placeholder": "480000",
+      "dimensions": "Dimensions",
+      "dimensions_placeholder": "e.g. H 12cm × D 8.5cm",
+      "is_published": "Show publicly in the digital exhibition",
+      "name_vi": "Product name (Vietnamese)",
+      "name_vi_placeholder": "e.g. Ấm trà men lam vẽ sen",
+      "name_en": "Product name (English)",
+      "name_en_placeholder": "e.g. Cobalt Glaze Lotus Tea Set",
+      "description_vi": "Description & craft story (Vietnamese)",
+      "description_vi_placeholder": "Describe clay body, glaze technique, kiln temperature, and motif story...",
+      "description_en": "Description (English)",
+      "description_en_placeholder": "Describe clay body, glaze technique, firing temperature, and motif story...",
+      "media_heading": "Product Photos (WebP)",
+      "media_hint": "Upload multiple sharp angles and select one cover photo for the catalog."
+    },
+    "glazes": {
+      "men_lam": "Cobalt glaze",
+      "men_ran": "Crackle glaze",
+      "men_ngoc": "Celadon glaze",
+      "gom_moc": "Raw stoneware",
+      "men_nau": "Brown glaze",
+      "men_khac": "Other glaze"
+    },
+    "status": {
+      "published": "Published",
+      "hidden": "Hidden"
+    },
+    "empty": {
+      "heading": "No products yet",
+      "body": "Publish your first handcrafted ceramic piece to showcase it in the Bát Tràng exhibition."
+    },
+    "messages": {
+      "create_success": "Product published successfully.",
+      "update_success": "Product updated successfully.",
+      "delete_success": "Product deleted from your workshop catalog.",
+      "action_failed": "Unable to complete this action right now. Please try again."
+    },
+    "errors": {
+      "product_not_found": "The requested product could not be found.",
+      "category_invalid": "Please select a valid product category.",
+      "name_vi_invalid": "Vietnamese product name must be between 2 and 200 characters.",
+      "description_vi_invalid": "Vietnamese product description must be between 10 and 5000 characters.",
+      "glaze_invalid": "Invalid glaze type.",
+      "price_invalid": "Price (VND) must be a positive whole number.",
+      "media_invalid": "Product image selection is invalid.",
+      "cover_media_invalid": "Cover photo must belong to the product's uploaded photos.",
+      "media_forbidden": "You cannot attach media uploaded by another account."
+    }
   }
 }

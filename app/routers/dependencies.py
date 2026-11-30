@@ -15,10 +15,12 @@ from app.i18n.catalog import translate
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.auth_repository import AuthRepository
 from app.repositories.media_repository import MediaRepository
+from app.repositories.product_repository import ProductRepository
 from app.repositories.workshop_application_repository import WorkshopApplicationRepository
 from app.repositories.workshop_repository import WorkshopRepository
 from app.services.admin_workshop_review_service import AdminWorkshopReviewService
 from app.services.admin_workshop_service import AdminWorkshopService
+from app.services.artisan_product_service import ArtisanProductService
 from app.services.artisan_workshop_service import ArtisanWorkshopService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthError, AuthService, RateLimitExceededAuthError
@@ -152,6 +154,29 @@ def get_public_workshop_service(
     return PublicWorkshopService(
         workshop_repository=WorkshopRepository(db),
         media_repository=MediaRepository(db),
+    )
+
+
+def get_product_repository(
+    db: Annotated[Session, Depends(get_db)],
+) -> ProductRepository:
+    """Build ProductRepository wired with the request DB session."""
+    return ProductRepository(db)
+
+
+def get_artisan_product_service(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ArtisanProductService:
+    """Build ArtisanProductService wired with request DB session and audit service."""
+    clock: Callable[[], datetime] = request.app.state.clock
+    return ArtisanProductService(
+        product_repository=ProductRepository(db),
+        workshop_repository=WorkshopRepository(db),
+        media_repository=MediaRepository(db),
+        audit_service=build_audit_service(db, clock=clock),
+        max_media_per_product=settings.media_max_files_per_request,
     )
 
 

@@ -10,8 +10,19 @@ from app.core.responses import ApiError, ApiResponse
 from app.i18n.catalog import translate
 from app.models.auth import UserRole
 from app.routers.auth_cookies import get_client_ip
-from app.routers.dependencies import get_artisan_workshop_service, get_request_lang
+from app.routers.dependencies import (
+    get_artisan_product_service,
+    get_artisan_workshop_service,
+    get_request_lang,
+)
 from app.routers.guards import require_roles_api
+from app.services.artisan_product_service import (
+    ArtisanProductCreateInput,
+    ArtisanProductError,
+    ArtisanProductItem,
+    ArtisanProductService,
+    ArtisanProductUpdateInput,
+)
 from app.services.artisan_workshop_service import (
     ArtisanWorkshopError,
     ArtisanWorkshopProfile,
@@ -23,7 +34,10 @@ from app.services.auth_service import AuthenticatedUser
 router = APIRouter(prefix="/api/artisan", tags=["artisan"])
 
 
-def _artisan_error_response(exc: ArtisanWorkshopError, lang: str) -> JSONResponse:
+def _artisan_error_response(
+    exc: ArtisanWorkshopError | ArtisanProductError,
+    lang: str,
+) -> JSONResponse:
     field_errors = {field: translate(key, lang) for field, key in exc.field_errors.items()}
     meta: dict[str, object] = {"field_errors": field_errors} if field_errors else {}
     body = ApiResponse[None](
@@ -95,4 +109,96 @@ def update_artisan_workshop_by_id(
     return ApiResponse(
         data=profile,
         meta={"message": translate("artisan_profile.messages.save_success", lang)},
+    )
+
+
+@router.get("/products", response_model=ApiResponse[list[ArtisanProductItem]])
+def list_artisan_products(
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanProductService, Depends(get_artisan_product_service)],
+) -> ApiResponse[list[ArtisanProductItem]] | JSONResponse:
+    """List ceramic products owned by the authenticated Artisan's verified workshop."""
+    lang = get_request_lang(request)
+    try:
+        items = service.list_products_for_user(artisan, lang=lang)
+    except ArtisanProductError as exc:
+        return _artisan_error_response(exc, lang)
+    return ApiResponse(data=items, meta={"total": len(items)})
+
+
+@router.post("/products", response_model=ApiResponse[ArtisanProductItem], status_code=201)
+def create_artisan_product(
+    payload: ArtisanProductCreateInput,
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanProductService, Depends(get_artisan_product_service)],
+) -> JSONResponse:
+    """Create a ceramic product for the authenticated Artisan's workshop."""
+    lang = get_request_lang(request)
+    try:
+        item = service.create_product_for_user(
+            artisan,
+            payload,
+            lang=lang,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except ArtisanProductError as exc:
+        return _artisan_error_response(exc, lang)
+    body = ApiResponse[ArtisanProductItem](
+        data=item,
+        meta={"message": translate("artisan_products.messages.create_success", lang)},
+    )
+    return JSONResponse(status_code=201, content=body.model_dump(mode="json"))
+
+
+@router.patch("/products/{product_id}", response_model=ApiResponse[ArtisanProductItem])
+def update_artisan_product(
+    product_id: uuid.UUID,
+    payload: ArtisanProductUpdateInput,
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanProductService, Depends(get_artisan_product_service)],
+) -> ApiResponse[ArtisanProductItem] | JSONResponse:
+    """Update an owned ceramic product (enforcing workshop ownership and media ownership)."""
+    lang = get_request_lang(request)
+    try:
+        item = service.update_product_by_id(
+            product_id,
+            artisan,
+            payload,
+            lang=lang,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except ArtisanProductError as exc:
+        return _artisan_error_response(exc, lang)
+    return ApiResponse(
+        data=item,
+        meta={"message": translate("artisan_products.messages.update_success", lang)},
+    )
+
+
+@router.delete("/products/{product_id}", response_model=ApiResponse[dict[str, str]])
+def delete_artisan_product(
+    product_id: uuid.UUID,
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanProductService, Depends(get_artisan_product_service)],
+) -> ApiResponse[dict[str, str]] | JSONResponse:
+    """Delete an owned ceramic product."""
+    lang = get_request_lang(request)
+    try:
+        deleted_slug = service.delete_product_by_id(
+            product_id,
+            artisan,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except ArtisanProductError as exc:
+        return _artisan_error_response(exc, lang)
+    return ApiResponse(
+        data={"id": str(product_id), "slug": deleted_slug},
+        meta={"message": translate("artisan_products.messages.delete_success", lang)},
     )

@@ -9,12 +9,17 @@ from fastapi.templating import Jinja2Templates
 from app.core.config import Settings
 from app.i18n import Lang
 from app.i18n.catalog import translate
+from app.i18n.fallback import localized_field
 from app.i18n.formatting import format_datetime
 from app.models.auth import UserRole
+from app.models.product import GlazeType
+from app.repositories.product_repository import ProductRepository
 from app.routers.dependencies import (
     get_admin_workshop_review_service,
     get_admin_workshop_service,
+    get_artisan_product_service,
     get_artisan_workshop_service,
+    get_product_repository,
     get_request_lang,
     get_settings,
     get_templates,
@@ -27,6 +32,10 @@ from app.services.admin_workshop_review_service import (
 from app.services.admin_workshop_service import (
     AdminWorkshopItem,
     AdminWorkshopService,
+)
+from app.services.artisan_product_service import (
+    ArtisanProductError,
+    ArtisanProductService,
 )
 from app.services.artisan_workshop_service import (
     ArtisanWorkshopError,
@@ -52,6 +61,11 @@ def build_artisan_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, obj
             "label": translate("portals.artisan.nav_profile", lang),
             "href": "/nghe-nhan/ho-so",
             "active": active_href == "/nghe-nhan/ho-so",
+        },
+        {
+            "label": translate("portals.artisan.nav_products", lang),
+            "href": "/nghe-nhan/san-pham",
+            "active": active_href == "/nghe-nhan/san-pham",
         },
     ]
 
@@ -173,6 +187,112 @@ def artisan_workshop_profile_page(
             "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan/ho-so"),
             "portal_user": artisan,
             "workshop": profile,
+            "max_files": max_files,
+            "max_bytes": max_bytes,
+            "max_mb": max_mb,
+            "bootstrap_payload": bootstrap_payload,
+        },
+    )
+
+
+@router.get("/nghe-nhan/san-pham", response_class=HTMLResponse)
+def artisan_products_page(
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ARTISAN))],
+    product_service: Annotated[ArtisanProductService, Depends(get_artisan_product_service)],
+    product_repo: Annotated[ProductRepository, Depends(get_product_repository)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    templates: Annotated[Jinja2Templates, Depends(get_templates)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+) -> Response:
+    """Render the Artisan Workspace ceramic product CRUD management page."""
+    try:
+        products = product_service.list_products_for_user(artisan, lang=lang)
+    except ArtisanProductError as exc:
+        if exc.status_code == 403:
+            raise WebForbiddenError(exc.message_key) from exc
+        return templates.TemplateResponse(
+            request=request,
+            name="errors/404.html",
+            context={
+                "page_title": translate("errors.404.page_title", lang),
+                "error_heading": translate("workshops_public.detail.not_found_heading", lang),
+                "error_message": translate(exc.message_key, lang),
+                "primary_cta_href": "/nghe-nhan",
+                "primary_cta_label": translate("portals.artisan.nav_overview", lang),
+            },
+            status_code=404,
+        )
+
+    categories = [
+        {
+            "id": str(cat.id),
+            "slug": cat.slug,
+            "name": localized_field(cat, "name", lang),
+        }
+        for cat in product_repo.list_categories()
+    ]
+    glaze_options = [
+        (item.value, translate(f"artisan_products.glazes.{item.value}", lang)) for item in GlazeType
+    ]
+    max_files = settings.media_max_files_per_request
+    max_bytes = settings.media_max_bytes
+    max_mb = max(1, max_bytes // (1024 * 1024))
+
+    bootstrap_payload = {
+        "lang": lang,
+        "products": [item.model_dump(mode="json") for item in products],
+        "i18n": {
+            "count_badge_tpl": translate("artisan_products.count_badge", lang, count="__COUNT__"),
+            "glazes": dict(glaze_options),
+            "status": {
+                "published": translate("artisan_products.status.published", lang),
+                "hidden": translate("artisan_products.status.hidden", lang),
+            },
+            "empty": {
+                "heading": translate("artisan_products.empty.heading", lang),
+                "body": translate("artisan_products.empty.body", lang),
+            },
+            "form": {
+                "create_heading": translate("artisan_products.form.create_heading", lang),
+                "edit_heading": translate("artisan_products.form.edit_heading", lang),
+            },
+            "actions": {
+                "create": translate("artisan_products.actions.create", lang),
+                "creating": translate("artisan_products.actions.creating", lang),
+                "save": translate("artisan_products.actions.save", lang),
+                "saving": translate("artisan_products.actions.saving", lang),
+                "edit": translate("artisan_products.actions.edit", lang),
+                "delete": translate("artisan_products.actions.delete", lang),
+                "publish": translate("artisan_products.actions.publish", lang),
+                "hide": translate("artisan_products.actions.hide", lang),
+                "confirm_delete": translate("artisan_products.actions.confirm_delete", lang),
+            },
+            "media": {
+                "cover_badge": translate("artisan_profile.media.cover_badge", lang),
+                "set_cover": translate("artisan_profile.media.set_cover", lang),
+                "remove": translate("artisan_profile.media.remove", lang),
+            },
+            "messages": {
+                "create_success": translate("artisan_products.messages.create_success", lang),
+                "update_success": translate("artisan_products.messages.update_success", lang),
+                "delete_success": translate("artisan_products.messages.delete_success", lang),
+                "action_failed": translate("artisan_products.messages.action_failed", lang),
+            },
+        },
+    }
+
+    return templates.TemplateResponse(
+        request=request,
+        name="artisan/products.html",
+        context={
+            "page_title": translate("artisan_products.page_title", lang),
+            "workspace_role_label": translate("portals.artisan.role_label", lang),
+            "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan/san-pham"),
+            "portal_user": artisan,
+            "products": products,
+            "categories": categories,
+            "glaze_options": glaze_options,
             "max_files": max_files,
             "max_bytes": max_bytes,
             "max_mb": max_mb,

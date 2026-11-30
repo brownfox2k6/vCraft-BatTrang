@@ -26,6 +26,9 @@ class AuditAction(StrEnum):
     WORKSHOP_LOCKED = "workshop.locked"
     WORKSHOP_UNLOCKED = "workshop.unlocked"
     WORKSHOP_PROFILE_UPDATED = "workshop.profile_updated"
+    PRODUCT_CREATED = "product.created"
+    PRODUCT_UPDATED = "product.updated"
+    PRODUCT_DELETED = "product.deleted"
 
 
 class AuditLogEntry(BaseModel):

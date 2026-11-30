@@ -21,6 +21,7 @@ from app.i18n.catalog import translate
 from app.routers.api.admin import router as admin_api_router
 from app.routers.api.artisan import router as artisan_api_router
 from app.routers.api.auth import router as auth_api_router
+from app.routers.api.categories import router as categories_api_router
 from app.routers.api.health import router as health_router
 from app.routers.api.media import router as media_api_router
 from app.routers.api.workshop_applications import router as workshop_applications_api_router
@@ -248,6 +249,7 @@ def create_app(
     app.include_router(auth_api_router)
     app.include_router(admin_api_router)
     app.include_router(artisan_api_router)
+    app.include_router(categories_api_router)
     app.include_router(media_api_router)
     app.include_router(workshop_applications_api_router)
     app.include_router(workshops_api_router)

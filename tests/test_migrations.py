@@ -58,6 +58,9 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
         "workshop_applications",
         "workshops",
         "workshop_media",
+        "categories",
+        "products",
+        "product_media",
     }
 
     command.upgrade(alembic_cfg, "head")
