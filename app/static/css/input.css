@@ -215,6 +215,7 @@
 /* Village Map (Leaflet) semantic token overrides for Light & Dark modes */
 .vcraft-leaflet-map {
   font-family: var(--font-sans);
+  isolation: isolate;
   z-index: 0;
 }
 
