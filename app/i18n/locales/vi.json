@@ -596,5 +596,27 @@
       "save_success": "Đã lưu thay đổi hồ sơ xưởng và đồng bộ lên trang công khai.",
       "save_failed": "Không thể lưu thay đổi hồ sơ xưởng. Vui lòng thử lại."
     }
+  },
+  "village_map": {
+    "page_title": "Bản đồ làng nghề",
+    "eyebrow": "Khám phá xưởng gốm",
+    "heading": "Một ngày ở làng gốm",
+    "lead": "Tìm xưởng đang mở cửa, xem vị trí thực tế và trải nghiệm làm gốm tại Xã Bát Tràng, Thành phố Hà Nội.",
+    "location_badge": "Xã Bát Tràng, Thành phố Hà Nội",
+    "stat_total": "{count} xưởng trên bản đồ",
+    "stat_open": "{count} đang mở cửa",
+    "list_heading": "Xưởng gốm trên bản đồ",
+    "list_hint": "Chọn một xưởng để định vị nhanh trên bản đồ.",
+    "empty_heading": "Chưa có xưởng có tọa độ",
+    "empty_body": "Các xưởng xác minh sẽ tự động xuất hiện khi hoàn tất cập nhật vị trí trên bản đồ làng nghề.",
+    "open_badge": "Đang mở cửa",
+    "closed_badge": "Đã đóng cửa",
+    "experience_default": "Có trải nghiệm làm gốm",
+    "view_workshop_cta": "Xem xưởng",
+    "map_aria": "Bản đồ tương tác Làng gốm Bát Tràng",
+    "legend_boundary": "Ranh giới làng cổ",
+    "legend_workshop": "Xưởng xác minh",
+    "legend_landmark": "Điểm mốc văn hóa",
+    "load_error": "Không thể tải dữ liệu bản đồ lúc này. Vui lòng thử lại."
   }
 }

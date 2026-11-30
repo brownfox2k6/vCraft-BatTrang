@@ -1,0 +1,323 @@
+"""Integration tests for the Bát Tràng interactive village map (/ban-do & /api/workshops/map)."""
+
+import json
+from collections.abc import Iterator
+from decimal import Decimal
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.core.database import Base
+from app.i18n import LANG_COOKIE_NAME
+from app.main import create_app
+from app.models.auth import User, UserRole
+from app.models.media import MediaAsset
+from app.models.workshop import Workshop
+from app.routers.dependencies import get_db
+
+
+def test_geojson_boundary_landmarks_and_self_hosted_leaflet_assets_are_served(
+    client: TestClient,
+) -> None:
+    geojson_resp = client.get("/static/data/battrang_boundary.geojson")
+    assert geojson_resp.status_code == 200
+    raw_text = geojson_resp.text
+    assert "Gia Lâm" not in raw_text
+    assert "Thôn Bát Tràng" not in raw_text
+
+    payload = json.loads(raw_text)
+    assert payload["type"] == "FeatureCollection"
+    features = payload["features"]
+    polygons = [f for f in features if f["geometry"]["type"] == "Polygon"]
+    points = [f for f in features if f["geometry"]["type"] == "Point"]
+
+    assert len(polygons) == 1
+    assert "Xã Bát Tràng" in polygons[0]["properties"]["name_vi"]
+    assert "Bát Tràng Commune" in polygons[0]["properties"]["name_en"]
+
+    assert len(points) >= 5
+    vi_names = {p["properties"]["name_vi"] for p in points}
+    for required_landmark in (
+        "Chợ gốm Bát Tràng",
+        "Đình làng Bát Tràng",
+        "Nhà văn hóa làng nghề",
+        "Bảo tàng Gốm Bát Tràng",
+        "Bến thuyền Sông Hồng",
+    ):
+        assert required_landmark in vi_names
+    for point in points:
+        assert point["properties"]["name_en"]
+        assert point["properties"]["landmark_type"]
+        lng, lat = point["geometry"]["coordinates"]
+        assert 105.89 <= lng <= 105.94
+        assert 20.96 <= lat <= 21.00
+
+    css_resp = client.get("/static/vendor/leaflet/leaflet.css")
+    js_resp = client.get("/static/vendor/leaflet/leaflet.js")
+    assert css_resp.status_code == 200
+    assert "leaflet-container" in css_resp.text
+    assert js_resp.status_code == 200
+    assert len(js_resp.text) > 10_000
+
+
+def _create_map_test_client() -> tuple[TestClient, sessionmaker[Session]]:
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+    app = create_app()
+
+    def _override_get_db() -> Iterator[Session]:
+        session = session_factory()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_db] = _override_get_db
+    return TestClient(app), session_factory
+
+
+def _seed_map_workshops(session_factory: sessionmaker[Session]) -> None:
+    with session_factory() as db:
+        users = [
+            User(
+                email=f"artisan{idx}@vcraft.test",
+                full_name=f"Artisan {idx}",
+                password_hash="hashed-pass",
+                role=UserRole.ARTISAN.value,
+                is_active=True,
+            )
+            for idx in range(1, 6)
+        ]
+        db.add_all(users)
+        db.flush()
+
+        cover = MediaAsset(
+            owner_user_id=users[0].id,
+            original_filename="an-gom.jpg",
+            mime_type="image/webp",
+            size_bytes=12345,
+            width=1200,
+            height=900,
+            thumb_path="2026/11/an-gom_thumb.webp",
+            medium_path="2026/11/an-gom_medium.webp",
+            large_path="2026/11/an-gom_large.webp",
+        )
+        db.add(cover)
+        db.flush()
+
+        db.add_all(
+            [
+                Workshop(
+                    owner_user_id=users[0].id,
+                    slug="xuong-an-gom",
+                    name_vi="Xưởng An Gốm",
+                    name_en="An Ceramic Workshop",
+                    tagline_vi="Gìn giữ hồn đất",
+                    tagline_en="Preserving clay heritage",
+                    artisan_name="Nghệ nhân Nguyễn Văn An",
+                    phone="0912000001",
+                    address_vi="Xóm 3, Xã Bát Tràng, Thành phố Hà Nội",
+                    address_en="Hamlet 3, Bát Tràng Commune, Hanoi",
+                    history_vi="Bốn đời giữ nghề.",
+                    opening_hours="08:30 - 17:30",
+                    is_open_now=True,
+                    has_experience=True,
+                    experience_desc_vi="Trải nghiệm vuốt gốm trên bàn xoay",
+                    experience_desc_en="Hands-on pottery wheel throwing",
+                    latitude=Decimal("20.977200"),
+                    longitude=Decimal("105.914500"),
+                    cover_media_id=cover.id,
+                    is_verified=True,
+                    is_active=True,
+                ),
+                Workshop(
+                    owner_user_id=users[1].id,
+                    slug="gom-moc",
+                    name_vi="Gốm Mộc",
+                    name_en=None,
+                    tagline_vi="Đề cao vẻ đẹp thuần khiết",
+                    artisan_name="Nghệ nhân Trần Văn Mộc",
+                    phone="0912000002",
+                    address_vi="Xóm 1, Xã Bát Tràng, Thành phố Hà Nội",
+                    history_vi="Gốm mộc truyền thống.",
+                    opening_hours="09:00 - 17:00",
+                    is_open_now=False,
+                    has_experience=False,
+                    latitude=Decimal("20.976500"),
+                    longitude=Decimal("105.913200"),
+                    is_verified=True,
+                    is_active=True,
+                ),
+                Workshop(
+                    owner_user_id=users[2].id,
+                    slug="xuong-thieu-toa-do",
+                    name_vi="Xưởng Thiếu Tọa Độ",
+                    artisan_name="Nghệ nhân C",
+                    phone="0912000003",
+                    address_vi="Xã Bát Tràng, Thành phố Hà Nội",
+                    history_vi="Chưa cập nhật tọa độ.",
+                    opening_hours="08:00 - 17:00",
+                    is_open_now=True,
+                    has_experience=True,
+                    latitude=None,
+                    longitude=None,
+                    is_verified=True,
+                    is_active=True,
+                ),
+                Workshop(
+                    owner_user_id=users[3].id,
+                    slug="xuong-bi-khoa",
+                    name_vi="Xưởng Bị Khóa",
+                    artisan_name="Nghệ nhân D",
+                    phone="0912000004",
+                    address_vi="Xã Bát Tràng, Thành phố Hà Nội",
+                    history_vi="Tạm khóa.",
+                    opening_hours="08:00 - 17:00",
+                    is_open_now=True,
+                    has_experience=True,
+                    latitude=Decimal("20.978000"),
+                    longitude=Decimal("105.915000"),
+                    is_verified=True,
+                    is_active=False,
+                ),
+                Workshop(
+                    owner_user_id=users[4].id,
+                    slug="xuong-chua-duyet",
+                    name_vi="Xưởng Chưa Duyệt",
+                    artisan_name="Nghệ nhân E",
+                    phone="0912000005",
+                    address_vi="Xã Bát Tràng, Thành phố Hà Nội",
+                    history_vi="Chờ duyệt.",
+                    opening_hours="08:00 - 17:00",
+                    is_open_now=True,
+                    has_experience=True,
+                    latitude=Decimal("20.978200"),
+                    longitude=Decimal("105.915200"),
+                    is_verified=False,
+                    is_active=True,
+                ),
+            ]
+        )
+        db.commit()
+
+
+def test_map_api_returns_only_verified_active_located_workshops_with_filters_and_i18n() -> None:
+    map_client, session_factory = _create_map_test_client()
+    _seed_map_workshops(session_factory)
+
+    resp = map_client.get("/api/workshops/map")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["error"] is None
+    data = body["data"]
+    assert data["center"] == [pytest.approx(20.9772), pytest.approx(105.9145)]
+    assert data["zoom"] == 16
+
+    workshops = data["workshops"]
+    slugs = [w["slug"] for w in workshops]
+    assert set(slugs) == {"xuong-an-gom", "gom-moc"}
+
+    by_slug = {w["slug"]: w for w in workshops}
+    an = by_slug["xuong-an-gom"]
+    assert an["id"]
+    assert an["name"] == "Xưởng An Gốm"
+    assert an["artisan_name"] == "Nghệ nhân Nguyễn Văn An"
+    assert an["opening_hours"] == "08:30 - 17:30"
+    assert an["is_open_now"] is True
+    assert an["has_experience"] is True
+    assert an["experience_desc"] == "Trải nghiệm vuốt gốm trên bàn xoay"
+    assert an["latitude"] == pytest.approx(20.9772)
+    assert an["longitude"] == pytest.approx(105.9145)
+    assert an["thumb_url"] == "/media/2026/11/an-gom_thumb.webp"
+    assert an["medium_url"] == "/media/2026/11/an-gom_medium.webp"
+    assert an["profile_url"] == "/xuong/xuong-an-gom"
+    assert "phone" not in an
+    assert "owner_user_id" not in an
+
+    # Filter checks (for #13 readiness)
+    assert [
+        w["slug"]
+        for w in map_client.get("/api/workshops/map?open_now=true").json()["data"]["workshops"]
+    ] == ["xuong-an-gom"]
+    assert [
+        w["slug"]
+        for w in map_client.get("/api/workshops/map?has_experience=false").json()["data"][
+            "workshops"
+        ]
+    ] == ["gom-moc"]
+    assert [
+        w["slug"] for w in map_client.get("/api/workshops/map?q=Mộc").json()["data"]["workshops"]
+    ] == ["gom-moc"]
+
+    # English localization + fallback to Vietnamese
+    map_client.cookies.set(LANG_COOKIE_NAME, "en")
+    en_workshops = {
+        w["slug"]: w for w in map_client.get("/api/workshops/map").json()["data"]["workshops"]
+    }
+    assert en_workshops["xuong-an-gom"]["name"] == "An Ceramic Workshop"
+    assert en_workshops["xuong-an-gom"]["experience_desc"] == "Hands-on pottery wheel throwing"
+    assert en_workshops["gom-moc"]["name"] == "Gốm Mộc"
+
+
+def test_village_map_ssr_page_renders_bilingually_with_leaflet_and_focus_slug() -> None:
+    map_client, session_factory = _create_map_test_client()
+    _seed_map_workshops(session_factory)
+
+    vi_resp = map_client.get("/ban-do?workshop=xuong-an-gom")
+    assert vi_resp.status_code == 200
+    assert vi_resp.headers["content-type"].startswith("text/html")
+    vary_values = [v.strip().lower() for v in vi_resp.headers.get("vary", "").split(",") if v]
+    assert "cookie" in vary_values
+
+    vi_html = vi_resp.text
+    vi_plain = vi_html.replace("\u00a0", " ")
+    assert "Bản đồ làng nghề | vCraft Bát Tràng" in vi_plain
+    assert "Một ngày ở làng gốm" in vi_plain
+    assert "Xã Bát Tràng" in vi_plain
+    assert "Gia Lâm" not in vi_plain
+    assert "/static/vendor/leaflet/leaflet.css" in vi_html
+    assert "/static/vendor/leaflet/leaflet.js" in vi_html
+    assert "/static/js/village_map.js" in vi_html
+    assert "/static/data/battrang_boundary.geojson" in vi_html
+    assert 'data-focus-workshop="xuong-an-gom"' in vi_html
+    assert "Xưởng An Gốm" in vi_plain
+    assert "Gốm Mộc" in vi_plain
+    assert "Xưởng Bị Khóa" not in vi_plain
+    assert "Xưởng Chưa Duyệt" not in vi_plain
+    assert "Xưởng Thiếu Tọa Độ" not in vi_plain
+
+    map_client.cookies.set(LANG_COOKIE_NAME, "en")
+    en_resp = map_client.get("/ban-do")
+    assert en_resp.status_code == 200
+    en_plain = en_resp.text.replace("\u00a0", " ")
+    assert "Village Map | vCraft Bát Tràng" in en_plain
+    assert "A Day in the Ceramic Village" in en_plain
+    assert "Bát Tràng Commune" in en_plain
+    assert "An Ceramic Workshop" in en_plain
+
+
+def test_compiled_stylesheet_styles_leaflet_popups_controls_and_dark_tiles(
+    client: TestClient,
+) -> None:
+    response = client.get("/static/css/app.css")
+    assert response.status_code == 200
+    css = response.text.lower()
+
+    for selector in (
+        ".leaflet-popup-content-wrapper",
+        ".leaflet-popup-tip",
+        ".leaflet-bar",
+        ".vcraft-popup-card",
+        ".vcraft-landmark-pill",
+        ".leaflet-tile-pane",
+    ):
+        assert selector in css

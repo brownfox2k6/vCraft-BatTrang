@@ -1,0 +1,95 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_kind": "boundary",
+        "name_vi": "Ranh giới Làng gốm cổ — Xã Bát Tràng, Thành phố Hà Nội",
+        "name_en": "Historic Ceramic Village Boundary — Bát Tràng Commune, Hanoi"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [105.9102, 20.9818],
+            [105.9154, 20.9826],
+            [105.9201, 20.9809],
+            [105.9212, 20.9776],
+            [105.9204, 20.9736],
+            [105.9168, 20.9718],
+            [105.9126, 20.9722],
+            [105.9094, 20.9749],
+            [105.9091, 20.9788],
+            [105.9102, 20.9818]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_kind": "landmark",
+        "landmark_type": "market",
+        "name_vi": "Chợ gốm Bát Tràng",
+        "name_en": "Bát Tràng Ceramic Market"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.9142, 20.9774]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_kind": "landmark",
+        "landmark_type": "temple",
+        "name_vi": "Đình làng Bát Tràng",
+        "name_en": "Bát Tràng Communal House"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.9125, 20.9792]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_kind": "landmark",
+        "landmark_type": "culture",
+        "name_vi": "Nhà văn hóa làng nghề",
+        "name_en": "Craft Village Cultural House"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.9163, 20.9756]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_kind": "landmark",
+        "landmark_type": "museum",
+        "name_vi": "Bảo tàng Gốm Bát Tràng",
+        "name_en": "Bát Tràng Pottery Museum"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.9178, 20.9786]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_kind": "landmark",
+        "landmark_type": "pier",
+        "name_vi": "Bến thuyền Sông Hồng",
+        "name_en": "Red River Boat Pier"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.9106, 20.9762]
+      }
+    }
+  ]
+}

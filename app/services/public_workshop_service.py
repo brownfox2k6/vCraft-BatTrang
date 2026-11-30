@@ -60,6 +60,36 @@ class PublicWorkshopDetail(PublicWorkshopSummary):
     certificate_photos: list[PublicMediaPhoto]
 
 
+MAP_DEFAULT_CENTER: tuple[float, float] = (20.9772, 105.9145)
+MAP_DEFAULT_ZOOM: int = 16
+
+
+class MapWorkshopItem(BaseModel):
+    """Public map pin payload for a verified workshop with valid coordinates."""
+
+    id: str
+    slug: str
+    name: str
+    artisan_name: str
+    opening_hours: str
+    is_open_now: bool
+    has_experience: bool
+    experience_desc: str | None
+    latitude: float
+    longitude: float
+    thumb_url: str | None
+    medium_url: str | None
+    profile_url: str
+
+
+class MapDataPayload(BaseModel):
+    """Map metadata and verified workshop pins returned by GET /api/workshops/map."""
+
+    center: list[float]
+    zoom: int
+    workshops: list[MapWorkshopItem]
+
+
 @dataclass(frozen=True)
 class PublicWorkshopPage:
     """Paginated collection of publicly visible workshops."""
@@ -243,4 +273,63 @@ class PublicWorkshopService:
             cover_image=cover_photo,
             gallery_photos=gallery_photos,
             certificate_photos=certificate_photos,
+        )
+
+    def get_map_data(
+        self,
+        *,
+        lang: str = DEFAULT_LANG,
+        q: str | None = None,
+        open_now: bool | None = None,
+        has_experience: bool | None = None,
+    ) -> MapDataPayload:
+        """Return localized map pins for verified, active workshops with coordinates."""
+        resolved_lang = normalize_lang(lang)
+        workshops = self._workshops.list_public_map_workshops(
+            q=q,
+            open_now=open_now,
+            has_experience=has_experience,
+        )
+
+        cover_ids: list[uuid.UUID] = []
+        cover_by_workshop: dict[uuid.UUID, uuid.UUID] = {}
+        for ws in workshops:
+            asset_id = _resolve_cover_asset_id(ws)
+            if asset_id is not None:
+                cover_by_workshop[ws.id] = asset_id
+                cover_ids.append(asset_id)
+
+        unique_cover_ids = list(dict.fromkeys(cover_ids))
+        assets_by_id = {
+            asset.id: asset for asset in self._media.get_assets_by_ids(unique_cover_ids)
+        }
+
+        items: list[MapWorkshopItem] = []
+        for ws in workshops:
+            if ws.latitude is None or ws.longitude is None:
+                continue
+            cover_id = cover_by_workshop.get(ws.id)
+            asset = assets_by_id.get(cover_id) if cover_id is not None else None
+            items.append(
+                MapWorkshopItem(
+                    id=str(ws.id),
+                    slug=ws.slug,
+                    name=localized_field(ws, "name", resolved_lang),
+                    artisan_name=ws.artisan_name,
+                    opening_hours=ws.opening_hours,
+                    is_open_now=ws.is_open_now,
+                    has_experience=ws.has_experience,
+                    experience_desc=localized_field(ws, "experience_desc", resolved_lang) or None,
+                    latitude=float(ws.latitude),
+                    longitude=float(ws.longitude),
+                    thumb_url=_media_url(asset.thumb_path) if asset is not None else None,
+                    medium_url=_media_url(asset.medium_path) if asset is not None else None,
+                    profile_url=f"/xuong/{ws.slug}",
+                )
+            )
+
+        return MapDataPayload(
+            center=[MAP_DEFAULT_CENTER[0], MAP_DEFAULT_CENTER[1]],
+            zoom=MAP_DEFAULT_ZOOM,
+            workshops=items,
         )

@@ -596,5 +596,27 @@
       "save_success": "Workshop profile saved and synchronized with your public page.",
       "save_failed": "Unable to save workshop profile changes. Please try again."
     }
+  },
+  "village_map": {
+    "page_title": "Village Map",
+    "eyebrow": "Explore ceramic workshops",
+    "heading": "A Day in the Ceramic Village",
+    "lead": "Find open workshops, locate verified artisans, and plan a hands-on pottery visit in Bát Tràng Commune, Hanoi.",
+    "location_badge": "Bát Tràng Commune, Hanoi",
+    "stat_total": "{count} workshops mapped",
+    "stat_open": "{count} open now",
+    "list_heading": "Workshops on the map",
+    "list_hint": "Select a workshop to focus its pin on the map.",
+    "empty_heading": "No mapped workshops yet",
+    "empty_body": "Verified workshops will appear here once their village coordinates are added.",
+    "open_badge": "Open now",
+    "closed_badge": "Closed",
+    "experience_default": "Pottery experience available",
+    "view_workshop_cta": "View workshop",
+    "map_aria": "Interactive Bát Tràng Ceramic Village map",
+    "legend_boundary": "Historic village boundary",
+    "legend_workshop": "Verified workshop",
+    "legend_landmark": "Cultural landmark",
+    "load_error": "Unable to load map data right now. Please try again."
   }
 }

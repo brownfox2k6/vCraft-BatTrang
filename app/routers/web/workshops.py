@@ -172,3 +172,30 @@ def workshop_application_page(
             "max_mb": max(1, settings.media_max_bytes // (1024 * 1024)),
         },
     )
+
+
+@router.get("/ban-do", response_class=HTMLResponse)
+def village_map_page(
+    request: Request,
+    templates: Annotated[Jinja2Templates, Depends(get_templates)],
+    service: Annotated[PublicWorkshopService, Depends(get_public_workshop_service)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+    workshop: Annotated[str | None, Query(max_length=140)] = None,
+) -> Response:
+    """Render the interactive Bát Tràng village map page with verified workshop pins."""
+    map_data = service.get_map_data(lang=lang)
+    focus_workshop = (workshop or "").strip()
+    open_count = sum(1 for item in map_data.workshops if item.is_open_now)
+    return templates.TemplateResponse(
+        request=request,
+        name="map/village_map.html",
+        context={
+            "page_title": translate("village_map.page_title", lang),
+            "active_nav": "map",
+            "map_data": map_data,
+            "workshops": map_data.workshops,
+            "total_workshops": len(map_data.workshops),
+            "open_count": open_count,
+            "focus_workshop": focus_workshop,
+        },
+    )
