@@ -7,7 +7,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from app.core.responses import ApiResponse
 from app.i18n import Lang
 from app.routers.dependencies import get_public_workshop_service, get_request_lang
-from app.services.public_workshop_service import PublicWorkshopService, PublicWorkshopSummary
+from app.services.public_workshop_service import (
+    MapDataPayload,
+    PublicWorkshopService,
+    PublicWorkshopSummary,
+)
 
 router = APIRouter(prefix="/api/workshops", tags=["workshops"])
 
@@ -87,3 +91,23 @@ def list_public_workshops(
             "total": result.total,
         },
     )
+
+
+@router.get("/map", response_model=ApiResponse[MapDataPayload])
+def get_public_workshops_map(
+    service: Annotated[PublicWorkshopService, Depends(get_public_workshop_service)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+    q: Annotated[str | None, Query(max_length=120)] = None,
+    open_now: Annotated[str | None, Query()] = None,
+    has_experience: Annotated[str | None, Query()] = None,
+) -> ApiResponse[MapDataPayload]:
+    """Return map center, zoom, and localized pins for verified active workshops."""
+    resolved_open_now = parse_optional_bool_query(open_now, field_name="open_now")
+    resolved_has_exp = parse_optional_bool_query(has_experience, field_name="has_experience")
+    payload = service.get_map_data(
+        lang=lang,
+        q=q,
+        open_now=resolved_open_now,
+        has_experience=resolved_has_exp,
+    )
+    return ApiResponse[MapDataPayload](data=payload)

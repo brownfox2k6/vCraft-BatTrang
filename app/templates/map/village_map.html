@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="{{ static_url('/static/vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="border-b border-clay-border/80 bg-gradient-to-br from-cream via-cream to-cream-deep/80 py-5 sm:py-7">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl space-y-1.5">
+        <p class="eyebrow">{{ t("village_map.eyebrow") }}</p>
+        <h1 class="font-display text-[length:var(--text-fluid-h1)] font-bold leading-tight tracking-tight text-cobalt">
+          {{ t("village_map.heading") }}
+        </h1>
+        <p class="text-sm leading-relaxed text-ink-muted sm:text-base">
+          {{ t("village_map.lead") }}
+        </p>
+      </div>
+
+      <div class="inline-flex shrink-0 flex-wrap items-center gap-2 self-start rounded-full border border-clay-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold shadow-xs lg:self-auto">
+        <span class="text-cobalt">{{ t("village_map.stat_total", count=total_workshops) }}</span>
+        <span class="text-clay-border" aria-hidden="true">&middot;</span>
+        <span class="inline-flex items-center gap-1.5 text-sage">
+          <span class="h-2 w-2 rounded-full bg-sage" aria-hidden="true"></span>
+          <span>{{ t("village_map.stat_open", count=open_count) }}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-6 sm:py-8">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div
+      data-map-alert
+      role="alert"
+      hidden
+      class="alert-error mb-4"
+    ></div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+      <aside class="lg:col-span-4" aria-label="{{ t('village_map.list_heading') }}">
+        <div
+          data-map-workshop-list
+          class="flex max-h-[600px] flex-col gap-3 overflow-y-auto pr-1"
+        >
+          {% if workshops %}
+            {% for workshop in workshops %}
+              <button
+                type="button"
+                data-map-card="{{ workshop.slug }}"
+                class="group surface-card flex w-full cursor-pointer items-center gap-3.5 p-3 text-left transition-all hover:border-cobalt/50 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt {% if focus_workshop == workshop.slug %}border-cobalt ring-2 ring-cobalt/20{% endif %}"
+              >
+                <div class="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-clay-border/80 bg-cream-deep">
+                  {% if workshop.thumb_url %}
+                    <img
+                      src="{{ workshop.thumb_url }}"
+                      alt="{{ workshop.name }}"
+                      loading="lazy"
+                      class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    >
+                  {% else %}
+                    <div class="flex h-full w-full items-center justify-center text-terracotta/75" aria-hidden="true">
+                      <svg viewBox="0 0 32 32" class="h-7 w-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 5h8l-1 3.5c2.8 2 4.5 5 4.5 8.5 0 4.5-2.6 8-4.5 10H13c-1.9-2-4.5-5.5-4.5-10 0-3.5 1.7-6.5 4.5-8.5L12 5Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="M9.5 15.5c2.2 1.2 4.3 1.2 6.5 0 2.2-1.2 4.3-1.2 6.5 0" class="text-cobalt" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                  {% endif %}
+                </div>
+
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="truncate font-display text-base font-bold text-ink transition-colors group-hover:text-cobalt">
+                      {{ workshop.name }}
+                    </span>
+                    <span class="shrink-0 text-xs font-semibold text-cobalt" aria-hidden="true">&rsaquo;</span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                    {% if workshop.is_open_now %}
+                      <span class="inline-flex items-center gap-1 rounded-full bg-sage-soft px-2 py-0.5 text-sage">
+                        <span class="h-1.5 w-1.5 rounded-full bg-sage" aria-hidden="true"></span>
+                        <span>{{ t("village_map.open_badge") }}</span>
+                      </span>
+                    {% else %}
+                      <span class="inline-flex items-center gap-1 rounded-full bg-cream-deep px-2 py-0.5 text-ink-muted">
+                        <span class="h-1.5 w-1.5 rounded-full bg-ink-muted/60" aria-hidden="true"></span>
+                        <span>{{ t("village_map.closed_badge") }}</span>
+                      </span>
+                    {% endif %}
+                  </div>
+
+                  <p class="flex items-center gap-1.5 truncate text-xs text-ink-muted">
+                    <svg class="h-3.5 w-3.5 shrink-0 text-cobalt/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span class="truncate">{{ workshop.opening_hours }}</span>
+                  </p>
+
+                  {% if workshop.has_experience %}
+                    <p class="truncate text-xs font-medium text-terracotta">
+                      {{ workshop.experience_desc or t("village_map.experience_default") }}
+                    </p>
+                  {% endif %}
+                </div>
+              </button>
+            {% endfor %}
+          {% else %}
+            <div class="surface-subtle border-dashed p-6 text-center">
+              <p class="font-display text-base font-bold text-ink">{{ t("village_map.empty_heading") }}</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">{{ t("village_map.empty_body") }}</p>
+            </div>
+          {% endif %}
+        </div>
+      </aside>
+
+      <div class="relative lg:col-span-8">
+        <div
+          id="village-map"
+          role="region"
+          aria-label="{{ t('village_map.map_aria') }}"
+          data-map-api="/api/workshops/map"
+          data-geojson-url="{{ static_url('/static/data/battrang_boundary.geojson') }}"
+          data-focus-workshop="{{ focus_workshop }}"
+          data-lang="{{ lang }}"
+          data-center-lat="{{ map_data.center[0] }}"
+          data-center-lng="{{ map_data.center[1] }}"
+          data-zoom="{{ map_data.zoom }}"
+          data-label-open="{{ t('village_map.open_badge') }}"
+          data-label-closed="{{ t('village_map.closed_badge') }}"
+          data-label-experience="{{ t('village_map.experience_default') }}"
+          data-label-view-workshop="{{ t('village_map.view_workshop_cta') }}"
+          data-label-load-error="{{ t('village_map.load_error') }}"
+          class="vcraft-leaflet-map h-[460px] w-full overflow-hidden rounded-2xl border border-clay-border bg-cream-deep shadow-xs sm:h-[540px] lg:h-[600px]"
+        ></div>
+
+        <div class="absolute right-3 top-3 z-[400] inline-flex items-center gap-1 rounded-xl border border-clay-border bg-surface/92 p-1 text-xs font-semibold shadow-sm backdrop-blur-xs">
+          <button
+            type="button"
+            data-map-view="village"
+            aria-pressed="true"
+            class="cursor-pointer rounded-lg bg-cobalt-action px-2.5 py-1.5 text-on-cobalt transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+          >
+            {{ t("village_map.view_village") }}
+          </button>
+          <button
+            type="button"
+            data-map-view="commune"
+            aria-pressed="false"
+            class="cursor-pointer rounded-lg px-2.5 py-1.5 text-ink-muted transition-colors hover:bg-cream-deep hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+          >
+            {{ t("village_map.view_commune") }}
+          </button>
+        </div>
+
+        <div class="pointer-events-none absolute bottom-3 left-3 z-[400] hidden flex-wrap items-center gap-3 rounded-xl border border-clay-border/80 bg-surface/90 px-3 py-1.5 text-[11px] font-medium text-ink-muted shadow-xs backdrop-blur-xs sm:inline-flex">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block h-2 w-2 rounded-full bg-cobalt" aria-hidden="true"></span>
+            <span>{{ t("village_map.legend_workshop") }}</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block h-0.5 w-3.5 border-t-2 border-terracotta" aria-hidden="true"></span>
+            <span>{{ t("village_map.legend_historic_core") }}</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block h-0.5 w-3.5 border-t-2 border-dashed border-cobalt" aria-hidden="true"></span>
+            <span>{{ t("village_map.legend_boundary") }}</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block h-2 w-2 rounded-full border border-terracotta bg-terracotta-soft" aria-hidden="true"></span>
+            <span>{{ t("village_map.legend_landmark") }}</span>
+          </span>
+          <span class="text-clay-border" aria-hidden="true">|</span>
+          <span class="font-semibold text-ink">{{ t("village_map.location_badge") }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+  <script src="{{ static_url('/static/vendor/leaflet/leaflet.js') }}" defer></script>
+  <script type="module" src="{{ static_url('/static/js/village_map.js') }}" defer></script>
+{% endblock %}

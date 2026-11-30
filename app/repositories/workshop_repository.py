@@ -285,3 +285,49 @@ class WorkshopRepository:
     def rollback(self) -> None:
         """Roll back the current database transaction."""
         self._session.rollback()
+
+    def list_public_map_workshops(
+        self,
+        *,
+        q: str | None = None,
+        open_now: bool | None = None,
+        has_experience: bool | None = None,
+    ) -> list[Workshop]:
+        """Return verified, active workshops with valid coordinates for the village map."""
+        conditions: list[ColumnElement[bool]] = [
+            *self.public_filter(),
+            Workshop.latitude.is_not(None),
+            Workshop.longitude.is_not(None),
+        ]
+        if open_now is not None:
+            conditions.append(Workshop.is_open_now.is_(open_now))
+        if has_experience is not None:
+            conditions.append(Workshop.has_experience.is_(has_experience))
+        cleaned_q = (q or "").strip()
+        if cleaned_q:
+            pattern = f"%{_escape_like_term(cleaned_q)}%"
+            conditions.append(
+                or_(
+                    Workshop.name_vi.ilike(pattern, escape="\\"),
+                    Workshop.name_en.ilike(pattern, escape="\\"),
+                    Workshop.tagline_vi.ilike(pattern, escape="\\"),
+                    Workshop.tagline_en.ilike(pattern, escape="\\"),
+                    Workshop.artisan_name.ilike(pattern, escape="\\"),
+                    Workshop.address_vi.ilike(pattern, escape="\\"),
+                    Workshop.address_en.ilike(pattern, escape="\\"),
+                    Workshop.experience_desc_vi.ilike(pattern, escape="\\"),
+                    Workshop.experience_desc_en.ilike(pattern, escape="\\"),
+                )
+            )
+        return list(
+            self._session.scalars(
+                select(Workshop)
+                .options(selectinload(Workshop.media_items))
+                .where(*conditions)
+                .order_by(
+                    Workshop.is_open_now.desc(),
+                    Workshop.name_vi.asc(),
+                    Workshop.id.asc(),
+                )
+            ).all()
+        )
