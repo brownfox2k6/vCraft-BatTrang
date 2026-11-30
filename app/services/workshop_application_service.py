@@ -2,11 +2,12 @@
 
 import re
 import uuid
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from email_validator import EmailNotValidError, validate_email
 from pydantic import BaseModel, Field
 
+from app.core.coordinates import parse_coordinate
 from app.core.security import Argon2PasswordHasher, validate_password_strength
 from app.core.slugs import generate_unique_slug
 from app.models.auth import UserRole
@@ -104,20 +105,6 @@ def _normalize_email(raw_email: str) -> str | None:
     return info.normalized.lower()
 
 
-def _parse_coordinate(raw: float | str | None, *, minimum: int, maximum: int) -> Decimal | None:
-    if raw is None:
-        return None
-    if isinstance(raw, str) and not raw.strip():
-        return None
-    try:
-        dec = Decimal(str(raw).strip()).quantize(Decimal("0.000001"))
-    except (InvalidOperation, ValueError) as exc:
-        raise ValueError("invalid_coordinate") from exc
-    if dec < Decimal(minimum) or dec > Decimal(maximum):
-        raise ValueError("out_of_range")
-    return dec
-
-
 def _parse_uuid_list(raw_ids: list[str]) -> list[uuid.UUID] | None:
     parsed: list[uuid.UUID] = []
     seen: set[uuid.UUID] = set()
@@ -205,11 +192,11 @@ class WorkshopApplicationService:
         latitude: Decimal | None = None
         longitude: Decimal | None = None
         try:
-            latitude = _parse_coordinate(payload.latitude, minimum=-90, maximum=90)
+            latitude = parse_coordinate(payload.latitude, minimum=-90, maximum=90)
         except ValueError:
             field_errors["latitude"] = "workshop_apply.errors.latitude_invalid"
         try:
-            longitude = _parse_coordinate(payload.longitude, minimum=-180, maximum=180)
+            longitude = parse_coordinate(payload.longitude, minimum=-180, maximum=180)
         except ValueError:
             field_errors["longitude"] = "workshop_apply.errors.longitude_invalid"
 

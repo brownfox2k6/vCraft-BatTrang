@@ -3,10 +3,10 @@
 import re
 import uuid
 from datetime import datetime
-from decimal import Decimal, InvalidOperation
 
 from pydantic import BaseModel, ConfigDict
 
+from app.core.coordinates import parse_coordinate
 from app.models.media import MediaAsset, MediaCategory
 from app.models.workshop import Workshop, WorkshopMedia, WorkshopMediaKind
 from app.repositories.media_repository import MediaRepository
@@ -141,20 +141,6 @@ def _clean_multiline(value: str | None, *, max_length: int = 5000) -> str | None
     if not cleaned:
         return None
     return cleaned[:max_length]
-
-
-def _parse_coordinate(raw: float | str | None, *, minimum: int, maximum: int) -> Decimal | None:
-    if raw is None:
-        return None
-    if isinstance(raw, str) and not raw.strip():
-        return None
-    try:
-        dec = Decimal(str(raw).strip()).quantize(Decimal("0.000001"))
-    except (InvalidOperation, ValueError) as exc:
-        raise ValueError("invalid_coordinate") from exc
-    if dec < Decimal(minimum) or dec > Decimal(maximum):
-        raise ValueError("out_of_range")
-    return dec
 
 
 def _parse_uuid_list(raw_ids: list[str] | None) -> list[uuid.UUID] | None:
@@ -434,14 +420,14 @@ class ArtisanWorkshopService:
         next_latitude = workshop.latitude
         if "latitude" in fields:
             try:
-                next_latitude = _parse_coordinate(payload.latitude, minimum=-90, maximum=90)
+                next_latitude = parse_coordinate(payload.latitude, minimum=-90, maximum=90)
             except ValueError:
                 field_errors["latitude"] = "artisan_profile.errors.latitude_invalid"
 
         next_longitude = workshop.longitude
         if "longitude" in fields:
             try:
-                next_longitude = _parse_coordinate(payload.longitude, minimum=-180, maximum=180)
+                next_longitude = parse_coordinate(payload.longitude, minimum=-180, maximum=180)
             except ValueError:
                 field_errors["longitude"] = "artisan_profile.errors.longitude_invalid"
 

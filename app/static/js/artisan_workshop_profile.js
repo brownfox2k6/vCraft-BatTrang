@@ -90,10 +90,10 @@ function validateForm(form, values) {
       errors.latitude = form.dataset.msgCoordsPair || "";
       errors.longitude = form.dataset.msgCoordsPair || "";
     } else {
-      if (Number.isNaN(lat) || lat < -90 || lat > 90) {
+      if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
         errors.latitude = form.dataset.msgLatitude || "";
       }
-      if (Number.isNaN(lng) || lng < -180 || lng > 180) {
+      if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
         errors.longitude = form.dataset.msgLongitude || "";
       }
     }

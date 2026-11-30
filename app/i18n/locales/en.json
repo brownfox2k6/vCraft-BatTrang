@@ -629,5 +629,15 @@
     "filter_reset": "Clear filters",
     "empty_filtered_heading": "No matching workshops found",
     "empty_filtered_body": "Try a different keyword or clear filters to explore other Bát Tràng workshops."
+  },
+  "coord_picker": {
+    "hint": "Click the map or drag the pin to auto-fill coordinates (rounded to 6 decimal places). You can also enter coordinates manually above.",
+    "map_aria": "Mini-map to pick workshop coordinates in Bát Tràng Commune, Hanoi",
+    "reset_center": "Reset to Bát Tràng Center",
+    "clear": "Clear coordinates",
+    "pin_tooltip": "Drag pin to fine-tune workshop location",
+    "status_empty": "No pin placed yet — click anywhere on the map to set workshop coordinates.",
+    "status_pinned": "Pinned at: __LAT__, __LNG__",
+    "outside_battrang_warning": "Note: This pin is outside the approximate boundary of Bát Tràng Commune, Hanoi. Please double-check the location (you may still save if your studio is on the commune border)."
   }
 }

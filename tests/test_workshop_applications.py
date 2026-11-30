@@ -2,6 +2,7 @@
 
 import io
 import uuid
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -56,6 +57,17 @@ def test_workshop_apply_page_renders_bilingual_form_and_redirects_active_artisan
         vi_plain = vi_resp.text.replace("\u00a0", " ")
         assert "Xã Bát Tràng" in vi_plain
         assert 'id="workshop-coord-picker"' in vi_resp.text
+        assert "/static/vendor/leaflet/leaflet.css" in vi_resp.text
+        assert "/static/vendor/leaflet/leaflet.js" in vi_resp.text
+        assert "/static/js/coord_picker.js" in vi_resp.text
+        assert "/static/data/battrang_boundary.geojson" in vi_resp.text
+        assert 'data-lat-input="apply-latitude"' in vi_resp.text
+        assert 'data-lng-input="apply-longitude"' in vi_resp.text
+        assert "data-coord-reset-center" in vi_resp.text
+        assert "data-coord-clear" in vi_resp.text
+        assert "data-coord-warning" in vi_resp.text
+        assert "Đặt về tâm Bát Tràng" in vi_plain
+        assert "Xóa tọa độ" in vi_plain
         assert 'name="opening_time"' in vi_resp.text
         assert 'name="closing_time"' in vi_resp.text
         assert 'class="form-required"' in vi_resp.text
@@ -70,6 +82,8 @@ def test_workshop_apply_page_renders_bilingual_form_and_redirects_active_artisan
         assert en_resp.status_code == 200
         en_plain = en_resp.text.replace("\u00a0", " ")
         assert "Bát Tràng Commune" in en_plain
+        assert "Reset to Bát Tràng Center" in en_plain
+        assert "Clear coordinates" in en_plain
         assert 'name="opening_time"' in en_resp.text
         assert 'name="closing_time"' in en_resp.text
         assert 'class="form-required"' in en_resp.text
@@ -363,3 +377,84 @@ def test_submit_workshop_application_rejects_duplicate_email_and_invalid_inputs(
         assert dup.status_code == 409
         assert dup.json()["error"]["code"] == "EMAIL_ALREADY_REGISTERED"
         assert "email" in dup.json()["meta"]["field_errors"]
+
+
+@pytest.mark.parametrize("lang", ["vi", "en"])
+def test_submit_workshop_application_validates_and_normalizes_coordinates(
+    make_client: ClientFactory,
+    clean_auth_db: str,
+    tmp_path: Path,
+    lang: str,
+) -> None:
+    with make_client(media_root=str(tmp_path)) as client:
+        client.cookies.set(LANG_COOKIE_NAME, lang)
+        ws_id = _upload_public_media(client, category="workshop")
+        cert_id = _upload_public_media(client, category="certificate")
+
+        base_payload: dict[str, object] = {
+            "artisan_name": "Nguyễn Văn Tọa",
+            "email": f"coord-{lang}@battrang.vn",
+            "phone": "0912345678",
+            "password": "ValidPassword1",
+            "name_vi": "Xưởng Gốm Tọa Độ",
+            "address_vi": "Xóm 3, Xã Bát Tràng, Thành phố Hà Nội",
+            "history_vi": "Xưởng gốm gia truyền lâu đời tại Xã Bát Tràng.",
+            "opening_hours": "08:00 - 17:30",
+            "workshop_media_ids": [ws_id],
+            "certificate_media_ids": [cert_id],
+        }
+
+        # Non-finite values (NaN / Infinity) MUST be rejected with 422
+        for bad_lat, bad_lng in (
+            ("NaN", "105.9145"),
+            ("20.9772", "Infinity"),
+            ("-Infinity", "NaN"),
+        ):
+            resp = client.post(
+                "/api/workshop-applications",
+                json={**base_payload, "latitude": bad_lat, "longitude": bad_lng},
+            )
+            assert resp.status_code == 422
+            field_errors = resp.json()["meta"]["field_errors"]
+            assert "latitude" in field_errors or "longitude" in field_errors
+
+        # Half-pair (only latitude or only longitude) MUST be rejected with 422
+        for lat_val, lng_val in (("20.9772", None), (None, "105.9145"), ("20.9772", "")):
+            resp = client.post(
+                "/api/workshop-applications",
+                json={**base_payload, "latitude": lat_val, "longitude": lng_val},
+            )
+            assert resp.status_code == 422
+            field_errors = resp.json()["meta"]["field_errors"]
+            assert "latitude" in field_errors
+            assert "longitude" in field_errors
+
+        # Out-of-range coordinates MUST be rejected with 422
+        oor = client.post(
+            "/api/workshop-applications",
+            json={**base_payload, "latitude": 90.000001, "longitude": -180.000001},
+        )
+        assert oor.status_code == 422
+        assert "latitude" in oor.json()["meta"]["field_errors"]
+        assert "longitude" in oor.json()["meta"]["field_errors"]
+
+        # Valid coordinates are normalized/rounded to 6 decimal places
+        ok = client.post(
+            "/api/workshop-applications",
+            json={**base_payload, "latitude": "20.9772346", "longitude": "105.9145674"},
+        )
+        assert ok.status_code == 201
+
+    engine = create_engine(clean_auth_db)
+    try:
+        with Session(engine) as db:
+            user = db.scalar(select(User).where(User.email == f"coord-{lang}@battrang.vn"))
+            assert user is not None
+            app_row = db.scalar(
+                select(WorkshopApplication).where(WorkshopApplication.user_id == user.id)
+            )
+            assert app_row is not None
+            assert app_row.latitude == Decimal("20.977235")
+            assert app_row.longitude == Decimal("105.914567")
+    finally:
+        engine.dispose()
