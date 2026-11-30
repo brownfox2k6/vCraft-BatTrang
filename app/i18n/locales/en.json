@@ -620,6 +620,14 @@
     "load_error": "Unable to load map data right now. Please try again.",
     "view_commune": "Full commune",
     "view_village": "Historic core",
-    "legend_historic_core": "Historic village core"
+    "legend_historic_core": "Historic village core",
+    "search_label": "Search workshops",
+    "search_placeholder": "Search workshops, artisans...",
+    "search_clear_aria": "Clear search query",
+    "filter_open_now": "Open now",
+    "filter_has_experience": "Experience",
+    "filter_reset": "Clear filters",
+    "empty_filtered_heading": "No matching workshops found",
+    "empty_filtered_body": "Try a different keyword or clear filters to explore other Bát Tràng workshops."
   }
 }

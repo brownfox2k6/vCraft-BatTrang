@@ -102,12 +102,23 @@ def get_public_workshops_map(
     has_experience: Annotated[str | None, Query()] = None,
 ) -> ApiResponse[MapDataPayload]:
     """Return map center, zoom, and localized pins for verified active workshops."""
+    cleaned_q = (q or "").strip() or None
     resolved_open_now = parse_optional_bool_query(open_now, field_name="open_now")
     resolved_has_exp = parse_optional_bool_query(has_experience, field_name="has_experience")
     payload = service.get_map_data(
         lang=lang,
-        q=q,
+        q=cleaned_q,
         open_now=resolved_open_now,
         has_experience=resolved_has_exp,
     )
-    return ApiResponse[MapDataPayload](data=payload)
+    return ApiResponse[MapDataPayload](
+        data=payload,
+        meta={
+            "total": len(payload.workshops),
+            "filters": {
+                "q": cleaned_q,
+                "open_now": resolved_open_now,
+                "has_experience": resolved_has_exp,
+            },
+        },
+    )

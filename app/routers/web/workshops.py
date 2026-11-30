@@ -181,11 +181,23 @@ def village_map_page(
     service: Annotated[PublicWorkshopService, Depends(get_public_workshop_service)],
     lang: Annotated[Lang, Depends(get_request_lang)],
     workshop: Annotated[str | None, Query(max_length=140)] = None,
+    q: Annotated[str | None, Query(max_length=120)] = None,
+    open_now: Annotated[str | None, Query()] = None,
+    has_experience: Annotated[str | None, Query()] = None,
 ) -> Response:
     """Render the interactive Bát Tràng village map page with verified workshop pins."""
-    map_data = service.get_map_data(lang=lang)
+    cleaned_q = (q or "").strip()
+    resolved_open_now = parse_optional_bool_query(open_now, field_name="open_now")
+    resolved_has_exp = parse_optional_bool_query(has_experience, field_name="has_experience")
+    map_data = service.get_map_data(
+        lang=lang,
+        q=cleaned_q or None,
+        open_now=resolved_open_now,
+        has_experience=resolved_has_exp,
+    )
     focus_workshop = (workshop or "").strip()
     open_count = sum(1 for item in map_data.workshops if item.is_open_now)
+    has_active_filters = bool(cleaned_q) or resolved_open_now is True or resolved_has_exp is True
     return templates.TemplateResponse(
         request=request,
         name="map/village_map.html",
@@ -197,5 +209,9 @@ def village_map_page(
             "total_workshops": len(map_data.workshops),
             "open_count": open_count,
             "focus_workshop": focus_workshop,
+            "filter_q": cleaned_q,
+            "filter_open_now": resolved_open_now is True,
+            "filter_has_experience": resolved_has_exp is True,
+            "has_active_filters": has_active_filters,
         },
     )

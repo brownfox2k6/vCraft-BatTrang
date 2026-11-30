@@ -620,6 +620,14 @@
     "load_error": "Không thể tải dữ liệu bản đồ lúc này. Vui lòng thử lại.",
     "view_commune": "Toàn xã Bát Tràng",
     "view_village": "Khu làng cổ",
-    "legend_historic_core": "Ranh giới làng cổ"
+    "legend_historic_core": "Ranh giới làng cổ",
+    "search_label": "Tìm xưởng gốm",
+    "search_placeholder": "Tìm tên xưởng, nghệ nhân...",
+    "search_clear_aria": "Xóa từ khóa tìm kiếm",
+    "filter_open_now": "Đang mở cửa",
+    "filter_has_experience": "Có trải nghiệm",
+    "filter_reset": "Xóa bộ lọc",
+    "empty_filtered_heading": "Không tìm thấy xưởng phù hợp",
+    "empty_filtered_body": "Thử đổi từ khóa hoặc tắt bớt bộ lọc để xem các xưởng gốm khác tại Bát Tràng."
   }
 }
