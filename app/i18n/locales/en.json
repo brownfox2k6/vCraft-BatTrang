@@ -614,11 +614,12 @@
     "experience_default": "Pottery experience available",
     "view_workshop_cta": "View workshop",
     "map_aria": "Interactive Bát Tràng Ceramic Village map",
-    "legend_boundary": "Historic village boundary",
+    "legend_boundary": "Commune boundary",
     "legend_workshop": "Verified workshop",
     "legend_landmark": "Cultural landmark",
     "load_error": "Unable to load map data right now. Please try again.",
     "view_commune": "Full commune",
-    "view_village": "Historic core"
+    "view_village": "Historic core",
+    "legend_historic_core": "Historic village core"
   }
 }

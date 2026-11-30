@@ -614,11 +614,12 @@
     "experience_default": "Có trải nghiệm làm gốm",
     "view_workshop_cta": "Xem xưởng",
     "map_aria": "Bản đồ tương tác Làng gốm Bát Tràng",
-    "legend_boundary": "Ranh giới làng cổ",
+    "legend_boundary": "Ranh giới toàn xã",
     "legend_workshop": "Xưởng xác minh",
     "legend_landmark": "Điểm mốc văn hóa",
     "load_error": "Không thể tải dữ liệu bản đồ lúc này. Vui lòng thử lại.",
     "view_commune": "Toàn xã Bát Tràng",
-    "view_village": "Khu làng cổ"
+    "view_village": "Khu làng cổ",
+    "legend_historic_core": "Ranh giới làng cổ"
   }
 }

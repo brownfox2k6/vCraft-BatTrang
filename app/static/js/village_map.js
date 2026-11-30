@@ -101,10 +101,20 @@ function resolveBoundaryStyle() {
   const isDark = document.documentElement.classList.contains("dark");
   return {
     color: isDark ? "#7AB4E6" : "#1E4E79",
-    weight: 2.2,
+    weight: 2.0,
     dashArray: "7 6",
     fillColor: isDark ? "#296294" : "#1E4E79",
-    fillOpacity: isDark ? 0.14 : 0.08,
+    fillOpacity: isDark ? 0.08 : 0.05,
+  };
+}
+
+function resolveHistoricCoreStyle() {
+  const isDark = document.documentElement.classList.contains("dark");
+  return {
+    color: isDark ? "#E29A67" : "#8B4513",
+    weight: 2.4,
+    fillColor: isDark ? "#E29A67" : "#8B4513",
+    fillOpacity: isDark ? 0.14 : 0.1,
   };
 }
 
@@ -152,14 +162,28 @@ async function initVillageMap() {
   }).addTo(map);
 
   let boundaryLayer = null;
+  let historicCoreLayer = null;
 
   try {
     const geoResp = await fetch(geojsonUrl);
     if (geoResp.ok) {
       const geoData = await geoResp.json();
       boundaryLayer = window.L.geoJSON(geoData, {
-        filter: (feature) => feature.geometry && feature.geometry.type === "Polygon",
+        filter: (feature) =>
+          feature.geometry &&
+          feature.geometry.type === "Polygon" &&
+          feature.properties &&
+          feature.properties.feature_kind === "boundary",
         style: () => resolveBoundaryStyle(),
+      }).addTo(map);
+
+      historicCoreLayer = window.L.geoJSON(geoData, {
+        filter: (feature) =>
+          feature.geometry &&
+          feature.geometry.type === "Polygon" &&
+          feature.properties &&
+          feature.properties.feature_kind === "historic_core",
+        style: () => resolveHistoricCoreStyle(),
       }).addTo(map);
 
       window.L.geoJSON(geoData, {
@@ -182,6 +206,9 @@ async function initVillageMap() {
   const themeObserver = new MutationObserver(() => {
     if (boundaryLayer) {
       boundaryLayer.setStyle(resolveBoundaryStyle());
+    }
+    if (historicCoreLayer) {
+      historicCoreLayer.setStyle(resolveHistoricCoreStyle());
     }
   });
   themeObserver.observe(document.documentElement, {
@@ -214,7 +241,11 @@ async function initVillageMap() {
         }
       } else if (mode === "village") {
         setActiveViewButton("village");
-        map.flyTo([centerLat, centerLng], zoom, { duration: 0.5 });
+        if (historicCoreLayer && historicCoreLayer.getBounds().isValid()) {
+          map.fitBounds(historicCoreLayer.getBounds(), { padding: [28, 28] });
+        } else {
+          map.flyTo([centerLat, centerLng], zoom, { duration: 0.5 });
+        }
       }
     });
   });

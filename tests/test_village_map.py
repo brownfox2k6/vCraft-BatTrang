@@ -34,12 +34,18 @@ def test_geojson_boundary_landmarks_and_self_hosted_leaflet_assets_are_served(
     polygons = [f for f in features if f["geometry"]["type"] == "Polygon"]
     points = [f for f in features if f["geometry"]["type"] == "Point"]
 
-    assert len(polygons) == 1
-    assert "Xã Bát Tràng" in polygons[0]["properties"]["name_vi"]
-    assert "Bát Tràng Commune" in polygons[0]["properties"]["name_en"]
-    ring = polygons[0]["geometry"]["coordinates"][0]
-    assert len(ring) >= 30
-    assert ring[0] == ring[-1]
+    assert len(polygons) == 2
+    by_kind = {p["properties"]["feature_kind"]: p for p in polygons}
+    assert set(by_kind) == {"boundary", "historic_core"}
+    commune = by_kind["boundary"]
+    core = by_kind["historic_core"]
+    assert "Xã Bát Tràng" in commune["properties"]["name_vi"]
+    assert "Bát Tràng Commune" in commune["properties"]["name_en"]
+    assert "Làng gốm cổ" in core["properties"]["name_vi"]
+    assert len(commune["geometry"]["coordinates"][0]) >= 30
+    assert commune["geometry"]["coordinates"][0][0] == commune["geometry"]["coordinates"][0][-1]
+    assert len(core["geometry"]["coordinates"][0]) >= 8
+    assert core["geometry"]["coordinates"][0][0] == core["geometry"]["coordinates"][0][-1]
 
     assert len(points) >= 5
     vi_names = {p["properties"]["name_vi"] for p in points}
