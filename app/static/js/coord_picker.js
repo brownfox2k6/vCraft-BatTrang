@@ -123,8 +123,10 @@ async function initCoordPicker(root) {
   const map = window.L.map(mapEl, {
     center: [defaultLat, defaultLng],
     zoom: defaultZoom,
-    scrollWheelZoom: false,
+    scrollWheelZoom: true,
     touchZoom: true,
+    wheelDebounceTime: 40,
+    wheelPxPerZoomLevel: 90,
   });
 
   window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
