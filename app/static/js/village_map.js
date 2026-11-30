@@ -153,7 +153,10 @@ async function initVillageMap() {
   const map = window.L.map(container, {
     center: [centerLat, centerLng],
     zoom,
-    scrollWheelZoom: false,
+    scrollWheelZoom: true,
+    touchZoom: true,
+    wheelDebounceTime: 40,
+    wheelPxPerZoomLevel: 90,
   });
 
   window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
