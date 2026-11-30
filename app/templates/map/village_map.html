@@ -18,20 +18,107 @@
         </p>
       </div>
 
-      <div class="inline-flex shrink-0 flex-wrap items-center gap-2 self-start rounded-full border border-clay-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold shadow-xs lg:self-auto">
-        <span class="text-cobalt">{{ t("village_map.stat_total", count=total_workshops) }}</span>
+      <div
+        aria-live="polite"
+        class="inline-flex shrink-0 flex-wrap items-center gap-2 self-start rounded-full border border-clay-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold shadow-xs lg:self-auto"
+      >
+        <span data-map-stat-total class="text-cobalt">{{ t("village_map.stat_total", count=total_workshops) }}</span>
         <span class="text-clay-border" aria-hidden="true">&middot;</span>
         <span class="inline-flex items-center gap-1.5 text-sage">
           <span class="h-2 w-2 rounded-full bg-sage" aria-hidden="true"></span>
-          <span>{{ t("village_map.stat_open", count=open_count) }}</span>
+          <span data-map-stat-open>{{ t("village_map.stat_open", count=open_count) }}</span>
         </span>
       </div>
     </div>
   </div>
 </section>
 
-<section class="py-6 sm:py-8">
+<section class="py-5 sm:py-7">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <form
+      action="/ban-do"
+      method="get"
+      data-map-filter-form
+      class="surface-card mb-5 flex flex-col gap-3 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-3.5"
+    >
+      <div class="relative flex-1 sm:min-w-[240px] sm:max-w-md">
+        <label for="village-map-search" class="sr-only">{{ t("village_map.search_label") }}</label>
+        <svg
+          class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          id="village-map-search"
+          name="q"
+          type="search"
+          value="{{ filter_q }}"
+          autocomplete="off"
+          data-map-search
+          placeholder="{{ t('village_map.search_placeholder') }}"
+          class="block w-full rounded-xl border border-clay-border bg-cream/70 py-2 pl-10 pr-9 text-sm text-ink placeholder:text-ink-muted/75 transition-colors focus:border-cobalt focus:bg-surface focus:outline-2 focus:outline-offset-0 focus:outline-cobalt/25"
+        >
+        <button
+          type="button"
+          data-map-search-clear
+          aria-label="{{ t('village_map.search_clear_aria') }}"
+          {% if not filter_q %}hidden{% endif %}
+          class="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-cream-deep hover:text-cobalt"
+        >
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          role="switch"
+          data-map-switch="open_now"
+          aria-checked="{{ 'true' if filter_open_now else 'false' }}"
+          class="vcraft-map-switch {% if filter_open_now %}vcraft-map-switch-sage{% endif %}"
+        >
+          <span class="vcraft-map-switch-track" aria-hidden="true">
+            <span class="vcraft-map-switch-thumb"></span>
+          </span>
+          <span>{{ t("village_map.filter_open_now") }}</span>
+        </button>
+
+        <button
+          type="button"
+          role="switch"
+          data-map-switch="has_experience"
+          aria-checked="{{ 'true' if filter_has_experience else 'false' }}"
+          class="vcraft-map-switch {% if filter_has_experience %}vcraft-map-switch-terracotta{% endif %}"
+        >
+          <span class="vcraft-map-switch-track" aria-hidden="true">
+            <span class="vcraft-map-switch-thumb"></span>
+          </span>
+          <span>{{ t("village_map.filter_has_experience") }}</span>
+        </button>
+
+        <button
+          type="button"
+          data-map-reset
+          {% if not has_active_filters %}hidden{% endif %}
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-clay-border bg-surface/90 px-3 py-2 text-xs font-semibold text-ink-muted transition-colors hover:border-cobalt/40 hover:bg-cream-deep hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+        >
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>{{ t("village_map.filter_reset") }}</span>
+        </button>
+      </div>
+    </form>
+
     <div
       data-map-alert
       role="alert"
@@ -50,6 +137,7 @@
               <button
                 type="button"
                 data-map-card="{{ workshop.slug }}"
+                {% if focus_workshop == workshop.slug %}aria-current="true"{% endif %}
                 class="group surface-card flex w-full cursor-pointer items-center gap-3.5 p-3 text-left transition-all hover:border-cobalt/50 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt {% if focus_workshop == workshop.slug %}border-cobalt ring-2 ring-cobalt/20{% endif %}"
               >
                 <div class="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-clay-border/80 bg-cream-deep">
@@ -110,8 +198,25 @@
             {% endfor %}
           {% else %}
             <div class="surface-subtle border-dashed p-6 text-center">
-              <p class="font-display text-base font-bold text-ink">{{ t("village_map.empty_heading") }}</p>
-              <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">{{ t("village_map.empty_body") }}</p>
+              <p class="font-display text-base font-bold text-ink">
+                {% if has_active_filters %}
+                  {{ t("village_map.empty_filtered_heading") }}
+                {% else %}
+                  {{ t("village_map.empty_heading") }}
+                {% endif %}
+              </p>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                {% if has_active_filters %}
+                  {{ t("village_map.empty_filtered_body") }}
+                {% else %}
+                  {{ t("village_map.empty_body") }}
+                {% endif %}
+              </p>
+              {% if has_active_filters %}
+                <button type="button" data-map-reset class="btn-secondary mt-4 text-xs">
+                  {{ t("village_map.filter_reset") }}
+                </button>
+              {% endif %}
             </div>
           {% endif %}
         </div>
@@ -134,6 +239,13 @@
           data-label-experience="{{ t('village_map.experience_default') }}"
           data-label-view-workshop="{{ t('village_map.view_workshop_cta') }}"
           data-label-load-error="{{ t('village_map.load_error') }}"
+          data-label-stat-total="{{ t('village_map.stat_total', count='__COUNT__') }}"
+          data-label-stat-open="{{ t('village_map.stat_open', count='__COUNT__') }}"
+          data-label-empty-heading="{{ t('village_map.empty_heading') }}"
+          data-label-empty-body="{{ t('village_map.empty_body') }}"
+          data-label-empty-filtered-heading="{{ t('village_map.empty_filtered_heading') }}"
+          data-label-empty-filtered-body="{{ t('village_map.empty_filtered_body') }}"
+          data-label-reset="{{ t('village_map.filter_reset') }}"
           class="vcraft-leaflet-map h-[460px] w-full overflow-hidden rounded-2xl border border-clay-border bg-cream-deep shadow-xs sm:h-[540px] lg:h-[600px]"
         ></div>
 

@@ -332,3 +332,104 @@ def test_compiled_stylesheet_styles_leaflet_popups_controls_and_dark_tiles(
         ".leaflet-tile-pane",
     ):
         assert selector in css
+
+
+def test_map_api_supports_combined_and_filters_and_returns_filter_metadata() -> None:
+    map_client, session_factory = _create_map_test_client()
+    _seed_map_workshops(session_factory)
+
+    all_body = map_client.get("/api/workshops/map").json()
+    assert all_body["meta"] == {
+        "total": 2,
+        "filters": {"q": None, "open_now": None, "has_experience": None},
+    }
+
+    combined = map_client.get(
+        "/api/workshops/map?q=bàn xoay&open_now=true&has_experience=true"
+    ).json()
+    assert [w["slug"] for w in combined["data"]["workshops"]] == ["xuong-an-gom"]
+    assert combined["meta"] == {
+        "total": 1,
+        "filters": {"q": "bàn xoay", "open_now": True, "has_experience": True},
+    }
+
+    contradicting = map_client.get("/api/workshops/map?q=Mộc&open_now=true").json()
+    assert contradicting["data"]["workshops"] == []
+    assert contradicting["meta"] == {
+        "total": 0,
+        "filters": {"q": "Mộc", "open_now": True, "has_experience": None},
+    }
+
+    # Matches English name and artisan name, while excluding locked/unverified workshops.
+    by_en = map_client.get("/api/workshops/map?q=Ceramic&has_experience=true").json()
+    assert [w["slug"] for w in by_en["data"]["workshops"]] == ["xuong-an-gom"]
+
+    by_artisan = map_client.get("/api/workshops/map?q=Trần Văn Mộc").json()
+    assert [w["slug"] for w in by_artisan["data"]["workshops"]] == ["gom-moc"]
+
+    locked_search = map_client.get("/api/workshops/map?q=Bị Khóa").json()
+    assert locked_search["data"]["workshops"] == []
+
+    invalid_bool = map_client.get("/api/workshops/map?open_now=notabool")
+    assert invalid_bool.status_code == 422
+
+
+def test_village_map_ssr_renders_filter_bar_initial_query_state_and_empty_state() -> None:
+    map_client, session_factory = _create_map_test_client()
+    _seed_map_workshops(session_factory)
+
+    default_resp = map_client.get("/ban-do")
+    assert default_resp.status_code == 200
+    html = default_resp.text
+    assert "data-map-search" in html
+    assert 'data-map-switch="open_now"' in html
+    assert 'data-map-switch="has_experience"' in html
+    assert 'role="switch"' in html
+    assert "data-map-reset" in html
+
+    filtered_resp = map_client.get("/ban-do?q=An&open_now=true&has_experience=true")
+    assert filtered_resp.status_code == 200
+    f_html = filtered_resp.text
+    f_plain = f_html.replace("\u00a0", " ")
+    assert 'value="An"' in f_html
+    assert 'aria-checked="true"' in f_html
+    assert "Xưởng An Gốm" in f_plain
+    assert "Gốm Mộc" not in f_plain
+
+    empty_vi = map_client.get("/ban-do?q=KhongTonTai")
+    assert empty_vi.status_code == 200
+    assert "Không tìm thấy xưởng phù hợp" in empty_vi.text.replace("\u00a0", " ")
+
+    map_client.cookies.set(LANG_COOKIE_NAME, "en")
+    empty_en = map_client.get("/ban-do?q=KhongTonTai")
+    assert empty_en.status_code == 200
+    assert "No matching workshops found" in empty_en.text.replace("\u00a0", " ")
+
+
+def test_map_filter_switch_styles_and_two_way_sync_script_are_bundled(
+    client: TestClient,
+) -> None:
+    css_resp = client.get("/static/css/app.css")
+    assert css_resp.status_code == 200
+    css = css_resp.text.lower()
+    for selector in (
+        ".vcraft-map-switch",
+        ".vcraft-map-switch-track",
+        ".vcraft-map-switch-thumb",
+        ".vcraft-map-switch-sage",
+        ".vcraft-map-switch-terracotta",
+    ):
+        assert selector in css
+
+    js_resp = client.get("/static/js/village_map.js")
+    assert js_resp.status_code == 200
+    js = js_resp.text
+    for token in (
+        "AbortController",
+        "history.replaceState",
+        "scrollIntoView",
+        "data-map-search",
+        "data-map-switch",
+        "data-map-reset",
+    ):
+        assert token in js
