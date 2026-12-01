@@ -101,7 +101,8 @@ class PublicWorkshopPage:
     total_pages: int
 
 
-def _to_public_media_image(asset: MediaAsset) -> PublicMediaImage:
+def to_public_media_image(asset: MediaAsset) -> PublicMediaImage:
+    """Convert a MediaAsset into public responsive WebP image URLs."""
     return PublicMediaImage(
         thumb_url=_media_url(asset.thumb_path),
         medium_url=_media_url(asset.medium_path),
@@ -110,7 +111,7 @@ def _to_public_media_image(asset: MediaAsset) -> PublicMediaImage:
 
 
 def _to_public_media_photo(asset: MediaAsset) -> PublicMediaPhoto:
-    base = _to_public_media_image(asset)
+    base = to_public_media_image(asset)
     return PublicMediaPhoto(
         thumb_url=base.thumb_url,
         medium_url=base.medium_url,
@@ -201,7 +202,7 @@ class PublicWorkshopService:
         for ws in workshops:
             cover_id = cover_by_workshop.get(ws.id)
             asset = assets_by_id.get(cover_id) if cover_id is not None else None
-            cover_image = _to_public_media_image(asset) if asset is not None else None
+            cover_image = to_public_media_image(asset) if asset is not None else None
             items.append(_build_summary(ws, lang=resolved_lang, cover_image=cover_image))
 
         total_pages = max(1, math.ceil(total / safe_page_size)) if total > 0 else 1
