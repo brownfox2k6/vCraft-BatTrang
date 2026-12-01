@@ -32,6 +32,22 @@
       </nav>
 
       <div class="flex items-center justify-end gap-2 sm:gap-2.5 lg:justify-self-end">
+        <button
+          type="button"
+          data-search-modal-open
+          aria-controls="header-search-modal"
+          aria-expanded="false"
+          aria-label="{{ t('search.open_aria') }}"
+          title="{{ t('search.open_title') }}"
+          class="hidden lg:inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-clay-border bg-surface/90 px-2.5 text-cobalt transition-all hover:border-cobalt/40 hover:bg-cream-deep active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+        >
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <kbd class="rounded border border-clay-border bg-cream-deep/80 px-1.5 py-0.5 font-sans text-[11px] font-semibold leading-none text-ink-muted">/</kbd>
+        </button>
+
         <div class="hidden lg:flex items-center gap-2 xl:gap-2.5">
           {% if portal_href %}
             <a href="{{ portal_href }}" class="btn-primary h-10 px-3.5 py-0 xl:px-4">{{ portal_label }}</a>
@@ -64,6 +80,57 @@
       hidden
       class="lg:hidden border-t border-b border-clay-border bg-cream px-4 pb-5 pt-3 shadow-lg"
     >
+      <div
+        data-search-autocomplete
+        data-suggest-endpoint="/api/search/suggest"
+        data-explore-url="/kham-pha"
+        data-label-products="{{ t('search.group_products') }}"
+        data-label-workshops="{{ t('search.group_workshops') }}"
+        data-label-verified="{{ t('search.verified_badge') }}"
+        data-label-empty="{{ t('search.empty') }}"
+        data-label-view-all="{{ t('search.view_all', query='__QUERY__') }}"
+        data-label-loading="{{ t('search.loading') }}"
+        data-label-error="{{ t('search.error') }}"
+        class="mb-3"
+      >
+        <form action="/kham-pha" method="get" data-search-form class="relative">
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="mobile-search-input"
+            name="q"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="mobile-search-listbox"
+            aria-label="{{ t('search.input_aria') }}"
+            placeholder="{{ t('search.placeholder') }}"
+            data-search-input
+            class="form-input mt-0 pl-9"
+          >
+        </form>
+        <div
+          data-search-status
+          role="status"
+          aria-live="polite"
+          hidden
+          class="mt-2 rounded-xl border border-clay-border bg-surface px-3 py-2.5 text-center text-xs text-pretty text-ink-muted shadow-sm"
+        ></div>
+        <div
+          id="mobile-search-listbox"
+          role="listbox"
+          aria-label="{{ t('search.results_aria') }}"
+          data-search-listbox
+          hidden
+          class="mt-2 max-h-80 overflow-y-auto rounded-xl border border-clay-border bg-surface p-1.5 shadow-lg"
+        ></div>
+      </div>
+
       <nav class="flex flex-col gap-1" aria-label="{{ t('nav.mobile_aria') }}">
         {% for item in primary_nav %}
           <a
@@ -89,6 +156,8 @@
       </div>
     </div>
   </header>
+
+  {% include "partials/header_search_modal.html" %}
 
   <main id="main-content" class="flex-1">
     {% block content %}{% endblock %}
@@ -131,4 +200,6 @@
       </div>
     </div>
   </footer>
+
+  <script type="module" src="{{ static_url('/static/js/search_autocomplete.js') }}"></script>
 {% endblock %}

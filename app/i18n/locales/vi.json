@@ -721,6 +721,26 @@
       "media_forbidden": "Bạn không có quyền sử dụng ảnh thuộc tài khoản khác."
     }
   },
+  "search": {
+    "open_aria": "Mở tìm kiếm",
+    "open_title": "Tìm kiếm (phím /)",
+    "close_aria": "Đóng tìm kiếm",
+    "clear_aria": "Xóa từ khóa",
+    "dialog_aria": "Tìm kiếm tác phẩm và xưởng gốm",
+    "input_aria": "Tìm kiếm tác phẩm hoặc xưởng gốm",
+    "results_aria": "Gợi ý tìm kiếm",
+    "placeholder": "Tìm tác phẩm, họa tiết, xưởng gốm...",
+    "group_products": "Tác phẩm",
+    "group_workshops": "Xưởng gốm",
+    "verified_badge": "Xưởng đã xác minh",
+    "empty": "Không tìm thấy gợi ý phù hợp.",
+    "view_all": "Xem tất cả kết quả cho \"{query}\"",
+    "loading": "Đang tìm gợi ý...",
+    "error": "Không thể tải gợi ý lúc này.",
+    "hint_navigate": "Di chuyển",
+    "hint_select": "Chọn / Tìm tất cả",
+    "hint_close": "Đóng"
+  },
   "explore": {
     "page_title": "Khám phá gốm Bát Tràng",
     "eyebrow": "Triển lãm số làng nghề",

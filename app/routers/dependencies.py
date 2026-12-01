@@ -16,6 +16,7 @@ from app.repositories.audit_repository import AuditRepository
 from app.repositories.auth_repository import AuthRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.product_repository import ProductRepository
+from app.repositories.search_repository import SearchRepository
 from app.repositories.workshop_application_repository import WorkshopApplicationRepository
 from app.repositories.workshop_repository import WorkshopRepository
 from app.services.admin_workshop_review_service import AdminWorkshopReviewService
@@ -27,6 +28,7 @@ from app.services.auth_service import AuthError, AuthService, RateLimitExceededA
 from app.services.media_service import MediaService
 from app.services.public_product_service import PublicProductService
 from app.services.public_workshop_service import PublicWorkshopService
+from app.services.search_suggest_service import SearchSuggestService
 from app.services.workshop_application_service import WorkshopApplicationService
 
 
@@ -167,6 +169,13 @@ def get_public_workshop_service(
         workshop_repository=WorkshopRepository(db),
         media_repository=MediaRepository(db),
     )
+
+
+def get_search_suggest_service(
+    db: Annotated[Session, Depends(get_db)],
+) -> SearchSuggestService:
+    """Build SearchSuggestService wired with the request DB session."""
+    return SearchSuggestService(repository=SearchRepository(db))
 
 
 def get_product_repository(

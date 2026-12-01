@@ -721,6 +721,26 @@
       "media_forbidden": "You cannot attach media uploaded by another account."
     }
   },
+  "search": {
+    "open_aria": "Open search",
+    "open_title": "Search (press /)",
+    "close_aria": "Close search",
+    "clear_aria": "Clear search query",
+    "dialog_aria": "Search ceramics and workshops",
+    "input_aria": "Search ceramics or workshops",
+    "results_aria": "Search suggestions",
+    "placeholder": "Search ceramics, motifs, workshops...",
+    "group_products": "Ceramics",
+    "group_workshops": "Workshops",
+    "verified_badge": "Verified Workshop",
+    "empty": "No matching suggestions found.",
+    "view_all": "View all results for \"{query}\"",
+    "loading": "Searching...",
+    "error": "Unable to load suggestions right now.",
+    "hint_navigate": "Navigate",
+    "hint_select": "Select / View all",
+    "hint_close": "Close"
+  },
   "explore": {
     "page_title": "Explore Bát Tràng Ceramics",
     "eyebrow": "Digital Village Exhibition",
