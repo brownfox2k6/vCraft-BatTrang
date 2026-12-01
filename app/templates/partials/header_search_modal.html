@@ -1,0 +1,115 @@
+<div
+  id="header-search-modal"
+  data-search-modal
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ t('search.dialog_aria') }}"
+  hidden
+  class="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24"
+>
+  <div
+    data-search-modal-close
+    class="fixed inset-0 bg-backdrop/55 backdrop-blur-xs"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    data-search-autocomplete
+    data-suggest-endpoint="/api/search/suggest"
+    data-explore-url="/kham-pha"
+    data-label-products="{{ t('search.group_products') }}"
+    data-label-workshops="{{ t('search.group_workshops') }}"
+    data-label-verified="{{ t('search.verified_badge') }}"
+    data-label-empty="{{ t('search.empty') }}"
+    data-label-view-all="{{ t('search.view_all', query='__QUERY__') }}"
+    data-label-loading="{{ t('search.loading') }}"
+    data-label-error="{{ t('search.error') }}"
+    class="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-clay-border bg-surface shadow-2xl"
+  >
+    <form
+      action="/kham-pha"
+      method="get"
+      data-search-form
+      class="flex items-center gap-2.5 px-4 py-3.5 transition-shadow focus-within:ring-2 focus-within:ring-inset focus-within:ring-cobalt/35"
+    >
+      <svg class="h-5 w-5 shrink-0 text-cobalt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+
+      <input
+        id="header-search-input"
+        name="q"
+        type="text"
+        inputmode="search"
+        enterkeyhint="search"
+        autocomplete="off"
+        spellcheck="false"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="header-search-listbox"
+        aria-label="{{ t('search.input_aria') }}"
+        placeholder="{{ t('search.placeholder') }}"
+        data-search-input
+        class="w-full min-w-0 bg-transparent text-base text-ink placeholder:text-ink-muted/75 focus:outline-none"
+      >
+
+      <button
+        type="button"
+        data-search-clear
+        hidden
+        aria-label="{{ t('search.clear_aria') }}"
+        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-cream-deep hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        data-search-modal-close
+        aria-label="{{ t('search.close_aria') }}"
+        class="inline-flex shrink-0 items-center rounded-md border border-clay-border bg-cream-deep/80 px-2 py-1 text-xs font-semibold text-ink-muted transition-colors hover:border-cobalt/40 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+      >
+        Esc
+      </button>
+    </form>
+
+    <div
+      data-search-status
+      role="status"
+      aria-live="polite"
+      hidden
+      class="border-t border-clay-border/80 bg-surface px-4 py-3 text-center text-xs text-pretty text-ink-muted sm:text-sm"
+    ></div>
+
+    <div
+      id="header-search-listbox"
+      role="listbox"
+      aria-label="{{ t('search.results_aria') }}"
+      data-search-listbox
+      hidden
+      class="max-h-[60vh] overflow-y-auto border-t border-clay-border/80 bg-surface p-2"
+    ></div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-clay-border/80 bg-cream-deep/55 px-4 py-2.5 text-xs text-ink-muted">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-clay-border bg-surface px-1.5 py-0.5 font-sans text-[11px] font-semibold">↑</kbd>
+          <kbd class="rounded border border-clay-border bg-surface px-1.5 py-0.5 font-sans text-[11px] font-semibold">↓</kbd>
+          <span>{{ t("search.hint_navigate") }}</span>
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-clay-border bg-surface px-1.5 py-0.5 font-sans text-[11px] font-semibold">Enter</kbd>
+          <span>{{ t("search.hint_select") }}</span>
+        </span>
+      </div>
+      <span class="inline-flex items-center gap-1">
+        <kbd class="rounded border border-clay-border bg-surface px-1.5 py-0.5 font-sans text-[11px] font-semibold">Esc</kbd>
+        <span>{{ t("search.hint_close") }}</span>
+      </span>
+    </div>
+  </div>
+</div>
