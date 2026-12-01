@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div
+  data-explore-root
+  data-api-endpoint="/api/products"
+  data-page-size="{{ page_size }}"
+  data-label-results-count="{{ t('explore.results_count', total='__TOTAL__') }}"
+  data-label-page-status="{{ t('explore.page_status', page='__PAGE__', total_pages='__TOTAL_PAGES__') }}"
+  data-label-verified="{{ t('explore.verified_badge') }}"
+  data-label-no-cover="{{ t('explore.no_cover_label') }}"
+  data-label-prev="{{ t('explore.prev_page') }}"
+  data-label-next="{{ t('explore.next_page') }}"
+  data-label-empty-filtered="{{ t('explore.empty_filtered_body') }}"
+  data-label-empty-default="{{ t('explore.empty_default_body') }}"
+  data-label-load-error="{{ t('explore.load_error') }}"
+  data-label-loading="{{ t('explore.loading_aria') }}"
+>
+  <section class="border-b border-clay-border/80 bg-gradient-to-br from-cream via-cream to-cream-deep/85 py-8 sm:py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl space-y-2.5">
+        <p class="eyebrow">{{ t("explore.eyebrow") }}</p>
+        <h1 class="font-display text-[length:var(--text-fluid-h1)] font-bold leading-tight tracking-tight text-cobalt">
+          {{ t("explore.heading") }}
+        </h1>
+        <p class="text-sm leading-relaxed text-balance text-ink-muted sm:text-base">
+          {{ t("explore.lead") }}
+        </p>
+      </div>
+
+      <form
+        action="/kham-pha"
+        method="get"
+        data-explore-form
+        class="surface-card mt-6 grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-12 lg:items-start"
+      >
+        <div class="sm:col-span-2 lg:col-span-12">
+          <label for="explore-q" class="form-label">
+            {{ t("explore.search_label") }}
+          </label>
+          <input
+            id="explore-q"
+            name="q"
+            type="search"
+            value="{{ filter_q }}"
+            placeholder="{{ t('explore.search_placeholder') }}"
+            class="form-input"
+          >
+        </div>
+
+        <div class="lg:col-span-3">
+          <label for="explore-workshop" class="form-label">
+            {{ t("explore.workshop_label") }}
+          </label>
+          <select id="explore-workshop" name="workshop" class="form-input">
+            <option value="">{{ t("explore.workshop_all") }}</option>
+            {% for opt in options.workshops %}
+              <option value="{{ opt.value }}" {% if filter_workshop == opt.value %}selected{% endif %}>
+                {{ opt.label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label for="explore-category" class="form-label">
+            {{ t("explore.category_label") }}
+          </label>
+          <select id="explore-category" name="category" class="form-input">
+            <option value="">{{ t("explore.category_all") }}</option>
+            {% for opt in options.categories %}
+              <option value="{{ opt.value }}" {% if filter_category == opt.value %}selected{% endif %}>
+                {{ opt.label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label for="explore-glaze" class="form-label">
+            {{ t("explore.glaze_label") }}
+          </label>
+          <select id="explore-glaze" name="glaze" class="form-input">
+            <option value="">{{ t("explore.glaze_all") }}</option>
+            {% for opt in options.glazes %}
+              <option value="{{ opt.value }}" {% if filter_glaze == opt.value %}selected{% endif %}>
+                {{ opt.label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label for="explore-sort" class="form-label">
+            {{ t("explore.sort_label") }}
+          </label>
+          <select id="explore-sort" name="sort" class="form-input">
+            <option value="newest" {% if filter_sort == "newest" %}selected{% endif %}>
+              {{ t("explore.sort_newest") }}
+            </option>
+            <option value="price_asc" {% if filter_sort == "price_asc" %}selected{% endif %}>
+              {{ t("explore.sort_price_asc") }}
+            </option>
+            <option value="price_desc" {% if filter_sort == "price_desc" %}selected{% endif %}>
+              {{ t("explore.sort_price_desc") }}
+            </option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2 lg:col-span-12">
+          <a
+            href="/kham-pha"
+            data-explore-reset
+            {% if not has_active_filters %}hidden{% endif %}
+            class="btn-secondary text-xs sm:text-sm"
+          >
+            {{ t("explore.reset_filters") }}
+          </a>
+          <noscript>
+            <button type="submit" class="btn-primary text-xs sm:text-sm">
+              {{ t("explore.apply_filters") }}
+            </button>
+          </noscript>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="py-8 sm:py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div
+        data-explore-alert
+        role="alert"
+        hidden
+        class="alert-error mb-6"
+      ></div>
+
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-muted">
+        <p data-explore-count aria-live="polite">
+          {{ t("explore.results_count", total=total) }}
+        </p>
+        <p data-explore-page-status {% if total_pages <= 1 %}hidden{% endif %}>
+          {{ t("explore.page_status", page=page, total_pages=total_pages) }}
+        </p>
+      </div>
+
+      <div
+        data-explore-grid
+        class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        {% if not products %}hidden{% endif %}
+      >
+        {% for product in products %}
+          <article class="group surface-card-interactive flex flex-col overflow-hidden">
+            <a
+              href="{{ product.url }}"
+              class="relative block aspect-[4/3] w-full overflow-hidden bg-cream-deep"
+            >
+              {% if product.cover_image %}
+                {% set thumb_url = product.cover_image.thumb_url %}
+                {% set medium_url = product.cover_image.medium_url %}
+                {% set large_url = product.cover_image.large_url %}
+                {% set alt = product.name %}
+                {% set sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw" %}
+                {% set loading = "lazy" %}
+                {% set css_class = "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" %}
+                {% include "partials/responsive_image.html" %}
+              {% else %}
+                <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center text-ink-muted">
+                  <span class="font-display text-base font-semibold text-cobalt">{{ product.name }}</span>
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta">
+                    {{ t("explore.no_cover_label") }}
+                  </span>
+                </div>
+              {% endif %}
+
+              <div class="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1.5">
+                <span class="rounded-full border border-clay-border/80 bg-surface/90 px-2.5 py-0.5 text-[11px] font-semibold text-ink shadow-xs backdrop-blur-xs">
+                  {{ product.category_name }}
+                </span>
+                <span class="rounded-full bg-cobalt-soft/95 px-2.5 py-0.5 text-[11px] font-semibold text-cobalt shadow-xs backdrop-blur-xs">
+                  {{ product.glaze_label }}
+                </span>
+              </div>
+            </a>
+
+            <div class="flex flex-1 flex-col p-4 sm:p-5">
+              <h2 class="font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-cobalt">
+                <a href="{{ product.url }}" class="hover:underline">
+                  {{ product.name }}
+                </a>
+              </h2>
+
+              <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+                <a
+                  href="/xuong/{{ product.workshop_slug }}"
+                  class="font-medium text-ink-muted transition-colors hover:text-cobalt hover:underline"
+                >
+                  {{ product.workshop_name }}
+                </a>
+                <span
+                  class="inline-flex shrink-0 items-center gap-1 rounded-full bg-cobalt-soft px-2 py-0.5 text-[11px] font-semibold text-cobalt"
+                  title="{{ t('explore.verified_badge') }}"
+                >
+                  <svg class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
+                  </svg>
+                  <span>{{ t("explore.verified_badge") }}</span>
+                </span>
+              </div>
+
+              <div class="mt-auto border-t border-clay-border/70 pt-3.5">
+                <p class="mt-1 font-display text-base font-bold text-cobalt">
+                  {{ product.price_formatted }}
+                </p>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div
+        data-explore-empty
+        {% if products %}hidden{% endif %}
+        class="surface-card mx-auto max-w-xl space-y-4 p-8 text-center"
+      >
+        <h2 class="font-display text-xl font-bold text-cobalt">
+          {{ t("explore.empty_heading") }}
+        </h2>
+        <p data-explore-empty-body class="text-sm leading-relaxed text-ink-muted">
+          {% if has_active_filters %}
+            {{ t("explore.empty_filtered_body") }}
+          {% else %}
+            {{ t("explore.empty_default_body") }}
+          {% endif %}
+        </p>
+        <div class="pt-2" data-explore-empty-actions {% if not has_active_filters %}hidden{% endif %}>
+          <a
+            href="/kham-pha"
+            data-explore-reset
+            class="btn-primary"
+          >
+            {{ t("explore.reset_filters") }}
+          </a>
+        </div>
+      </div>
+
+      <nav
+        data-explore-pagination
+        aria-label="{{ t('explore.pagination_aria') }}"
+        {% if total_pages <= 1 %}hidden{% endif %}
+        class="mt-10 flex flex-wrap items-center justify-center gap-3"
+      >
+        {% if prev_url %}
+          <a href="{{ prev_url }}" data-explore-page="{{ page - 1 }}" class="btn-secondary">
+            {{ t("explore.prev_page") }}
+          </a>
+        {% endif %}
+        <span data-explore-pagination-label class="px-3 text-sm font-medium text-ink-muted">
+          {{ t("explore.page_status", page=page, total_pages=total_pages) }}
+        </span>
+        {% if next_url %}
+          <a href="{{ next_url }}" data-explore-page="{{ page + 1 }}" class="btn-secondary">
+            {{ t("explore.next_page") }}
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+  <script type="module" src="{{ static_url('/static/js/catalog_explore.js') }}" defer></script>
+{% endblock %}

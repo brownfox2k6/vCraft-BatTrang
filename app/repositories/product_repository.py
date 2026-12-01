@@ -2,11 +2,26 @@
 
 import uuid
 from collections.abc import Sequence
+from enum import StrEnum
 
-from sqlalchemy import delete, select
+from sqlalchemy import ColumnElement, delete, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models.product import Category, Product, ProductMedia
+from app.models.product import Category, GlazeType, Product, ProductMedia
+from app.models.workshop import Workshop
+from app.repositories.workshop_repository import WorkshopRepository
+
+
+def _escape_like_term(raw: str) -> str:
+    return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+class ProductSort(StrEnum):
+    """Supported sort orders for the public ceramic product catalog."""
+
+    NEWEST = "newest"
+    PRICE_ASC = "price_asc"
+    PRICE_DESC = "price_desc"
 
 
 class ProductRepository:
@@ -14,6 +29,77 @@ class ProductRepository:
 
     def __init__(self, session: Session) -> None:
         self._session = session
+
+    @staticmethod
+    def public_filter() -> tuple[ColumnElement[bool], ...]:
+        """Shared predicates allowing only published products of verified active workshops."""
+        return (Product.is_published.is_(True), *WorkshopRepository.public_filter())
+
+    def list_public_products(
+        self,
+        *,
+        workshop_slug: str | None = None,
+        category_slug: str | None = None,
+        glaze: GlazeType | None = None,
+        q: str | None = None,
+        sort: ProductSort = ProductSort.NEWEST,
+        page: int = 1,
+        page_size: int = 12,
+    ) -> tuple[list[tuple[Product, Workshop, Category]], int]:
+        """Return paginated publicly visible products joined with workshop & category."""
+        conditions: list[ColumnElement[bool]] = [*self.public_filter()]
+
+        cleaned_workshop = (workshop_slug or "").strip()
+        if cleaned_workshop:
+            conditions.append(Workshop.slug == cleaned_workshop)
+
+        cleaned_category = (category_slug or "").strip()
+        if cleaned_category:
+            conditions.append(Category.slug == cleaned_category)
+
+        if glaze is not None:
+            conditions.append(Product.glaze_type == glaze.value)
+
+        cleaned_q = (q or "").strip()
+        if cleaned_q:
+            pattern = f"%{_escape_like_term(cleaned_q)}%"
+            conditions.append(
+                or_(
+                    Product.name_vi.ilike(pattern, escape="\\"),
+                    Product.name_en.ilike(pattern, escape="\\"),
+                    Product.description_vi.ilike(pattern, escape="\\"),
+                    Product.description_en.ilike(pattern, escape="\\"),
+                    Workshop.name_vi.ilike(pattern, escape="\\"),
+                    Workshop.name_en.ilike(pattern, escape="\\"),
+                )
+            )
+
+        base_from = Product.__table__.join(
+            Workshop.__table__, Product.workshop_id == Workshop.id
+        ).join(Category.__table__, Product.category_id == Category.id)
+        count_stmt = select(func.count(Product.id)).select_from(base_from).where(*conditions)
+        total = int(self._session.scalar(count_stmt) or 0)
+
+        stmt = (
+            select(Product, Workshop, Category)
+            .select_from(base_from)
+            .options(selectinload(Product.media_items))
+            .where(*conditions)
+        )
+        if sort == ProductSort.PRICE_ASC:
+            stmt = stmt.order_by(
+                Product.price_vnd.asc(), Product.created_at.desc(), Product.id.desc()
+            )
+        elif sort == ProductSort.PRICE_DESC:
+            stmt = stmt.order_by(
+                Product.price_vnd.desc(), Product.created_at.desc(), Product.id.desc()
+            )
+        else:
+            stmt = stmt.order_by(Product.created_at.desc(), Product.id.desc())
+
+        offset = (max(1, page) - 1) * page_size
+        rows = self._session.execute(stmt.offset(offset).limit(page_size)).all()
+        return [(row[0], row[1], row[2]) for row in rows], total
 
     def list_categories(self) -> list[Category]:
         """Return all product categories ordered by display sort_order then slug."""

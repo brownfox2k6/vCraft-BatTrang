@@ -720,5 +720,37 @@
       "cover_media_invalid": "Cover photo must belong to the product's uploaded photos.",
       "media_forbidden": "You cannot attach media uploaded by another account."
     }
+  },
+  "explore": {
+    "page_title": "Explore Bát Tràng Ceramics",
+    "eyebrow": "Digital Village Exhibition",
+    "heading": "Explore Handcrafted Ceramics",
+    "lead": "Browse one-of-a-kind ceramic pieces by verified workshop, category, and signature glaze from Bát Tràng Commune, Hanoi.",
+    "search_label": "Search ceramic pieces or workshops",
+    "search_placeholder": "Piece name, motif, or workshop...",
+    "workshop_label": "Workshop",
+    "workshop_all": "All verified workshops",
+    "category_label": "Category",
+    "category_all": "All categories",
+    "glaze_label": "Glaze type",
+    "glaze_all": "All glazes",
+    "sort_label": "Sort by",
+    "sort_newest": "Newest",
+    "sort_price_asc": "Price: Low to High",
+    "sort_price_desc": "Price: High to Low",
+    "apply_filters": "Apply",
+    "reset_filters": "Clear filters",
+    "results_count": "Showing {total} ceramic pieces",
+    "page_status": "Page {page} of {total_pages}",
+    "verified_badge": "Verified Workshop",
+    "no_cover_label": "Bát Tràng Ceramic",
+    "pagination_aria": "Explore catalog pagination",
+    "prev_page": "Previous",
+    "next_page": "Next",
+    "empty_heading": "No matching ceramics found",
+    "empty_filtered_body": "Try adjusting your search keywords or clearing filters to browse all Bát Tràng ceramics.",
+    "empty_default_body": "Verified artisan workshops are actively curating their first handcrafted pieces for the exhibition.",
+    "load_error": "Unable to load ceramic pieces right now. Please try again.",
+    "loading_aria": "Loading ceramic pieces"
   }
 }

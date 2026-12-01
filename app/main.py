@@ -24,6 +24,7 @@ from app.routers.api.auth import router as auth_api_router
 from app.routers.api.categories import router as categories_api_router
 from app.routers.api.health import router as health_router
 from app.routers.api.media import router as media_api_router
+from app.routers.api.products import router as products_api_router
 from app.routers.api.workshop_applications import router as workshop_applications_api_router
 from app.routers.api.workshops import router as workshops_api_router
 from app.routers.auth_cookies import is_secure_request, set_csrf_cookie
@@ -34,6 +35,7 @@ from app.routers.web.home import router as home_router
 from app.routers.web.lang import router as lang_router
 from app.routers.web.media import router as media_web_router
 from app.routers.web.portals import router as portals_web_router
+from app.routers.web.products import router as products_web_router
 from app.routers.web.workshops import router as workshops_web_router
 from app.services.auth_service import default_utc_clock
 
@@ -251,11 +253,13 @@ def create_app(
     app.include_router(artisan_api_router)
     app.include_router(categories_api_router)
     app.include_router(media_api_router)
+    app.include_router(products_api_router)
     app.include_router(workshop_applications_api_router)
     app.include_router(workshops_api_router)
     app.include_router(lang_router)
     app.include_router(auth_web_router)
     app.include_router(media_web_router)
+    app.include_router(products_web_router)
     app.include_router(workshops_web_router)
     app.include_router(portals_web_router)
     app.include_router(home_router)
