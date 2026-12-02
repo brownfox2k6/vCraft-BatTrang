@@ -3,11 +3,13 @@
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
+from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.routers.dependencies import get_settings
+from app.routers.dependencies import get_db, get_settings
+from app.services.news_reader import can_read_news_cover
 
 router = APIRouter(tags=["web-media"])
 
@@ -15,6 +17,8 @@ router = APIRouter(tags=["web-media"])
 @router.get("/media/{relative_path:path}")
 def serve_media_file(
     relative_path: str,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> FileResponse:
     """Serve processed WebP assets strictly from media_root with immutable cache headers."""
@@ -32,8 +36,19 @@ def serve_media_file(
     if target.suffix.lower() != ".webp":
         raise HTTPException(status_code=404, detail="Media asset not found")
 
+    canonical = target.relative_to(media_root)
+    cache_control = "public, max-age=31536000, immutable"
+    if canonical.parts[0].casefold() == "news":
+        cache_control = "private, no-store"
+        if not can_read_news_cover(db, canonical.as_posix(), request.state.current_user):
+            raise HTTPException(
+                status_code=404,
+                detail="Media asset not found",
+                headers={"Cache-Control": cache_control, "Vary": "Cookie"},
+            )
+
     return FileResponse(
         path=target,
         media_type="image/webp",
-        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        headers={"Cache-Control": cache_control},
     )

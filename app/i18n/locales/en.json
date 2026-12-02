@@ -773,6 +773,12 @@
     "load_error": "Unable to load ceramic pieces right now. Please try again.",
     "loading_aria": "Loading ceramic pieces"
   },
+  "news": {
+    "internal": "Internal board notice",
+    "filter": "Filter",
+    "prev": "Previous page",
+    "next": "Next page"
+  },
   "admin_news": {
     "pinned": "Pinned",
     "fields": {
