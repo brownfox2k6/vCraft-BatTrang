@@ -47,7 +47,7 @@ jobs:
             cd '${VPS_APP_DIR}'
             git fetch origin main
             git checkout main
-            git pull --ff-only origin main
+            git reset --hard origin/main
             docker compose -f docker-compose.prod.yml build server
             docker compose -f docker-compose.prod.yml up -d db
             docker compose -f docker-compose.prod.yml run --rm server alembic upgrade head
