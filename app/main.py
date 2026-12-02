@@ -31,6 +31,7 @@ from app.routers.api.workshops import router as workshops_api_router
 from app.routers.auth_cookies import is_secure_request, set_csrf_cookie
 from app.routers.dependencies import build_auth_service, get_request_lang
 from app.routers.guards import ApiGuardError, WebForbiddenError, WebRedirectError
+from app.routers.news import router as news_router
 from app.routers.web.auth import router as auth_web_router
 from app.routers.web.home import router as home_router
 from app.routers.web.lang import router as lang_router
@@ -186,7 +187,11 @@ def create_app(
         request.state.csrf_token = ""
 
         path = request.url.path
-        if path == "/api/health" or path.startswith(("/static/", "/media/")):
+        if (
+            path == "/api/health"
+            or path.startswith("/static/")
+            or (path.startswith("/media/") and not path.startswith("/media/news/"))
+        ):
             return await call_next(request)
 
         session_csrf: str | None = None
@@ -249,6 +254,7 @@ def create_app(
 
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     app.include_router(health_router)
+    app.include_router(news_router)
     app.include_router(auth_api_router)
     app.include_router(admin_api_router)
     app.include_router(artisan_api_router)
