@@ -32,6 +32,7 @@ class CommunityPostItem(BaseModel):
     cover_image_url: str | None
     author_user_id: uuid.UUID | None
     published_at: datetime
+    published_at_display: str | None = None
     created_at: datetime
     updated_at: datetime
 

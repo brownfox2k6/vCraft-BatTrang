@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import Argon2PasswordHasher
 from app.i18n import LANG_COOKIE_NAME
+from app.i18n.formatting import format_datetime
 from app.models.auth import User, UserRole
 from tests.conftest import ClientFactory
 
@@ -182,6 +183,7 @@ def test_admin_can_create_news_with_unique_slug_publish_time_and_audit(
         assert first_post["visibility"] == "internal"
         published_at = datetime.fromisoformat(first_post["published_at"])
         assert before_create <= published_at <= after_create
+        assert first_post["published_at_display"] == format_datetime(published_at, "vi")
 
         duplicate = admin.post("/api/admin/news", json=payload)
         assert duplicate.status_code == 201, duplicate.text
@@ -335,7 +337,7 @@ def test_admin_news_ssr_escapes_user_supplied_content(
         assert response.status_code == 201
         page = admin.get("/quan-tri/tin-cong-dong")
         assert "&lt;img src=x onerror=&#34;alert(1)&#34;&gt;" in page.text
-        assert "<script>alert(\"xss\")</script>" not in page.text
+        assert '<script>alert("xss")</script>' not in page.text
 
 
 def test_admin_can_update_remove_cover_and_delete_news_with_audit(

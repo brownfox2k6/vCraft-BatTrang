@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse, Response
 
 from app.core.responses import ApiError, ApiResponse
 from app.i18n.catalog import translate
+from app.i18n.formatting import format_datetime
 from app.models.auth import UserRole
 from app.routers.auth_cookies import get_client_ip
 from app.routers.dependencies import (
@@ -57,8 +58,16 @@ def _community_post_error_response(exc: CommunityPostError, lang: str) -> JSONRe
     return JSONResponse(status_code=exc.status_code, content=body.model_dump(mode="json"))
 
 
+def _serialize_community_post(item: CommunityPostItem, lang: str) -> CommunityPostItem:
+    """Add locale-aware display values to the Admin news API representation."""
+    return item.model_copy(
+        update={"published_at_display": format_datetime(item.published_at, lang)}
+    )
+
+
 @router.get("/news", response_model=ApiResponse[list[CommunityPostItem]])
 def list_admin_news(
+    request: Request,
     _admin: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ADMIN))],
     service: Annotated[CommunityPostService, Depends(get_community_post_service)],
     category: Annotated[str | None, Query()] = None,
@@ -66,9 +75,10 @@ def list_admin_news(
     q: Annotated[str | None, Query()] = None,
 ) -> ApiResponse[list[CommunityPostItem]]:
     """List all community posts, including internal posts, for Admin management."""
+    lang = get_request_lang(request)
     items = service.list_posts(category=category, visibility=visibility, q=q)
     return ApiResponse(
-        data=items,
+        data=[_serialize_community_post(item, lang) for item in items],
         meta={"count": len(items)},
     )
 
@@ -92,7 +102,7 @@ def create_admin_news(
         )
     except CommunityPostError as exc:
         return _community_post_error_response(exc, lang)
-    return ApiResponse(data=item)
+    return ApiResponse(data=_serialize_community_post(item, lang))
 
 
 @router.patch("/news/{post_id}", response_model=ApiResponse[CommunityPostItem])
@@ -116,7 +126,7 @@ def update_admin_news(
         )
     except CommunityPostError as exc:
         return _community_post_error_response(exc, lang)
-    return ApiResponse(data=item)
+    return ApiResponse(data=_serialize_community_post(item, lang))
 
 
 @router.delete("/news/{post_id}", status_code=204, response_class=Response, response_model=None)

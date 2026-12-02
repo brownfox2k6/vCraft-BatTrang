@@ -31,22 +31,6 @@ function localizedValue(item, field, lang) {
   return lang === "en" ? english || vietnamese || "" : vietnamese || english || "";
 }
 
-function formatPublishedAt(value, lang) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return String(value || "");
-  }
-  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "vi-VN", {
-    timeZone: "Asia/Ho_Chi_Minh",
-    year: "numeric",
-    month: lang === "en" ? "short" : "2-digit",
-    day: lang === "en" ? "numeric" : "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(date);
-}
-
 function initAdminNews(root) {
   const bootstrap = readBootstrap();
   if (!bootstrap) {
@@ -117,7 +101,7 @@ function initAdminNews(root) {
       }
       const time = makeElement("time", "ml-auto");
       time.dateTime = post.published_at;
-      time.textContent = post.published_at_display || formatPublishedAt(post.published_at, lang);
+      time.textContent = post.published_at_display || "";
       badges.appendChild(time);
       card.appendChild(badges);
 
