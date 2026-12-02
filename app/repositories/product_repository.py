@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Sequence
 from enum import StrEnum
 
-from sqlalchemy import ColumnElement, delete, func, or_, select
+from sqlalchemy import ColumnElement, case, delete, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.product import Category, GlazeType, Product, ProductMedia
@@ -100,6 +100,46 @@ class ProductRepository:
         offset = (max(1, page) - 1) * page_size
         rows = self._session.execute(stmt.offset(offset).limit(page_size)).all()
         return [(row[0], row[1], row[2]) for row in rows], total
+
+    def get_public_by_slug(self, slug: str) -> tuple[Product, Workshop, Category] | None:
+        """Fetch a published product of a verified active workshop by slug."""
+        stmt = (
+            select(Product, Workshop, Category)
+            .join(Workshop, Product.workshop_id == Workshop.id)
+            .join(Category, Product.category_id == Category.id)
+            .options(selectinload(Product.media_items))
+            .where(Product.slug == slug, *self.public_filter())
+        )
+        row = self._session.execute(stmt).one_or_none()
+        if row is None:
+            return None
+        return (row[0], row[1], row[2])
+
+    def list_related_public_products(
+        self,
+        *,
+        product_id: uuid.UUID,
+        workshop_id: uuid.UUID,
+        category_id: uuid.UUID,
+        limit: int = 4,
+    ) -> list[tuple[Product, Workshop, Category]]:
+        """List up to `limit` related public products (same workshop prioritized, then category)."""
+        same_workshop_rank = case((Product.workshop_id == workshop_id, 0), else_=1)
+        stmt = (
+            select(Product, Workshop, Category)
+            .join(Workshop, Product.workshop_id == Workshop.id)
+            .join(Category, Product.category_id == Category.id)
+            .options(selectinload(Product.media_items))
+            .where(
+                *self.public_filter(),
+                Product.id != product_id,
+                or_(Product.workshop_id == workshop_id, Product.category_id == category_id),
+            )
+            .order_by(same_workshop_rank.asc(), Product.created_at.desc(), Product.id.desc())
+            .limit(limit)
+        )
+        rows = self._session.execute(stmt).all()
+        return [(row[0], row[1], row[2]) for row in rows]
 
     def list_categories(self) -> list[Category]:
         """Return all product categories ordered by display sort_order then slug."""

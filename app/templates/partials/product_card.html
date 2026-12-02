@@ -1,0 +1,73 @@
+{# Reusable exhibition product card. Expects `card_product` (PublicProductItem) and optional `card_kind` ("related" | "workshop") / `hide_workshop_link`. #}
+<article
+  {% if card_kind == "related" %}data-related-product-card{% elif card_kind == "workshop" %}data-workshop-product-card{% endif %}
+  class="group surface-card-interactive flex flex-col overflow-hidden"
+>
+  <a
+    href="{{ card_product.url }}"
+    class="relative block aspect-[4/3] w-full overflow-hidden bg-cream-deep"
+  >
+    {% if card_product.cover_image %}
+      {% set thumb_url = card_product.cover_image.thumb_url %}
+      {% set medium_url = card_product.cover_image.medium_url %}
+      {% set large_url = card_product.cover_image.large_url %}
+      {% set width = none %}
+      {% set height = none %}
+      {% set alt = card_product.name %}
+      {% set sizes = card_sizes | default("(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw") %}
+      {% set loading = "lazy" %}
+      {% set css_class = "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" %}
+      {% include "partials/responsive_image.html" %}
+    {% else %}
+      <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center text-ink-muted">
+        <span class="font-display text-base font-semibold text-cobalt">{{ card_product.name }}</span>
+        <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta">
+          {{ t("explore.no_cover_label") }}
+        </span>
+      </div>
+    {% endif %}
+
+    <div class="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1.5">
+      <span class="rounded-full border border-clay-border/80 bg-surface/90 px-2.5 py-0.5 text-[11px] font-semibold text-ink shadow-xs backdrop-blur-xs">
+        {{ card_product.category_name }}
+      </span>
+      <span class="rounded-full bg-cobalt-soft/95 px-2.5 py-0.5 text-[11px] font-semibold text-cobalt shadow-xs backdrop-blur-xs">
+        {{ card_product.glaze_label }}
+      </span>
+    </div>
+  </a>
+
+  <div class="flex flex-1 flex-col p-4 sm:p-5">
+    <h3 class="font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-cobalt">
+      <a href="{{ card_product.url }}" class="hover:underline">
+        {{ card_product.name }}
+      </a>
+    </h3>
+
+    {% if not hide_workshop_link %}
+      <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+        <a
+          href="/xuong/{{ card_product.workshop_slug }}"
+          class="font-medium text-ink-muted transition-colors hover:text-cobalt hover:underline"
+        >
+          {{ card_product.workshop_name }}
+        </a>
+        <span
+          class="inline-flex shrink-0 items-center gap-1 rounded-full bg-cobalt-soft px-2 py-0.5 text-[11px] font-semibold text-cobalt"
+          title="{{ t('explore.verified_badge') }}"
+        >
+          <svg class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
+          </svg>
+          <span>{{ t("explore.verified_badge") }}</span>
+        </span>
+      </div>
+    {% endif %}
+
+    <div class="mt-auto border-t border-clay-border/70 pt-3.5">
+      <p class="mt-1 font-display text-base font-bold text-cobalt">
+        {{ card_product.price_formatted }}
+      </p>
+    </div>
+  </div>
+</article>

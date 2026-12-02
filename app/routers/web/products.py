@@ -157,3 +157,41 @@ def explore_catalog_page(
             "next_url": next_url,
         },
     )
+
+
+@router.get("/san-pham/{slug}", response_class=HTMLResponse)
+def public_product_detail_page(
+    slug: str,
+    request: Request,
+    templates: Annotated[Jinja2Templates, Depends(get_templates)],
+    service: Annotated[PublicProductService, Depends(get_public_product_service)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+) -> Response:
+    """Render a published ceramic piece's exhibition page, or bilingual 404 when unavailable."""
+    product = service.get_product_by_slug(slug, lang=lang)
+    if product is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="errors/404.html",
+            context={
+                "page_title": translate("errors.404.page_title", lang),
+                "active_nav": "explore",
+                "error_heading": translate("product_detail.not_found_heading", lang),
+                "error_message": translate("product_detail.not_found_message", lang),
+                "primary_cta_href": "/kham-pha",
+                "primary_cta_label": translate("product_detail.browse_catalog", lang),
+                "secondary_cta_href": "/",
+                "secondary_cta_label": translate("errors.404.back_home", lang),
+            },
+            status_code=404,
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="products/detail.html",
+        context={
+            "page_title": product.name,
+            "active_nav": "explore",
+            "product": product,
+        },
+    )
