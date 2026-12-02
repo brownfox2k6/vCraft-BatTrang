@@ -798,5 +798,71 @@
     "not_found_heading": "Không tìm thấy tác phẩm gốm",
     "not_found_message": "Tác phẩm bạn tìm kiếm hiện không tồn tại, đang tạm ẩn hoặc thuộc xưởng chưa được xác minh.",
     "browse_catalog": "Khám phá danh mục gốm"
+  },
+  "news": {
+    "internal": "Nội bộ BQL",
+    "filter": "Lọc",
+    "prev": "Trang trước",
+    "next": "Trang sau"
+  },
+  "admin_news": {
+    "pinned": "Đã ghim",
+    "fields": {
+      "title_vi": "Tiêu đề tiếng Việt",
+      "title_en": "Tiêu đề tiếng Anh",
+      "summary_vi": "Tóm tắt tiếng Việt",
+      "summary_en": "Tóm tắt tiếng Anh",
+      "content_vi": "Nội dung tiếng Việt",
+      "content_en": "Nội dung tiếng Anh",
+      "category": "Chuyên mục",
+      "visibility": "Phạm vi hiển thị",
+      "is_pinned": "Ghim lên đầu danh sách",
+      "cover": "Ảnh bìa WebP"
+    },
+    "actions": {
+      "create": "Tạo tin mới",
+      "save": "Lưu bài viết",
+      "cancel": "Hủy",
+      "edit": "Sửa",
+      "pin": "Ghim",
+      "unpin": "Bỏ ghim",
+      "change_visibility": "Chuyển phạm vi",
+      "delete": "Xóa",
+      "remove_cover": "Gỡ ảnh bìa",
+      "confirm_delete": "Bạn có chắc muốn xóa tin này không?"
+    },
+    "messages": {
+      "created": "Đã tạo tin cộng đồng.",
+      "updated": "Đã cập nhật tin cộng đồng.",
+      "deleted": "Đã xóa tin cộng đồng.",
+      "load_failed": "Không thể tải danh sách tin lúc này.",
+      "action_failed": "Không thể hoàn tất thao tác này.",
+      "validation_failed": "Vui lòng kiểm tra các trường bắt buộc."
+    },
+    "page_title": "Tin cộng đồng",
+    "heading": "Quản lý tin cộng đồng",
+    "lead": "Tạo và quản lý thông báo về giá nguyên vật liệu, lịch điện, chính sách và sự kiện làng nghề.",
+    "empty": "Chưa có bài viết phù hợp với bộ lọc hiện tại.",
+    "search": "Tìm theo tiêu đề hoặc tóm tắt",
+    "filter_category": "Tất cả chuyên mục",
+    "filter_visibility": "Tất cả phạm vi",
+    "public": "Công khai",
+    "internal": "Nội bộ",
+    "material_price": "Giá nguyên vật liệu",
+    "power_schedule": "Lịch điện",
+    "policy": "Chính sách hỗ trợ",
+    "event": "Sự kiện",
+    "published_at": "Ngày đăng",
+    "errors": {
+      "title_required": "Vui lòng nhập tiêu đề tiếng Việt.",
+      "title_too_long": "Tiêu đề không được vượt quá 200 ký tự.",
+      "summary_too_long": "Tóm tắt không được vượt quá 400 ký tự.",
+      "content_required": "Vui lòng nhập nội dung tiếng Việt.",
+      "category_invalid": "Chuyên mục không hợp lệ.",
+      "visibility_invalid": "Phạm vi hiển thị không hợp lệ.",
+      "cover_invalid": "Ảnh bìa không hợp lệ hoặc không thuộc nhóm tin tức.",
+      "pin_invalid": "Trạng thái ghim không hợp lệ.",
+      "not_found": "Không tìm thấy tin cộng đồng này."
+    }
   }
 }

@@ -17,6 +17,7 @@ from app.core.config import Settings
 from app.main import create_app
 from app.models.audit import AuditLog
 from app.models.auth import LoginAttempt, User, UserSession
+from app.models.community import CommunityPost
 from app.models.media import MediaAsset
 from app.models.product import Product, ProductMedia
 from app.models.workshop import Workshop, WorkshopApplication, WorkshopMedia
@@ -128,6 +129,7 @@ def clean_auth_db(migrated_test_db: str) -> str:
     engine = create_engine(migrated_test_db)
     try:
         with engine.begin() as connection:
+            connection.execute(delete(CommunityPost))
             connection.execute(delete(ProductMedia))
             connection.execute(delete(Product))
             connection.execute(delete(WorkshopMedia))

@@ -1,0 +1,11 @@
+{% extends "news/layout.html" %}
+{% block reader %}
+<article class="mx-auto max-w-3xl space-y-5 break-words">
+  <a href="{{ base_path }}" class="text-cobalt underline">← {{ t("admin_news.page_title" if workspace else "nav.news") }}</a>
+  <p class="text-sm text-ink-muted">{{ t("admin_news." ~ post.category) }} · {{ post.published_at | format_datetime }}{% if workspace %} · {{ t("news.internal" if post.visibility == "internal" else "admin_news.public") }}{% endif %}</p>
+  <h1 class="font-display text-3xl font-bold text-cobalt">{{ page_title }}</h1>
+  {% if cover %}<img src="/media/{{ cover.medium_path }}" srcset="/media/{{ cover.medium_path }} 1x, /media/{{ cover.large_path }} 2x" alt="" class="w-full rounded-xl">{% endif %}
+  {% if localize(post, "summary") %}<p class="font-medium">{{ localize(post, "summary") }}</p>{% endif %}
+  <p class="whitespace-pre-line leading-relaxed">{{ localize(post, "content") }}</p>
+</article>
+{% endblock %}

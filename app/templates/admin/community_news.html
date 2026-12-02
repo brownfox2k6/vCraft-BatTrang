@@ -1,0 +1,153 @@
+{% extends "layouts/workspace.html" %}
+
+{% block workspace_header %}
+  <p class="truncate text-sm font-medium text-ink-muted">
+    {{ t("portals.admin.role_label") }} · {{ t("admin_news.page_title") }}
+  </p>
+{% endblock %}
+
+{% block workspace_content %}
+<div class="space-y-6" data-admin-news-root>
+  <section class="surface-card space-y-4 p-5 sm:p-7">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0 space-y-2">
+        <p class="eyebrow">{{ t("admin_news.page_title") }}</p>
+        <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">{{ t("admin_news.heading") }}</h1>
+        <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">{{ t("admin_news.lead") }}</p>
+      </div>
+      <button type="button" class="btn-primary shrink-0" data-news-create>
+        {{ t("admin_news.actions.create") }}
+      </button>
+    </div>
+
+    <form id="news-filter-form" class="grid gap-3 border-t border-clay-border pt-4 sm:grid-cols-3" role="search">
+      <label class="sr-only" for="news-search">{{ t("admin_news.search") }}</label>
+      <input id="news-search" class="form-input mt-0 min-w-0" type="search" name="q" value="{{ initial_q }}" placeholder="{{ t('admin_news.search') }}">
+      <label class="sr-only" for="news-category-filter">{{ t("admin_news.filter_category") }}</label>
+      <select id="news-category-filter" class="form-input mt-0 min-w-0" name="category">
+        <option value="" {% if not initial_category %}selected{% endif %}>{{ t("admin_news.filter_category") }}</option>
+        {% for value in ["material_price", "power_schedule", "policy", "event"] %}
+          <option value="{{ value }}" {% if initial_category == value %}selected{% endif %}>{{ t("admin_news." ~ value) }}</option>
+        {% endfor %}
+      </select>
+      <label class="sr-only" for="news-visibility-filter">{{ t("admin_news.filter_visibility") }}</label>
+      <select id="news-visibility-filter" class="form-input mt-0 min-w-0" name="visibility">
+        <option value="" {% if not initial_visibility %}selected{% endif %}>{{ t("admin_news.filter_visibility") }}</option>
+        <option value="public" {% if initial_visibility == "public" %}selected{% endif %}>{{ t("admin_news.public") }}</option>
+        <option value="internal" {% if initial_visibility == "internal" %}selected{% endif %}>{{ t("admin_news.internal") }}</option>
+      </select>
+    </form>
+  </section>
+
+  <p id="news-status" class="text-sm text-ink-muted" role="status" aria-live="polite" hidden></p>
+
+  <section id="news-editor" class="surface-card space-y-5 p-5 sm:p-7" data-news-editor hidden>
+    <h2 class="font-display text-xl font-bold text-cobalt" data-news-editor-heading>{{ t("admin_news.actions.create") }}</h2>
+    <form id="news-editor-form" class="grid gap-4 sm:grid-cols-2" novalidate>
+      <label class="space-y-1 text-sm font-medium text-ink">
+        <span>{{ t("admin_news.fields.title_vi") }}</span>
+        <input class="form-input mt-0" name="title_vi" maxlength="200" required>
+      </label>
+      <label class="space-y-1 text-sm font-medium text-ink">
+        <span>{{ t("admin_news.fields.title_en") }}</span>
+        <input class="form-input mt-0" name="title_en" maxlength="200">
+      </label>
+      <label class="space-y-1 text-sm font-medium text-ink">
+        <span>{{ t("admin_news.fields.summary_vi") }}</span>
+        <textarea class="form-input mt-0" name="summary_vi" maxlength="400" rows="2"></textarea>
+      </label>
+      <label class="space-y-1 text-sm font-medium text-ink">
+        <span>{{ t("admin_news.fields.summary_en") }}</span>
+        <textarea class="form-input mt-0" name="summary_en" maxlength="400" rows="2"></textarea>
+      </label>
+      <label class="space-y-1 text-sm font-medium text-ink sm:col-span-2">
+        <span>{{ t("admin_news.fields.content_vi") }}</span>
+        <textarea class="form-input mt-0" name="content_vi" rows="6" required></textarea>
+      </label>
+      <label class="space-y-1 text-sm font-medium text-ink sm:col-span-2">
+        <span>{{ t("admin_news.fields.content_en") }}</span>
+        <textarea class="form-input mt-0" name="content_en" rows="6"></textarea>
+      </label>
+      <label class="space-y-1 text-sm font-medium text-ink">
+        <span>{{ t("admin_news.fields.category") }}</span>
+        <select class="form-input mt-0" name="category" required>
+          <option value="">{{ t("admin_news.filter_category") }}</option>
+          {% for value in ["material_price", "power_schedule", "policy", "event"] %}
+            <option value="{{ value }}">{{ t("admin_news." ~ value) }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="space-y-1 text-sm font-medium text-ink">
+        <span>{{ t("admin_news.fields.visibility") }}</span>
+        <select class="form-input mt-0" name="visibility" required>
+          <option value="public">{{ t("admin_news.public") }}</option>
+          <option value="internal">{{ t("admin_news.internal") }}</option>
+        </select>
+      </label>
+      <label class="inline-flex items-center gap-2 text-sm font-medium text-ink sm:col-span-2">
+        <input type="checkbox" name="is_pinned" class="h-4 w-4 rounded border-clay-border text-cobalt-action focus:ring-cobalt">
+        <span>{{ t("admin_news.fields.is_pinned") }}</span>
+      </label>
+
+      <div
+        class="space-y-3 sm:col-span-2"
+        data-media-uploader
+        data-auto-upload="true"
+        data-single="true"
+        data-max-files="1"
+        data-max-bytes="10485760"
+        data-category="news"
+        data-endpoint="/api/media/upload"
+        data-msg-too-many="{{ t('media.errors.too_many_files', max_files=1) }}"
+        data-msg-too-large="{{ t('media.errors.too_large', max_mb=10) }}"
+        data-msg-invalid-format="{{ t('media.errors.invalid_format') }}"
+        data-msg-uploading="{{ t('media.uploader.uploading') }}"
+        data-msg-upload-failed="{{ t('media.errors.upload_failed') }}"
+        data-msg-remove-aria="{{ t('media.uploader.remove_aria') }}"
+      >
+        <span class="text-sm font-medium text-ink">{{ t("admin_news.fields.cover") }}</span>
+        <img data-news-current-cover hidden alt="" class="max-h-48 rounded-lg object-cover">
+        <input type="hidden" name="cover_media_id" data-media-ids>
+        <label class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-clay-border bg-cream-deep/50 p-5 text-center text-sm text-ink-muted" data-media-dropzone>
+          <span>{{ t("media.uploader.dropzone_prompt") }}</span>
+          <span>{{ t("media.uploader.dropzone_hint", max_files=1, max_mb=10) }}</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" data-media-input class="sr-only">
+        </label>
+        <div class="grid max-w-sm grid-cols-2 gap-3" data-media-previews></div>
+        <button type="button" class="btn-secondary" data-news-remove-cover>{{ t("admin_news.actions.remove_cover") }}</button>
+        <p data-media-status hidden class="text-sm text-ink-muted" role="status"></p>
+        <p data-media-error hidden class="text-pretty text-sm text-terracotta" role="alert"></p>
+      </div>
+
+      <p class="sm:col-span-2 text-pretty text-sm text-terracotta" data-news-form-error role="alert" hidden></p>
+      <div class="flex flex-wrap gap-2 sm:col-span-2">
+        <button type="submit" class="btn-primary" data-news-save>{{ t("admin_news.actions.save") }}</button>
+        <button type="button" class="btn-secondary" data-news-cancel>{{ t("admin_news.actions.cancel") }}</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="news-list" class="space-y-4" aria-live="polite" data-news-list>
+    {% for post in posts %}
+      <article class="surface-card space-y-3 p-5 sm:p-6" data-news-card="{{ post.id }}">
+        {% if post.cover_media_id %}<img src="{{ post.cover_image_url }}" alt="" class="max-h-64 w-full rounded-lg object-cover">{% endif %}
+        <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+          <span>{{ t("admin_news." ~ post.category.value) }}</span>
+          <span>{{ t("admin_news." ~ post.visibility.value) }}</span>
+          {% if post.is_pinned %}<span>{{ t("admin_news.pinned") }}</span>{% endif %}
+          <time datetime="{{ post.published_at.isoformat() }}">{{ post.published_at | format_datetime }}</time>
+        </div>
+        <h2 class="font-display text-xl font-bold text-cobalt">{{ localize(post, "title") }}</h2>
+        {% set summary = localize(post, "summary") %}
+        {% if summary %}<p class="text-sm leading-relaxed text-ink-muted">{{ summary }}</p>{% endif %}
+        <div class="flex flex-wrap gap-2" data-news-actions></div>
+      </article>
+    {% else %}
+      <p class="surface-card p-5 text-sm text-ink-muted" data-news-empty>{{ t("admin_news.empty") }}</p>
+    {% endfor %}
+  </section>
+  <script id="admin-news-bootstrap" type="application/json">{{ bootstrap_payload | tojson }}</script>
+</div>
+<script type="module" src="{{ static_url('/static/js/admin_news.js') }}" defer></script>
+<script type="module" src="{{ static_url('/static/js/media_uploader.js') }}" defer></script>
+{% endblock %}
