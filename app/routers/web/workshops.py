@@ -13,12 +13,14 @@ from app.i18n.catalog import translate
 from app.models.auth import UserRole
 from app.routers.api.workshops import parse_bounded_int_query, parse_optional_bool_query
 from app.routers.dependencies import (
+    get_public_product_service,
     get_public_workshop_service,
     get_request_lang,
     get_settings,
     get_templates,
 )
 from app.services.auth_service import AuthenticatedUser
+from app.services.public_product_service import PublicProductService
 from app.services.public_workshop_service import PublicWorkshopService
 
 router = APIRouter(tags=["web-workshops"])
@@ -117,6 +119,7 @@ def public_workshop_detail_page(
     request: Request,
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     service: Annotated[PublicWorkshopService, Depends(get_public_workshop_service)],
+    product_service: Annotated[PublicProductService, Depends(get_public_product_service)],
     lang: Annotated[Lang, Depends(get_request_lang)],
 ) -> Response:
     """Render a verified workshop's public profile, or uniform bilingual 404 when unavailable."""
@@ -138,6 +141,13 @@ def public_workshop_detail_page(
             status_code=404,
         )
 
+    products_page = product_service.list_products(
+        lang=lang,
+        workshop=workshop.slug,
+        page=1,
+        page_size=12,
+    )
+
     return templates.TemplateResponse(
         request=request,
         name="workshops/detail.html",
@@ -145,6 +155,8 @@ def public_workshop_detail_page(
             "page_title": workshop.name,
             "active_nav": "workshops",
             "workshop": workshop,
+            "workshop_products": products_page.items,
+            "workshop_products_total": products_page.total,
         },
     )
 

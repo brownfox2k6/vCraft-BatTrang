@@ -110,7 +110,8 @@ def to_public_media_image(asset: MediaAsset) -> PublicMediaImage:
     )
 
 
-def _to_public_media_photo(asset: MediaAsset) -> PublicMediaPhoto:
+def to_public_media_photo(asset: MediaAsset) -> PublicMediaPhoto:
+    """Convert a MediaAsset into public responsive WebP URLs with intrinsic dimensions."""
     base = to_public_media_image(asset)
     return PublicMediaPhoto(
         thumb_url=base.thumb_url,
@@ -241,7 +242,7 @@ class PublicWorkshopService:
 
         if ws.cover_media_id is not None and ws.cover_media_id in assets_by_id:
             cover_asset = assets_by_id[ws.cover_media_id]
-            gallery_photos.append(_to_public_media_photo(cover_asset))
+            gallery_photos.append(to_public_media_photo(cover_asset))
             seen_gallery_ids.add(ws.cover_media_id)
 
         for item in ws.media_items:
@@ -250,10 +251,10 @@ class PublicWorkshopService:
                 continue
             if item.kind == WorkshopMediaKind.GALLERY.value:
                 if item.media_asset_id not in seen_gallery_ids:
-                    gallery_photos.append(_to_public_media_photo(asset))
+                    gallery_photos.append(to_public_media_photo(asset))
                     seen_gallery_ids.add(item.media_asset_id)
             elif item.kind == WorkshopMediaKind.CERTIFICATE.value:
-                certificate_photos.append(_to_public_media_photo(asset))
+                certificate_photos.append(to_public_media_photo(asset))
 
         cover_photo = gallery_photos[0] if gallery_photos else None
         summary = _build_summary(ws, lang=resolved_lang, cover_image=cover_photo)

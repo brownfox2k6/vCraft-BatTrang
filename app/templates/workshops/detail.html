@@ -203,19 +203,47 @@
         <section
           id="workshop-products-section"
           data-workshop-products-slot
-          class="surface-card space-y-4 p-5 sm:p-6"
+          class="surface-card space-y-5 p-5 sm:p-6"
         >
-          <div class="space-y-1.5">
-            <h2 class="font-display text-xl font-bold text-ink">
-              {{ t("workshops_public.detail.products_heading") }}
-            </h2>
-            <p class="text-sm leading-relaxed text-ink-muted">
-              {{ t("workshops_public.detail.products_lead") }}
-            </p>
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div class="space-y-1.5">
+              <h2 class="font-display text-xl font-bold text-ink">
+                {{ t("workshops_public.detail.products_heading") }}
+              </h2>
+              <p class="text-sm leading-relaxed text-ink-muted">
+                {{ t("workshops_public.detail.products_lead") }}
+              </p>
+            </div>
+            {% if workshop_products %}
+              <span class="text-xs font-semibold uppercase tracking-wider text-terracotta">
+                {{ t("workshops_public.detail.products_count", count=workshop_products_total | default(workshop_products | length)) }}
+              </span>
+            {% endif %}
           </div>
-          <div class="surface-subtle border-dashed p-5 text-sm leading-relaxed text-ink-muted">
-            <p>{{ t("workshops_public.detail.products_placeholder") }}</p>
-          </div>
+
+          {% if workshop_products %}
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {% for product_item in workshop_products %}
+                {% set card_product = product_item %}
+                {% set card_kind = "workshop" %}
+                {% set card_sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" %}
+                {% set hide_workshop_link = true %}
+                {% include "partials/product_card.html" %}
+              {% endfor %}
+            </div>
+            <div class="pt-1">
+              <a
+                href="/kham-pha?workshop={{ workshop.slug }}"
+                class="btn-secondary text-xs sm:text-sm"
+              >
+                {{ t("workshops_public.detail.products_view_all") }}
+              </a>
+            </div>
+          {% else %}
+            <div class="surface-subtle border-dashed p-5 text-sm leading-relaxed text-ink-muted">
+              <p>{{ t("workshops_public.detail.products_placeholder") }}</p>
+            </div>
+          {% endif %}
         </section>
       </div>
 
