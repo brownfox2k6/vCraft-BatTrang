@@ -12,6 +12,7 @@ from app.i18n.catalog import translate
 from app.i18n.fallback import localized_field
 from app.i18n.formatting import format_datetime
 from app.models.auth import UserRole
+from app.models.community import CommunityPostCategory, CommunityPostVisibility
 from app.models.product import GlazeType
 from app.repositories.product_repository import ProductRepository
 from app.routers.dependencies import (
@@ -19,6 +20,7 @@ from app.routers.dependencies import (
     get_admin_workshop_service,
     get_artisan_product_service,
     get_artisan_workshop_service,
+    get_community_post_service,
     get_product_repository,
     get_request_lang,
     get_settings,
@@ -42,6 +44,7 @@ from app.services.artisan_workshop_service import (
     ArtisanWorkshopService,
 )
 from app.services.auth_service import AuthenticatedUser
+from app.services.community_post_service import CommunityPostItem, CommunityPostService
 
 router = APIRouter(tags=["web-portals"])
 
@@ -88,6 +91,11 @@ def build_admin_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, objec
             "href": "/quan-tri/ho-gia-dinh",
             "active": active_href == "/quan-tri/ho-gia-dinh",
         },
+        {
+            "label": translate("admin_news.page_title", lang),
+            "href": "/quan-tri/tin-cong-dong",
+            "active": active_href == "/quan-tri/tin-cong-dong",
+        },
     ]
 
 
@@ -98,6 +106,86 @@ def _serialize_bootstrap_item(item: AdminWorkshopApplicationItem, lang: Lang) ->
         format_datetime(item.reviewed_at, lang) if item.reviewed_at else None
     )
     return payload
+
+
+def _serialize_community_post(item: CommunityPostItem, lang: Lang) -> dict[str, object]:
+    payload = item.model_dump(mode="json")
+    payload["published_at_display"] = format_datetime(item.published_at, lang)
+    return payload
+
+
+@router.get("/quan-tri/tin-cong-dong", response_class=HTMLResponse)
+def admin_community_news_page(
+    request: Request,
+    admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
+    service: Annotated[CommunityPostService, Depends(get_community_post_service)],
+    templates: Annotated[Jinja2Templates, Depends(get_templates)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+    category: Annotated[str | None, Query()] = None,
+    visibility: Annotated[str | None, Query()] = None,
+    q: Annotated[str | None, Query()] = None,
+) -> HTMLResponse:
+    """Render Admin community news management with current filters and post list."""
+    category_filter = (
+        category if category in {item.value for item in CommunityPostCategory} else None
+    )
+    visibility_filter = (
+        visibility if visibility in {item.value for item in CommunityPostVisibility} else None
+    )
+    cleaned_q = (q or "").strip()
+    posts = service.list_posts(
+        category=category_filter,
+        visibility=visibility_filter,
+        q=cleaned_q,
+    )
+    return templates.TemplateResponse(
+        request=request,
+        name="admin/community_news.html",
+        context={
+            "page_title": translate("admin_news.page_title", lang),
+            "workspace_role_label": translate("portals.admin.role_label", lang),
+            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/tin-cong-dong"),
+            "portal_user": admin,
+            "posts": posts,
+            "initial_q": cleaned_q,
+            "initial_category": category_filter,
+            "initial_visibility": visibility_filter,
+            "bootstrap_payload": {
+                "lang": lang,
+                "items": [_serialize_community_post(item, lang) for item in posts],
+                "i18n": {
+                    "empty": translate("admin_news.empty", lang),
+                    "pinned": translate("admin_news.pinned", lang),
+                    "categories": {
+                        key: translate(f"admin_news.{key}", lang)
+                        for key in ("material_price", "power_schedule", "policy", "event")
+                    },
+                    "visibility": {
+                        "public": translate("admin_news.public", lang),
+                        "internal": translate("admin_news.internal", lang),
+                    },
+                    "actions": {
+                        "edit": translate("admin_news.actions.edit", lang),
+                        "pin": translate("admin_news.actions.pin", lang),
+                        "unpin": translate("admin_news.actions.unpin", lang),
+                        "changeVisibility": translate("admin_news.actions.change_visibility", lang),
+                        "delete": translate("admin_news.actions.delete", lang),
+                        "confirmDelete": translate("admin_news.actions.confirm_delete", lang),
+                    },
+                    "messages": {
+                        "loadFailed": translate("admin_news.messages.load_failed", lang),
+                        "actionFailed": translate("admin_news.messages.action_failed", lang),
+                        "validationFailed": translate(
+                            "admin_news.messages.validation_failed", lang
+                        ),
+                        "created": translate("admin_news.messages.created", lang),
+                        "updated": translate("admin_news.messages.updated", lang),
+                        "deleted": translate("admin_news.messages.deleted", lang),
+                    },
+                },
+            },
+        },
+    )
 
 
 @router.get("/nghe-nhan", response_class=HTMLResponse)

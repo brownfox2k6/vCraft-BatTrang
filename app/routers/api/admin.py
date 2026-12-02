@@ -4,7 +4,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from app.core.responses import ApiError, ApiResponse
 from app.i18n.catalog import translate
@@ -14,6 +14,7 @@ from app.routers.dependencies import (
     get_admin_workshop_review_service,
     get_admin_workshop_service,
     get_audit_service,
+    get_community_post_service,
     get_request_lang,
 )
 from app.routers.guards import require_roles_api
@@ -35,8 +36,109 @@ from app.services.admin_workshop_service import (
 )
 from app.services.audit_service import AuditLogEntry, AuditService
 from app.services.auth_service import AuthenticatedUser
+from app.services.community_post_service import (
+    CommunityPostError,
+    CommunityPostItem,
+    CommunityPostService,
+    CreateCommunityPostInput,
+    PatchCommunityPostInput,
+)
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+
+def _community_post_error_response(exc: CommunityPostError, lang: str) -> JSONResponse:
+    field_errors = {field: translate(key, lang) for field, key in exc.field_errors.items()}
+    meta: dict[str, object] = {"field_errors": field_errors} if field_errors else {}
+    body = ApiResponse[None](
+        meta=meta,
+        error=ApiError(code=exc.code, message=translate(exc.message_key, lang)),
+    )
+    return JSONResponse(status_code=exc.status_code, content=body.model_dump(mode="json"))
+
+
+@router.get("/news", response_model=ApiResponse[list[CommunityPostItem]])
+def list_admin_news(
+    _admin: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ADMIN))],
+    service: Annotated[CommunityPostService, Depends(get_community_post_service)],
+    category: Annotated[str | None, Query()] = None,
+    visibility: Annotated[str | None, Query()] = None,
+    q: Annotated[str | None, Query()] = None,
+) -> ApiResponse[list[CommunityPostItem]]:
+    """List all community posts, including internal posts, for Admin management."""
+    items = service.list_posts(category=category, visibility=visibility, q=q)
+    return ApiResponse(
+        data=items,
+        meta={"count": len(items)},
+    )
+
+
+@router.post("/news", status_code=201, response_model=ApiResponse[CommunityPostItem])
+def create_admin_news(
+    payload: CreateCommunityPostInput,
+    request: Request,
+    admin: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ADMIN))],
+    service: Annotated[CommunityPostService, Depends(get_community_post_service)],
+) -> ApiResponse[CommunityPostItem] | JSONResponse:
+    """Create and immediately publish a community post to its selected audience."""
+    lang = get_request_lang(request)
+    try:
+        item = service.create_post(
+            payload=payload,
+            admin_user_id=admin.id,
+            admin_email=admin.email,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except CommunityPostError as exc:
+        return _community_post_error_response(exc, lang)
+    return ApiResponse(data=item)
+
+
+@router.patch("/news/{post_id}", response_model=ApiResponse[CommunityPostItem])
+def update_admin_news(
+    post_id: uuid.UUID,
+    payload: PatchCommunityPostInput,
+    request: Request,
+    admin: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ADMIN))],
+    service: Annotated[CommunityPostService, Depends(get_community_post_service)],
+) -> ApiResponse[CommunityPostItem] | JSONResponse:
+    """Update community post fields while preserving its slug and publication time."""
+    lang = get_request_lang(request)
+    try:
+        item = service.update_post(
+            post_id=post_id,
+            payload=payload,
+            admin_user_id=admin.id,
+            admin_email=admin.email,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except CommunityPostError as exc:
+        return _community_post_error_response(exc, lang)
+    return ApiResponse(data=item)
+
+
+@router.delete("/news/{post_id}", status_code=204, response_class=Response, response_model=None)
+def delete_admin_news(
+    post_id: uuid.UUID,
+    request: Request,
+    admin: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ADMIN))],
+    service: Annotated[CommunityPostService, Depends(get_community_post_service)],
+) -> Response | JSONResponse:
+    """Permanently delete a community post and record its audit event."""
+    lang = get_request_lang(request)
+    try:
+        service.delete_post(
+            post_id=post_id,
+            admin_user_id=admin.id,
+            admin_email=admin.email,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except CommunityPostError as exc:
+        return _community_post_error_response(exc, lang)
+    return Response(status_code=204)
 
 
 def _admin_error_response(exc: AdminReviewError | AdminWorkshopError, lang: str) -> JSONResponse:
