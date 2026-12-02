@@ -9,9 +9,10 @@ from fastapi.responses import JSONResponse
 from app.core.config import Settings
 from app.core.responses import ApiError, ApiResponse
 from app.i18n.catalog import translate
+from app.models.auth import UserRole
 from app.models.media import MediaCategory
 from app.routers.dependencies import get_media_service, get_request_lang, get_settings
-from app.routers.guards import require_authenticated_api
+from app.routers.guards import ApiGuardError, require_authenticated_api
 from app.services.auth_service import AuthenticatedUser
 from app.services.media_service import MediaAssetItem, MediaError, MediaService, UploadedImage
 
@@ -49,6 +50,15 @@ async def upload_media_images(
     payloads: list[UploadedImage] = []
 
     try:
+        if (
+            category.strip().lower() == MediaCategory.NEWS.value
+            and current_user.role != UserRole.ADMIN
+        ):
+            raise ApiGuardError(
+                status_code=403,
+                code="FORBIDDEN",
+                message_key="auth.errors.forbidden",
+            )
         if len(files) > max_files:
             raise MediaError(
                 status_code=422,

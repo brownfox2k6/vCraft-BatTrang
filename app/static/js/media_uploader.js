@@ -87,10 +87,16 @@ export class MediaUploader {
   addFiles(fileList) {
     this._setError("");
     const incoming = Array.from(fileList);
+    if (this.root.dataset.single === "true" && incoming.length > 1) {
+      this._setError(this.root.dataset.msgTooMany || "Too many files selected.");
+      return;
+    }
     const currentCount =
-      this.root.dataset.managedCount !== undefined
-        ? Number(this.root.dataset.managedCount) || 0
-        : this.uploadedAssets.length;
+      this.root.dataset.single === "true"
+        ? 0
+        : this.root.dataset.managedCount !== undefined
+          ? Number(this.root.dataset.managedCount) || 0
+          : this.uploadedAssets.length;
     if (currentCount + this.queue.length + incoming.length > this.maxFiles) {
       this._setError(this.root.dataset.msgTooMany || "Too many files selected.");
       return;
@@ -205,9 +211,16 @@ export class MediaUploader {
         body: formData,
       });
       const assets = Array.isArray(result.data) ? result.data : [];
-      this.uploadedAssets.push(...assets);
+      if (this.root.dataset.single === "true") {
+        this.uploadedAssets = assets.slice(0, 1);
+      } else {
+        this.uploadedAssets.push(...assets);
+      }
       if (this.hiddenIdsInput instanceof HTMLInputElement) {
-        this.hiddenIdsInput.value = this.uploadedAssets.map((a) => a.id).join(",");
+        this.hiddenIdsInput.value =
+          this.root.dataset.single === "true"
+            ? this.uploadedAssets[0]?.id || ""
+            : this.uploadedAssets.map((a) => a.id).join(",");
       }
       this.clearQueue();
       this._setStatus("");

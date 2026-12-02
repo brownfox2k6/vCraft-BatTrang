@@ -772,5 +772,65 @@
     "empty_default_body": "Verified artisan workshops are actively curating their first handcrafted pieces for the exhibition.",
     "load_error": "Unable to load ceramic pieces right now. Please try again.",
     "loading_aria": "Loading ceramic pieces"
+  },
+  "admin_news": {
+    "pinned": "Pinned",
+    "fields": {
+      "title_vi": "Vietnamese title",
+      "title_en": "English title",
+      "summary_vi": "Vietnamese summary",
+      "summary_en": "English summary",
+      "content_vi": "Vietnamese content",
+      "content_en": "English content",
+      "category": "Category",
+      "visibility": "Audience",
+      "is_pinned": "Pin to the top of the list",
+      "cover": "WebP cover image"
+    },
+    "actions": {
+      "create": "Create post",
+      "save": "Save post",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "change_visibility": "Change audience",
+      "delete": "Delete",
+      "remove_cover": "Remove cover",
+      "confirm_delete": "Are you sure you want to delete this post?"
+    },
+    "messages": {
+      "created": "Community post created.",
+      "updated": "Community post updated.",
+      "deleted": "Community post deleted.",
+      "load_failed": "Unable to load community posts right now.",
+      "action_failed": "Unable to complete this action.",
+      "validation_failed": "Check the required fields and try again."
+    },
+    "page_title": "Community News",
+    "heading": "Community News Management",
+    "lead": "Create and manage updates about material prices, power schedules, policies, and village events.",
+    "empty": "No posts match the current filters.",
+    "search": "Search titles or summaries",
+    "filter_category": "All categories",
+    "filter_visibility": "All audiences",
+    "public": "Public",
+    "internal": "Internal",
+    "material_price": "Material prices",
+    "power_schedule": "Power schedules",
+    "policy": "Support policies",
+    "event": "Events",
+    "published_at": "Published",
+    "errors": {
+      "title_required": "Enter a Vietnamese title.",
+      "title_too_long": "The title must be 200 characters or fewer.",
+      "summary_too_long": "The summary must be 400 characters or fewer.",
+      "content_required": "Enter Vietnamese content.",
+      "category_invalid": "Choose a valid category.",
+      "visibility_invalid": "Choose a valid audience.",
+      "cover_invalid": "Choose a valid news cover image.",
+      "pin_invalid": "Choose a valid pinned state.",
+      "not_found": "The community post was not found."
+    }
   }
 }

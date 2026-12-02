@@ -14,6 +14,7 @@ from app.i18n import DEFAULT_LANG, Lang, normalize_lang
 from app.i18n.catalog import translate
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.auth_repository import AuthRepository
+from app.repositories.community_post_repository import CommunityPostRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.product_repository import ProductRepository
 from app.repositories.search_repository import SearchRepository
@@ -25,6 +26,7 @@ from app.services.artisan_product_service import ArtisanProductService
 from app.services.artisan_workshop_service import ArtisanWorkshopService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthError, AuthService, RateLimitExceededAuthError
+from app.services.community_post_service import CommunityPostService
 from app.services.media_service import MediaService
 from app.services.public_product_service import PublicProductService
 from app.services.public_workshop_service import PublicWorkshopService
@@ -147,6 +149,19 @@ def get_admin_workshop_service(
         password_hasher=password_hasher,
         audit_service=build_audit_service(db, clock=clock),
         clock=clock,
+    )
+
+
+def get_community_post_service(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> CommunityPostService:
+    """Build CommunityPostService wired with the request DB session and audit log."""
+    clock: Callable[[], datetime] = request.app.state.clock
+    return CommunityPostService(
+        posts=CommunityPostRepository(db),
+        media=MediaRepository(db),
+        audit=build_audit_service(db, clock=clock),
     )
 
 
