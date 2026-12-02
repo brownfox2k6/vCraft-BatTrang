@@ -75,7 +75,7 @@ jobs:
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
           python scripts/build_css.py
-          if ! git diff --quiet app/static/css/app.css; then
+          if [ -n "$(git status --porcelain app/static/css/app.css)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add app/static/css/app.css
