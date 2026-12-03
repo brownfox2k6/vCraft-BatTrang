@@ -11,11 +11,22 @@ from app.i18n.catalog import translate
 from app.models.auth import UserRole
 from app.routers.auth_cookies import get_client_ip
 from app.routers.dependencies import (
+    get_artisan_batch_service,
     get_artisan_product_service,
     get_artisan_workshop_service,
     get_request_lang,
 )
 from app.routers.guards import require_roles_api
+from app.services.artisan_batch_service import (
+    ArtisanBatchCreateInput,
+    ArtisanBatchError,
+    ArtisanBatchItem,
+    ArtisanBatchMilestoneItem,
+    ArtisanBatchService,
+    ArtisanBatchUpdateInput,
+    ArtisanMilestoneCreateInput,
+    ArtisanMilestoneUpdateInput,
+)
 from app.services.artisan_product_service import (
     ArtisanProductCreateInput,
     ArtisanProductError,
@@ -35,7 +46,7 @@ router = APIRouter(prefix="/api/artisan", tags=["artisan"])
 
 
 def _artisan_error_response(
-    exc: ArtisanWorkshopError | ArtisanProductError,
+    exc: ArtisanWorkshopError | ArtisanProductError | ArtisanBatchError,
     lang: str,
 ) -> JSONResponse:
     field_errors = {field: translate(key, lang) for field, key in exc.field_errors.items()}
@@ -201,4 +212,189 @@ def delete_artisan_product(
     return ApiResponse(
         data={"id": str(product_id), "slug": deleted_slug},
         meta={"message": translate("artisan_products.messages.delete_success", lang)},
+    )
+
+
+@router.get("/batches", response_model=ApiResponse[list[ArtisanBatchItem]])
+def list_artisan_batches(
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanBatchService, Depends(get_artisan_batch_service)],
+) -> ApiResponse[list[ArtisanBatchItem]] | JSONResponse:
+    """List production batches owned by the authenticated Artisan's verified workshop."""
+    lang = get_request_lang(request)
+    try:
+        items = service.list_batches_for_user(artisan, lang=lang)
+    except ArtisanBatchError as exc:
+        return _artisan_error_response(exc, lang)
+    return ApiResponse(data=items, meta={"total": len(items)})
+
+
+@router.post("/batches", response_model=ApiResponse[ArtisanBatchItem], status_code=201)
+def create_artisan_batch(
+    payload: ArtisanBatchCreateInput,
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanBatchService, Depends(get_artisan_batch_service)],
+) -> JSONResponse:
+    """Create a new exhibition production batch for the authenticated Artisan's workshop."""
+    lang = get_request_lang(request)
+    try:
+        item = service.create_batch_for_user(
+            artisan,
+            payload,
+            lang=lang,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except ArtisanBatchError as exc:
+        return _artisan_error_response(exc, lang)
+    body = ApiResponse[ArtisanBatchItem](
+        data=item,
+        meta={"message": translate("artisan_batches.messages.create_success", lang)},
+    )
+    return JSONResponse(status_code=201, content=body.model_dump(mode="json"))
+
+
+@router.patch("/batches/{batch_id}", response_model=ApiResponse[ArtisanBatchItem])
+def update_artisan_batch(
+    batch_id: uuid.UUID,
+    payload: ArtisanBatchUpdateInput,
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanBatchService, Depends(get_artisan_batch_service)],
+) -> ApiResponse[ArtisanBatchItem] | JSONResponse:
+    """Update an owned production batch (enforcing workshop, product, and media ownership)."""
+    lang = get_request_lang(request)
+    try:
+        item = service.update_batch_by_id(
+            batch_id,
+            artisan,
+            payload,
+            lang=lang,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except ArtisanBatchError as exc:
+        return _artisan_error_response(exc, lang)
+    return ApiResponse(
+        data=item,
+        meta={"message": translate("artisan_batches.messages.update_success", lang)},
+    )
+
+
+@router.delete("/batches/{batch_id}", response_model=ApiResponse[dict[str, str]])
+def delete_artisan_batch(
+    batch_id: uuid.UUID,
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanBatchService, Depends(get_artisan_batch_service)],
+) -> ApiResponse[dict[str, str]] | JSONResponse:
+    """Delete an owned production batch."""
+    lang = get_request_lang(request)
+    try:
+        deleted_code = service.delete_batch_by_id(
+            batch_id,
+            artisan,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except ArtisanBatchError as exc:
+        return _artisan_error_response(exc, lang)
+    return ApiResponse(
+        data={"id": str(batch_id), "batch_code": deleted_code},
+        meta={"message": translate("artisan_batches.messages.delete_success", lang)},
+    )
+
+
+@router.post(
+    "/batches/{batch_id}/milestones",
+    response_model=ApiResponse[ArtisanBatchMilestoneItem],
+    status_code=201,
+)
+def create_artisan_batch_milestone(
+    batch_id: uuid.UUID,
+    payload: ArtisanMilestoneCreateInput,
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanBatchService, Depends(get_artisan_batch_service)],
+) -> JSONResponse:
+    """Create a new milestone log entry inside an owned production batch."""
+    lang = get_request_lang(request)
+    try:
+        item = service.create_milestone(
+            batch_id,
+            artisan,
+            payload,
+            lang=lang,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except ArtisanBatchError as exc:
+        return _artisan_error_response(exc, lang)
+    body = ApiResponse[ArtisanBatchMilestoneItem](
+        data=item,
+        meta={"message": translate("artisan_batches.messages.milestone_create_success", lang)},
+    )
+    return JSONResponse(status_code=201, content=body.model_dump(mode="json"))
+
+
+@router.patch(
+    "/batches/{batch_id}/milestones/{milestone_id}",
+    response_model=ApiResponse[ArtisanBatchMilestoneItem],
+)
+def update_artisan_batch_milestone(
+    batch_id: uuid.UUID,
+    milestone_id: uuid.UUID,
+    payload: ArtisanMilestoneUpdateInput,
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanBatchService, Depends(get_artisan_batch_service)],
+) -> ApiResponse[ArtisanBatchMilestoneItem] | JSONResponse:
+    """Update a milestone log entry or reorder its sort_order inside an owned batch."""
+    lang = get_request_lang(request)
+    try:
+        item = service.update_milestone(
+            batch_id,
+            milestone_id,
+            artisan,
+            payload,
+            lang=lang,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except ArtisanBatchError as exc:
+        return _artisan_error_response(exc, lang)
+    return ApiResponse(
+        data=item,
+        meta={"message": translate("artisan_batches.messages.milestone_update_success", lang)},
+    )
+
+
+@router.delete(
+    "/batches/{batch_id}/milestones/{milestone_id}",
+    response_model=ApiResponse[dict[str, str]],
+)
+def delete_artisan_batch_milestone(
+    batch_id: uuid.UUID,
+    milestone_id: uuid.UUID,
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ARTISAN))],
+    service: Annotated[ArtisanBatchService, Depends(get_artisan_batch_service)],
+) -> ApiResponse[dict[str, str]] | JSONResponse:
+    """Delete a milestone log entry inside an owned production batch."""
+    lang = get_request_lang(request)
+    try:
+        service.delete_milestone(
+            batch_id,
+            milestone_id,
+            artisan,
+            ip_address=get_client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+    except ArtisanBatchError as exc:
+        return _artisan_error_response(exc, lang)
+    return ApiResponse(
+        data={"id": str(milestone_id), "batch_id": str(batch_id)},
+        meta={"message": translate("artisan_batches.messages.milestone_delete_success", lang)},
     )

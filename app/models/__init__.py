@@ -3,6 +3,13 @@
 from app.core.database import Base
 from app.models.audit import AuditLog
 from app.models.auth import LoginAttempt, User, UserRole, UserSession
+from app.models.batch import (
+    BatchMilestone,
+    BatchProduct,
+    BatchStatus,
+    BatchType,
+    ProductionBatch,
+)
 from app.models.community import CommunityPost, CommunityPostCategory, CommunityPostVisibility
 from app.models.media import MediaAsset, MediaCategory
 from app.models.product import Category, GlazeType, Product, ProductMedia
@@ -17,6 +24,10 @@ from app.models.workshop import (
 __all__ = [
     "AuditLog",
     "Base",
+    "BatchMilestone",
+    "BatchProduct",
+    "BatchStatus",
+    "BatchType",
     "CommunityPost",
     "CommunityPostCategory",
     "CommunityPostVisibility",
@@ -27,6 +38,7 @@ __all__ = [
     "MediaCategory",
     "Product",
     "ProductMedia",
+    "ProductionBatch",
     "User",
     "UserRole",
     "UserSession",

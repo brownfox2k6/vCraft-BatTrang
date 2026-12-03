@@ -32,6 +32,12 @@ class AuditAction(StrEnum):
     PRODUCT_CREATED = "product.created"
     PRODUCT_UPDATED = "product.updated"
     PRODUCT_DELETED = "product.deleted"
+    BATCH_CREATED = "batch.created"
+    BATCH_UPDATED = "batch.updated"
+    BATCH_DELETED = "batch.deleted"
+    BATCH_MILESTONE_CREATED = "batch_milestone.created"
+    BATCH_MILESTONE_UPDATED = "batch_milestone.updated"
+    BATCH_MILESTONE_DELETED = "batch_milestone.deleted"
 
 
 class AuditLogEntry(BaseModel):

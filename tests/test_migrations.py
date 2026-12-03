@@ -61,6 +61,10 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
         "categories",
         "products",
         "product_media",
+        "community_posts",
+        "production_batches",
+        "batch_products",
+        "batch_milestones",
     }
 
     command.upgrade(alembic_cfg, "head")

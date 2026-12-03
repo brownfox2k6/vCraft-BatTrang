@@ -151,7 +151,9 @@
       "lead": "Quản lý hồ sơ xưởng gốm, danh mục tác phẩm, nhật ký lô gốm QR và báo giá khách hàng.",
       "open_profile_cta": "Quản lý hồ sơ xưởng",
       "nav_products": "Sản phẩm",
-      "open_products_cta": "Quản lý sản phẩm"
+      "open_products_cta": "Quản lý sản phẩm",
+      "nav_batches": "Lô sản xuất",
+      "open_batches_cta": "Quản lý lô sản xuất"
     },
     "admin": {
       "page_title": "Quản trị Ban Quản lý",
@@ -863,6 +865,115 @@
       "cover_invalid": "Ảnh bìa không hợp lệ hoặc không thuộc nhóm tin tức.",
       "pin_invalid": "Trạng thái ghim không hợp lệ.",
       "not_found": "Không tìm thấy tin cộng đồng này."
+    }
+  },
+  "artisan_batches": {
+    "page_title": "Lô sản xuất",
+    "eyebrow": "Nhật ký Lò gốm",
+    "heading": "Quản lý Lô sản xuất & Mốc thời gian",
+    "lead": "Tạo mã lô sản xuất (BT-xxx), liên kết các tác phẩm gốm của xưởng và cập nhật chuỗi mốc chế tác kèm ảnh chứng minh WebP.",
+    "count_badge": "{count} lô sản xuất",
+    "batch_types": {
+      "exhibition": "Triển lãm",
+      "rfq_order": "Đơn báo giá"
+    },
+    "statuses": {
+      "preparing": "Chuẩn bị đất",
+      "shaping": "Tạo hình bàn xoay",
+      "glazing": "Tráng men & vẽ tay",
+      "firing": "Đang nung lò",
+      "completed": "Đã ra lò"
+    },
+    "form": {
+      "create_heading": "Tạo lô sản xuất mới",
+      "edit_heading": "Chỉnh sửa lô sản xuất",
+      "batch_code": "Mã lô (tùy chọn)",
+      "batch_code_placeholder": "Để trống để tự sinh (vd. BT-001)",
+      "status": "Trạng thái hiện tại",
+      "quantity": "Số lượng dự kiến",
+      "completed_quantity": "Số lượng hoàn thành",
+      "completed_at": "Ngày hoàn thành",
+      "tab_vi": "Tiếng Việt (bắt buộc)",
+      "tab_en": "Tiếng Anh (tùy chọn)",
+      "tabs_aria": "Chọn ngôn ngữ nội dung lô sản xuất",
+      "title_vi": "Tên lô sản xuất (Tiếng Việt)",
+      "title_vi_placeholder": "Ví dụ: Lô men lam vẽ sen mùa xuân",
+      "title_en": "Tên lô sản xuất (Tiếng Anh)",
+      "title_en_placeholder": "Ví dụ: Spring Cobalt Lotus Kiln Batch",
+      "products_label": "Sản phẩm thuộc lô",
+      "products_hint": "Chọn một hoặc nhiều tác phẩm thuộc xưởng của bạn để gắn vào lô này.",
+      "products_empty": "Xưởng chưa có tác phẩm nào. Bạn có thể tạo lô trước và gắn sản phẩm sau.",
+      "hero_media_label": "Ảnh đại diện lô (WebP)",
+      "hero_media_hint": "Tải ảnh đại diện lò gốm hoặc phôi gốm định dạng WebP."
+    },
+    "milestones": {
+      "heading": "Nhật ký mốc thời gian",
+      "count_badge": "{count} mốc",
+      "add_heading": "Thêm mốc mới",
+      "edit_heading": "Chỉnh sửa mốc",
+      "date_label": "Ngày thực hiện",
+      "title_vi": "Tiêu đề mốc (Tiếng Việt)",
+      "title_vi_placeholder": "Ví dụ: Làm đất & vuốt bàn xoay",
+      "title_en": "Tiêu đề mốc (Tiếng Anh)",
+      "title_en_placeholder": "Ví dụ: Clay Preparation & Wheel Throwing",
+      "description_vi": "Mô tả chi tiết (Tiếng Việt)",
+      "description_vi_placeholder": "Ghi chép kỹ thuật, nhiệt độ nung hoặc quy trình thực hiện...",
+      "description_en": "Mô tả chi tiết (Tiếng Anh)",
+      "description_en_placeholder": "Optional English description of this crafting step...",
+      "photo_label": "Ảnh chứng minh mốc (WebP)",
+      "empty": "Chưa có mốc nhật ký nào cho lô này. Hãy thêm mốc đầu tiên để xây dựng dòng thời gian truy xuất.",
+      "timeline_preview": "Xem trước dòng thời gian",
+      "move_up": "Lên",
+      "move_down": "Xuống"
+    },
+    "actions": {
+      "new_batch": "Tạo lô mới",
+      "create": "Tạo lô sản xuất",
+      "creating": "Đang tạo lô...",
+      "save": "Lưu thay đổi",
+      "saving": "Đang lưu...",
+      "cancel_edit": "Hủy chỉnh sửa",
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa lô",
+      "confirm_delete": "Bạn có chắc muốn xóa lô sản xuất này cùng toàn bộ mốc nhật ký không?",
+      "manage_milestones": "Quản lý mốc",
+      "add_milestone": "Thêm mốc",
+      "adding_milestone": "Đang thêm mốc...",
+      "save_milestone": "Lưu mốc",
+      "delete_milestone": "Xóa mốc",
+      "confirm_delete_milestone": "Bạn có chắc muốn xóa mốc nhật ký này không?",
+      "remove_photo": "Gỡ ảnh"
+    },
+    "empty": {
+      "heading": "Chưa có lô sản xuất nào",
+      "body": "Tạo lô sản xuất đầu tiên để gắn tác phẩm và lưu lại nhật ký từng công đoạn chế tác tại xưởng."
+    },
+    "messages": {
+      "create_success": "Đã tạo lô sản xuất mới thành công.",
+      "update_success": "Đã cập nhật thông tin lô sản xuất.",
+      "delete_success": "Đã xóa lô sản xuất.",
+      "milestone_create_success": "Đã thêm mốc nhật ký mới.",
+      "milestone_update_success": "Đã cập nhật mốc nhật ký.",
+      "milestone_delete_success": "Đã xóa mốc nhật ký.",
+      "action_failed": "Không thể thực hiện thao tác lúc này. Vui lòng thử lại."
+    },
+    "errors": {
+      "batch_not_found": "Không tìm thấy lô sản xuất yêu cầu.",
+      "milestone_not_found": "Không tìm thấy mốc nhật ký yêu cầu.",
+      "batch_code_invalid": "Mã lô phải theo định dạng BT-XXX (ví dụ: BT-026).",
+      "batch_code_taken": "Mã lô này đã tồn tại trên hệ thống.",
+      "title_vi_invalid": "Tên tiếng Việt phải có từ 2 đến 200 ký tự.",
+      "description_vi_invalid": "Mô tả tiếng Việt phải có từ 2 đến 5000 ký tự.",
+      "quantity_invalid": "Số lượng dự kiến phải là số nguyên dương lớn hơn 0.",
+      "completed_quantity_invalid": "Số lượng hoàn thành phải là số nguyên không âm.",
+      "completed_exceeds_quantity": "Số lượng hoàn thành không được vượt quá số lượng dự kiến.",
+      "status_invalid": "Trạng thái lô sản xuất không hợp lệ.",
+      "date_invalid": "Định dạng ngày không hợp lệ (YYYY-MM-DD).",
+      "sort_order_invalid": "Thứ tự sắp xếp mốc không hợp lệ.",
+      "products_invalid": "Danh sách sản phẩm gắn lô không hợp lệ.",
+      "product_forbidden": "Bạn không thể gắn sản phẩm thuộc xưởng khác vào lô này.",
+      "media_invalid": "Ảnh đính kèm không hợp lệ.",
+      "media_forbidden": "Bạn không có quyền sử dụng ảnh thuộc tài khoản khác."
     }
   }
 }

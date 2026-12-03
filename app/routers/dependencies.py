@@ -14,6 +14,7 @@ from app.i18n import DEFAULT_LANG, Lang, normalize_lang
 from app.i18n.catalog import translate
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.auth_repository import AuthRepository
+from app.repositories.batch_repository import BatchRepository
 from app.repositories.community_post_repository import CommunityPostRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.product_repository import ProductRepository
@@ -22,6 +23,7 @@ from app.repositories.workshop_application_repository import WorkshopApplication
 from app.repositories.workshop_repository import WorkshopRepository
 from app.services.admin_workshop_review_service import AdminWorkshopReviewService
 from app.services.admin_workshop_service import AdminWorkshopService
+from app.services.artisan_batch_service import ArtisanBatchService
 from app.services.artisan_product_service import ArtisanProductService
 from app.services.artisan_workshop_service import ArtisanWorkshopService
 from app.services.audit_service import AuditService
@@ -213,6 +215,20 @@ def get_artisan_product_service(
         media_repository=MediaRepository(db),
         audit_service=build_audit_service(db, clock=clock),
         max_media_per_product=settings.media_max_files_per_request,
+    )
+
+
+def get_artisan_batch_service(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> ArtisanBatchService:
+    """Build ArtisanBatchService wired with request DB session and audit service."""
+    clock: Callable[[], datetime] = request.app.state.clock
+    return ArtisanBatchService(
+        batch_repository=BatchRepository(db),
+        workshop_repository=WorkshopRepository(db),
+        media_repository=MediaRepository(db),
+        audit_service=build_audit_service(db, clock=clock),
     )
 
 

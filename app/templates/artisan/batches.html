@@ -1,0 +1,463 @@
+{% extends "layouts/workspace.html" %}
+
+{% macro required_mark() %}<span class="form-required" aria-hidden="true">*</span>{% endmacro %}
+
+{% block workspace_header %}
+  <p class="truncate text-sm font-medium text-ink-muted">
+    {{ t("portals.artisan.role_label") }} · {{ t("artisan_batches.page_title") }}
+  </p>
+{% endblock %}
+
+{% block workspace_content %}
+<div class="space-y-6" data-artisan-batches-root>
+  <section class="surface-card space-y-4 p-5 sm:p-7">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0 space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <p class="eyebrow">{{ t("artisan_batches.eyebrow") }}</p>
+          <span
+            data-batches-count-badge
+            class="inline-flex items-center rounded-full bg-cobalt-soft px-2.5 py-0.5 text-xs font-semibold text-cobalt"
+          >
+            {{ t("artisan_batches.count_badge", count=batches | length) }}
+          </span>
+        </div>
+        <h1 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+          {{ t("artisan_batches.heading") }}
+        </h1>
+        <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
+          {{ t("artisan_batches.lead") }}
+        </p>
+      </div>
+      <div class="shrink-0">
+        <button
+          type="button"
+          data-batch-new-trigger
+          class="btn-primary w-full justify-center whitespace-normal text-center sm:w-auto sm:whitespace-nowrap"
+        >
+          {{ t("artisan_batches.actions.new_batch") }}
+        </button>
+      </div>
+    </div>
+
+    <div data-batches-success role="status" aria-live="polite" hidden class="alert-success text-pretty"></div>
+    <div data-batches-alert role="alert" hidden class="alert-error text-pretty"></div>
+  </section>
+
+  <form
+    id="artisan-batch-form"
+    data-artisan-batch-form
+    novalidate
+    data-msg-validation="{{ t('auth.errors.validation_failed') }}"
+    data-msg-title-vi="{{ t('artisan_batches.errors.title_vi_invalid') }}"
+    data-msg-quantity="{{ t('artisan_batches.errors.quantity_invalid') }}"
+    data-msg-completed-invalid="{{ t('artisan_batches.errors.completed_quantity_invalid') }}"
+    data-msg-completed="{{ t('artisan_batches.errors.completed_exceeds_quantity') }}"
+    class="surface-card space-y-6 p-5 sm:p-7"
+  >
+    {{ csrf_input() }}
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-clay-border pb-4">
+      <h2 data-batch-form-heading class="font-display text-xl font-bold text-ink">
+        {{ t("artisan_batches.form.create_heading") }}
+      </h2>
+      <button
+        type="button"
+        data-batch-cancel-edit
+        hidden
+        class="btn-secondary text-xs"
+      >
+        {{ t("artisan_batches.actions.cancel_edit") }}
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="min-w-0">
+        <label for="batch-code" class="form-label">
+          {{ t("artisan_batches.form.batch_code") }}
+        </label>
+        <input
+          id="batch-code"
+          name="batch_code"
+          type="text"
+          maxlength="32"
+          placeholder="{{ t('artisan_batches.form.batch_code_placeholder') }}"
+          class="form-input uppercase"
+        >
+        <p data-field-error="batch_code" hidden class="form-error"></p>
+      </div>
+
+      <div class="min-w-0">
+        <label for="batch-status" class="form-label">
+          {{ t("artisan_batches.form.status") }}{{ required_mark() }}
+        </label>
+        <select id="batch-status" name="status" required class="form-input">
+          {% for status_code, status_label in status_options %}
+            <option value="{{ status_code }}">{{ status_label }}</option>
+          {% endfor %}
+        </select>
+        <p data-field-error="status" hidden class="form-error"></p>
+      </div>
+
+      <div class="min-w-0">
+        <label for="batch-quantity" class="form-label">
+          {{ t("artisan_batches.form.quantity") }}{{ required_mark() }}
+        </label>
+        <input
+          id="batch-quantity"
+          name="quantity"
+          type="number"
+          min="1"
+          step="1"
+          value="20"
+          required
+          class="form-input"
+        >
+        <p data-field-error="quantity" hidden class="form-error"></p>
+      </div>
+
+      <div class="min-w-0">
+        <label for="batch-completed-quantity" class="form-label">
+          {{ t("artisan_batches.form.completed_quantity") }}
+        </label>
+        <input
+          id="batch-completed-quantity"
+          name="completed_quantity"
+          type="number"
+          min="0"
+          step="1"
+          value="0"
+          class="form-input"
+        >
+        <p data-field-error="completed_quantity" hidden class="form-error"></p>
+      </div>
+
+      <div class="min-w-0">
+        <label for="batch-completed-at" class="form-label">
+          {{ t("artisan_batches.form.completed_at") }}
+        </label>
+        <input
+          id="batch-completed-at"
+          name="completed_at"
+          type="date"
+          class="form-input"
+        >
+        <p data-field-error="completed_at" hidden class="form-error"></p>
+      </div>
+    </div>
+
+    <div
+      role="tablist"
+      aria-label="{{ t('artisan_batches.form.tabs_aria') }}"
+      class="flex flex-wrap gap-2 border-b border-clay-border pb-3"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="batch-tab-vi"
+        data-batch-lang-tab="vi"
+        aria-selected="true"
+        aria-controls="batch-panel-vi"
+        class="cursor-pointer rounded-lg border border-cobalt-action bg-cobalt-action px-4 py-2 text-sm font-semibold text-on-cobalt shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+      >
+        {{ t("artisan_batches.form.tab_vi") }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="batch-tab-en"
+        data-batch-lang-tab="en"
+        aria-selected="false"
+        aria-controls="batch-panel-en"
+        class="cursor-pointer rounded-lg border border-clay-border bg-cream/70 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-cobalt/40 hover:bg-cream-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+      >
+        {{ t("artisan_batches.form.tab_en") }}
+      </button>
+    </div>
+
+    <div id="batch-panel-vi" role="tabpanel" aria-labelledby="batch-tab-vi" data-batch-lang-panel="vi">
+      <label for="batch-title-vi" class="form-label">
+        {{ t("artisan_batches.form.title_vi") }}{{ required_mark() }}
+      </label>
+      <input
+        id="batch-title-vi"
+        name="title_vi"
+        type="text"
+        required
+        minlength="2"
+        maxlength="200"
+        placeholder="{{ t('artisan_batches.form.title_vi_placeholder') }}"
+        class="form-input"
+      >
+      <p data-field-error="title_vi" hidden class="form-error"></p>
+    </div>
+
+    <div id="batch-panel-en" role="tabpanel" aria-labelledby="batch-tab-en" data-batch-lang-panel="en" hidden>
+      <label for="batch-title-en" class="form-label">
+        {{ t("artisan_batches.form.title_en") }}
+      </label>
+      <input
+        id="batch-title-en"
+        name="title_en"
+        type="text"
+        maxlength="200"
+        placeholder="{{ t('artisan_batches.form.title_en_placeholder') }}"
+        class="form-input"
+      >
+    </div>
+
+    <fieldset class="space-y-3 border-t border-clay-border pt-5">
+      <legend class="font-display text-base font-semibold text-ink">
+        {{ t("artisan_batches.form.products_label") }}
+      </legend>
+      <p class="text-xs leading-relaxed text-ink-muted">
+        {{ t("artisan_batches.form.products_hint") }}
+      </p>
+      {% if workshop_products %}
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3" data-batch-products-selector>
+          {% for prod in workshop_products %}
+            <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-clay-border bg-cream/60 px-3.5 py-2.5 text-sm transition-colors hover:border-cobalt/40 hover:bg-cream-deep/60">
+              <input
+                type="checkbox"
+                name="product_ids"
+                value="{{ prod.id }}"
+                class="h-4 w-4 shrink-0 rounded border-clay-border accent-cobalt"
+              >
+              <span class="min-w-0 truncate font-medium text-ink">{{ prod.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="surface-subtle border-dashed p-4 text-xs text-ink-muted">
+          {{ t("artisan_batches.form.products_empty") }}
+        </p>
+      {% endif %}
+      <p data-field-error="product_ids" hidden class="form-error"></p>
+    </fieldset>
+
+    <div
+      data-media-uploader
+      data-auto-upload="true"
+      data-single="true"
+      data-uploader-group="batch-hero"
+      data-endpoint="/api/media/upload"
+      data-category="milestone"
+      data-max-files="1"
+      data-max-bytes="{{ max_bytes }}"
+      data-msg-no-files="{{ t('media.errors.no_files') }}"
+      data-msg-too-many="{{ t('media.errors.too_many_files', max_files=1) }}"
+      data-msg-too-large="{{ t('media.errors.too_large', max_mb=max_mb) }}"
+      data-msg-invalid-format="{{ t('media.errors.invalid_format') }}"
+      data-msg-uploading="{{ t('media.uploader.uploading') }}"
+      data-msg-upload-failed="{{ t('media.errors.upload_failed') }}"
+      data-msg-remove-aria="{{ t('media.uploader.remove_aria') }}"
+      class="space-y-3 border-t border-clay-border pt-5"
+    >
+      <div class="space-y-1">
+        <h3 class="font-display text-base font-semibold text-ink">
+          {{ t("artisan_batches.form.hero_media_label") }}
+        </h3>
+        <p class="text-xs leading-relaxed text-ink-muted">
+          {{ t("artisan_batches.form.hero_media_hint") }}
+        </p>
+      </div>
+
+      <div data-media-dropzone class="rounded-xl border border-clay-border bg-cream-deep/60 p-4 text-center transition-colors">
+        <p class="text-sm font-medium text-ink">{{ t("media.uploader.dropzone_prompt") }}</p>
+        <p class="mt-1 text-xs text-ink-muted">
+          {{ t("media.uploader.dropzone_hint", max_files=1, max_mb=max_mb) }}
+        </p>
+        <div class="mt-3 flex items-center justify-center">
+          <label class="btn-secondary cursor-pointer">
+            <span>{{ t("media.uploader.upload_button") }}</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" data-media-input class="sr-only">
+          </label>
+        </div>
+      </div>
+
+      <p data-media-status hidden class="text-xs font-medium text-cobalt"></p>
+      <div data-media-error role="alert" hidden class="alert-error text-pretty"></div>
+      <div data-media-previews hidden></div>
+      <div data-hero-media-preview></div>
+      <p data-field-error="hero_media_id" hidden class="form-error"></p>
+    </div>
+
+    <div class="flex justify-end border-t border-clay-border pt-5">
+      <button type="submit" data-batch-submit class="btn-primary justify-center">
+        {{ t("artisan_batches.actions.create") }}
+      </button>
+    </div>
+  </form>
+
+  <section class="space-y-4">
+    <div data-artisan-batch-list class="grid grid-cols-1 gap-5 lg:grid-cols-2"></div>
+  </section>
+
+  <section
+    data-milestones-panel
+    hidden
+    class="surface-card space-y-6 p-5 sm:p-7"
+  >
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-clay-border pb-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            data-active-batch-code
+            class="rounded-full bg-cobalt-soft px-3 py-0.5 font-mono text-xs font-bold text-cobalt"
+          ></span>
+          <span
+            data-milestones-count-badge
+            class="rounded-full bg-terracotta-soft px-2.5 py-0.5 text-xs font-semibold text-terracotta"
+          ></span>
+        </div>
+        <h2 class="font-display text-xl font-bold text-ink">
+          {{ t("artisan_batches.milestones.heading") }} · <span data-active-batch-title></span>
+        </h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 xl:grid-cols-12">
+      <form
+        data-milestone-form
+        novalidate
+        class="space-y-4 rounded-xl border border-clay-border bg-cream/55 p-4 sm:p-5 xl:col-span-5"
+      >
+        {{ csrf_input() }}
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 data-milestone-form-heading class="font-display text-lg font-bold text-ink">
+            {{ t("artisan_batches.milestones.add_heading") }}
+          </h3>
+          <button type="button" data-milestone-cancel-edit hidden class="btn-secondary text-xs">
+            {{ t("artisan_batches.actions.cancel_edit") }}
+          </button>
+        </div>
+
+        <div>
+          <label for="ms-date" class="form-label">
+            {{ t("artisan_batches.milestones.date_label") }}{{ required_mark() }}
+          </label>
+          <input id="ms-date" name="milestone_date" type="date" required class="form-input">
+          <p data-ms-field-error="milestone_date" hidden class="form-error"></p>
+        </div>
+
+        <div>
+          <label for="ms-title-vi" class="form-label">
+            {{ t("artisan_batches.milestones.title_vi") }}{{ required_mark() }}
+          </label>
+          <input
+            id="ms-title-vi"
+            name="title_vi"
+            type="text"
+            required
+            minlength="2"
+            maxlength="180"
+            placeholder="{{ t('artisan_batches.milestones.title_vi_placeholder') }}"
+            class="form-input"
+          >
+          <p data-ms-field-error="title_vi" hidden class="form-error"></p>
+        </div>
+
+        <div>
+          <label for="ms-title-en" class="form-label">
+            {{ t("artisan_batches.milestones.title_en") }}
+          </label>
+          <input
+            id="ms-title-en"
+            name="title_en"
+            type="text"
+            maxlength="180"
+            placeholder="{{ t('artisan_batches.milestones.title_en_placeholder') }}"
+            class="form-input"
+          >
+        </div>
+
+        <div>
+          <label for="ms-desc-vi" class="form-label">
+            {{ t("artisan_batches.milestones.description_vi") }}{{ required_mark() }}
+          </label>
+          <textarea
+            id="ms-desc-vi"
+            name="description_vi"
+            rows="3"
+            required
+            minlength="2"
+            maxlength="5000"
+            placeholder="{{ t('artisan_batches.milestones.description_vi_placeholder') }}"
+            class="form-input"
+          ></textarea>
+          <p data-ms-field-error="description_vi" hidden class="form-error"></p>
+        </div>
+
+        <div>
+          <label for="ms-desc-en" class="form-label">
+            {{ t("artisan_batches.milestones.description_en") }}
+          </label>
+          <textarea
+            id="ms-desc-en"
+            name="description_en"
+            rows="2"
+            maxlength="5000"
+            placeholder="{{ t('artisan_batches.milestones.description_en_placeholder') }}"
+            class="form-input"
+          ></textarea>
+        </div>
+
+        <div
+          data-media-uploader
+          data-auto-upload="true"
+          data-single="true"
+          data-uploader-group="milestone-photo"
+          data-endpoint="/api/media/upload"
+          data-category="milestone"
+          data-max-files="1"
+          data-max-bytes="{{ max_bytes }}"
+          data-msg-no-files="{{ t('media.errors.no_files') }}"
+          data-msg-too-many="{{ t('media.errors.too_many_files', max_files=1) }}"
+          data-msg-too-large="{{ t('media.errors.too_large', max_mb=max_mb) }}"
+          data-msg-invalid-format="{{ t('media.errors.invalid_format') }}"
+          data-msg-uploading="{{ t('media.uploader.uploading') }}"
+          data-msg-upload-failed="{{ t('media.errors.upload_failed') }}"
+          data-msg-remove-aria="{{ t('media.uploader.remove_aria') }}"
+          class="space-y-2.5 border-t border-clay-border pt-3"
+        >
+          <p class="form-label">{{ t("artisan_batches.milestones.photo_label") }}</p>
+          <div data-media-dropzone class="rounded-xl border border-clay-border bg-surface/80 p-3 text-center">
+            <label class="btn-secondary cursor-pointer text-xs">
+              <span>{{ t("media.uploader.upload_button") }}</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" data-media-input class="sr-only">
+            </label>
+          </div>
+          <p data-media-status hidden class="text-xs font-medium text-cobalt"></p>
+          <div data-media-error role="alert" hidden class="alert-error text-pretty"></div>
+          <div data-media-previews hidden></div>
+          <div data-milestone-photo-preview></div>
+          <p data-ms-field-error="media_asset_id" hidden class="form-error"></p>
+        </div>
+
+        <div class="pt-1">
+          <button type="submit" data-milestone-submit class="btn-primary w-full justify-center">
+            {{ t("artisan_batches.actions.add_milestone") }}
+          </button>
+        </div>
+      </form>
+
+      <div class="space-y-4 xl:col-span-7">
+        <h3 class="font-display text-lg font-bold text-ink">
+          {{ t("artisan_batches.milestones.timeline_preview") }}
+        </h3>
+        <ol data-milestones-timeline class="space-y-4"></ol>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script id="artisan-batches-bootstrap" type="application/json">
+  {{ bootstrap_payload | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts_extra %}
+  <script type="module" src="{{ static_url('/static/js/media_uploader.js') }}"></script>
+  <script type="module" src="{{ static_url('/static/js/artisan_batches.js') }}"></script>
+{% endblock %}
