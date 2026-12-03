@@ -151,7 +151,9 @@
       "lead": "Manage your pottery workshop profile, ceramic listings, QR batch logs, and buyer quotes.",
       "open_profile_cta": "Manage Workshop Profile",
       "nav_products": "Products",
-      "open_products_cta": "Manage Products"
+      "open_products_cta": "Manage Products",
+      "nav_batches": "Production Batches",
+      "open_batches_cta": "Manage Batches"
     },
     "admin": {
       "page_title": "Management Board",
@@ -863,6 +865,115 @@
       "cover_invalid": "Choose a valid news cover image.",
       "pin_invalid": "Choose a valid pinned state.",
       "not_found": "The community post was not found."
+    }
+  },
+  "artisan_batches": {
+    "page_title": "Production Batches",
+    "eyebrow": "Kiln Production Log",
+    "heading": "Production Batches & Craft Milestones",
+    "lead": "Create traceable batch codes (BT-xxx), link ceramic pieces from your workshop, and document crafting milestones with WebP proof photos.",
+    "count_badge": "{count} batches",
+    "batch_types": {
+      "exhibition": "Exhibition",
+      "rfq_order": "RFQ Order"
+    },
+    "statuses": {
+      "preparing": "Clay Preparation",
+      "shaping": "Wheel Shaping",
+      "glazing": "Glazing & Painting",
+      "firing": "Kiln Firing",
+      "completed": "Completed"
+    },
+    "form": {
+      "create_heading": "Create New Production Batch",
+      "edit_heading": "Edit Production Batch",
+      "batch_code": "Batch code (optional)",
+      "batch_code_placeholder": "Leave blank to auto-generate (e.g. BT-001)",
+      "status": "Current stage",
+      "quantity": "Planned quantity",
+      "completed_quantity": "Completed quantity",
+      "completed_at": "Completion date",
+      "tab_vi": "Vietnamese (required)",
+      "tab_en": "English (optional)",
+      "tabs_aria": "Choose batch content language",
+      "title_vi": "Batch title (Vietnamese)",
+      "title_vi_placeholder": "e.g. Lô men lam vẽ sen mùa xuân",
+      "title_en": "Batch title (English)",
+      "title_en_placeholder": "e.g. Spring Cobalt Lotus Kiln Batch",
+      "products_label": "Linked workshop pieces",
+      "products_hint": "Select one or more pieces from your workshop to associate with this batch.",
+      "products_empty": "Your workshop has no products yet. You can create a batch now and link products later.",
+      "hero_media_label": "Batch hero photo (WebP)",
+      "hero_media_hint": "Upload a WebP hero photo representing this kiln batch."
+    },
+    "milestones": {
+      "heading": "Production Timeline Milestones",
+      "count_badge": "{count} milestones",
+      "add_heading": "Add Milestone",
+      "edit_heading": "Edit Milestone",
+      "date_label": "Milestone date",
+      "title_vi": "Milestone title (Vietnamese)",
+      "title_vi_placeholder": "e.g. Làm đất & vuốt bàn xoay",
+      "title_en": "Milestone title (English)",
+      "title_en_placeholder": "e.g. Clay Preparation & Wheel Throwing",
+      "description_vi": "Details (Vietnamese)",
+      "description_vi_placeholder": "Document clay preparation, brushwork, or firing temperature...",
+      "description_en": "Details (English)",
+      "description_en_placeholder": "Optional English description of this crafting step...",
+      "photo_label": "Proof photo (WebP)",
+      "empty": "No milestones logged for this batch yet. Add the first step to build its traceable craft timeline.",
+      "timeline_preview": "Timeline preview",
+      "move_up": "Up",
+      "move_down": "Down"
+    },
+    "actions": {
+      "new_batch": "New batch",
+      "create": "Create batch",
+      "creating": "Creating...",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "cancel_edit": "Cancel edit",
+      "edit": "Edit",
+      "delete": "Delete batch",
+      "confirm_delete": "Are you sure you want to delete this production batch and all of its milestones?",
+      "manage_milestones": "Milestones",
+      "add_milestone": "Add milestone",
+      "adding_milestone": "Adding...",
+      "save_milestone": "Save milestone",
+      "delete_milestone": "Delete milestone",
+      "confirm_delete_milestone": "Are you sure you want to delete this milestone?",
+      "remove_photo": "Remove photo"
+    },
+    "empty": {
+      "heading": "No production batches yet",
+      "body": "Create your first production batch to link workshop pieces and document every stage of the kiln process."
+    },
+    "messages": {
+      "create_success": "Production batch created successfully.",
+      "update_success": "Production batch updated successfully.",
+      "delete_success": "Production batch deleted.",
+      "milestone_create_success": "Milestone added to batch timeline.",
+      "milestone_update_success": "Milestone updated successfully.",
+      "milestone_delete_success": "Milestone deleted.",
+      "action_failed": "Unable to complete this action right now. Please try again."
+    },
+    "errors": {
+      "batch_not_found": "The requested production batch was not found.",
+      "milestone_not_found": "The requested milestone was not found.",
+      "batch_code_invalid": "Batch code must follow the BT-XXX format (e.g. BT-026).",
+      "batch_code_taken": "This batch code is already in use.",
+      "title_vi_invalid": "Vietnamese title must be between 2 and 200 characters.",
+      "description_vi_invalid": "Vietnamese description must be between 2 and 5000 characters.",
+      "quantity_invalid": "Planned quantity must be a positive whole number.",
+      "completed_quantity_invalid": "Completed quantity must be a non-negative whole number.",
+      "completed_exceeds_quantity": "Completed quantity cannot exceed planned quantity.",
+      "status_invalid": "Invalid batch status.",
+      "date_invalid": "Invalid date format (expected YYYY-MM-DD).",
+      "sort_order_invalid": "Invalid milestone sort order.",
+      "products_invalid": "Invalid product selection.",
+      "product_forbidden": "You cannot link products belonging to another workshop.",
+      "media_invalid": "Invalid media attachment.",
+      "media_forbidden": "You cannot attach media uploaded by another account."
     }
   }
 }

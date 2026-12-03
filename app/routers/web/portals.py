@@ -12,12 +12,14 @@ from app.i18n.catalog import translate
 from app.i18n.fallback import localized_field
 from app.i18n.formatting import format_datetime
 from app.models.auth import UserRole
+from app.models.batch import BatchStatus
 from app.models.community import CommunityPostCategory, CommunityPostVisibility
 from app.models.product import GlazeType
 from app.repositories.product_repository import ProductRepository
 from app.routers.dependencies import (
     get_admin_workshop_review_service,
     get_admin_workshop_service,
+    get_artisan_batch_service,
     get_artisan_product_service,
     get_artisan_workshop_service,
     get_community_post_service,
@@ -34,6 +36,10 @@ from app.services.admin_workshop_review_service import (
 from app.services.admin_workshop_service import (
     AdminWorkshopItem,
     AdminWorkshopService,
+)
+from app.services.artisan_batch_service import (
+    ArtisanBatchError,
+    ArtisanBatchService,
 )
 from app.services.artisan_product_service import (
     ArtisanProductError,
@@ -69,6 +75,11 @@ def build_artisan_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, obj
             "label": translate("portals.artisan.nav_products", lang),
             "href": "/nghe-nhan/san-pham",
             "active": active_href == "/nghe-nhan/san-pham",
+        },
+        {
+            "label": translate("portals.artisan.nav_batches", lang),
+            "href": "/nghe-nhan/lo-san-xuat",
+            "active": active_href == "/nghe-nhan/lo-san-xuat",
         },
         {
             "label": translate("admin_news.page_title", lang),
@@ -387,6 +398,134 @@ def artisan_products_page(
             "categories": categories,
             "glaze_options": glaze_options,
             "max_files": max_files,
+            "max_bytes": max_bytes,
+            "max_mb": max_mb,
+            "bootstrap_payload": bootstrap_payload,
+        },
+    )
+
+
+@router.get("/nghe-nhan/lo-san-xuat", response_class=HTMLResponse)
+def artisan_batches_page(
+    request: Request,
+    artisan: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ARTISAN))],
+    batch_service: Annotated[ArtisanBatchService, Depends(get_artisan_batch_service)],
+    product_service: Annotated[ArtisanProductService, Depends(get_artisan_product_service)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    templates: Annotated[Jinja2Templates, Depends(get_templates)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+) -> Response:
+    """Render the Artisan Workspace production batch & milestone log management page."""
+    try:
+        batches = batch_service.list_batches_for_user(artisan, lang=lang)
+        products = product_service.list_products_for_user(artisan, lang=lang)
+    except (ArtisanBatchError, ArtisanProductError) as exc:
+        if exc.status_code == 403:
+            raise WebForbiddenError(exc.message_key) from exc
+        return templates.TemplateResponse(
+            request=request,
+            name="errors/404.html",
+            context={
+                "page_title": translate("errors.404.page_title", lang),
+                "error_heading": translate("workshops_public.detail.not_found_heading", lang),
+                "error_message": translate(exc.message_key, lang),
+                "primary_cta_href": "/nghe-nhan",
+                "primary_cta_label": translate("portals.artisan.nav_overview", lang),
+            },
+            status_code=404,
+        )
+
+    status_options = [
+        (item.value, translate(f"artisan_batches.statuses.{item.value}", lang))
+        for item in BatchStatus
+    ]
+    workshop_products = [
+        {
+            "id": str(prod.id),
+            "slug": prod.slug,
+            "name": localized_field(prod, "name", lang),
+            "is_published": prod.is_published,
+        }
+        for prod in products
+    ]
+    max_bytes = settings.media_max_bytes
+    max_mb = max(1, max_bytes // (1024 * 1024))
+
+    bootstrap_payload = {
+        "lang": lang,
+        "batches": [item.model_dump(mode="json") for item in batches],
+        "i18n": {
+            "count_badge_tpl": translate("artisan_batches.count_badge", lang, count="__COUNT__"),
+            "milestone_count_tpl": translate(
+                "artisan_batches.milestones.count_badge", lang, count="__COUNT__"
+            ),
+            "batch_types": {
+                "exhibition": translate("artisan_batches.batch_types.exhibition", lang),
+                "rfq_order": translate("artisan_batches.batch_types.rfq_order", lang),
+            },
+            "statuses": dict(status_options),
+            "empty": {
+                "heading": translate("artisan_batches.empty.heading", lang),
+                "body": translate("artisan_batches.empty.body", lang),
+            },
+            "form": {
+                "create_heading": translate("artisan_batches.form.create_heading", lang),
+                "edit_heading": translate("artisan_batches.form.edit_heading", lang),
+            },
+            "milestones": {
+                "add_heading": translate("artisan_batches.milestones.add_heading", lang),
+                "edit_heading": translate("artisan_batches.milestones.edit_heading", lang),
+                "empty": translate("artisan_batches.milestones.empty", lang),
+                "move_up": translate("artisan_batches.milestones.move_up", lang),
+                "move_down": translate("artisan_batches.milestones.move_down", lang),
+            },
+            "actions": {
+                "create": translate("artisan_batches.actions.create", lang),
+                "creating": translate("artisan_batches.actions.creating", lang),
+                "save": translate("artisan_batches.actions.save", lang),
+                "saving": translate("artisan_batches.actions.saving", lang),
+                "edit": translate("artisan_batches.actions.edit", lang),
+                "delete": translate("artisan_batches.actions.delete", lang),
+                "confirm_delete": translate("artisan_batches.actions.confirm_delete", lang),
+                "manage_milestones": translate("artisan_batches.actions.manage_milestones", lang),
+                "add_milestone": translate("artisan_batches.actions.add_milestone", lang),
+                "adding_milestone": translate("artisan_batches.actions.adding_milestone", lang),
+                "save_milestone": translate("artisan_batches.actions.save_milestone", lang),
+                "delete_milestone": translate("artisan_batches.actions.delete_milestone", lang),
+                "confirm_delete_milestone": translate(
+                    "artisan_batches.actions.confirm_delete_milestone", lang
+                ),
+                "remove_photo": translate("artisan_batches.actions.remove_photo", lang),
+            },
+            "messages": {
+                "create_success": translate("artisan_batches.messages.create_success", lang),
+                "update_success": translate("artisan_batches.messages.update_success", lang),
+                "delete_success": translate("artisan_batches.messages.delete_success", lang),
+                "milestone_create_success": translate(
+                    "artisan_batches.messages.milestone_create_success", lang
+                ),
+                "milestone_update_success": translate(
+                    "artisan_batches.messages.milestone_update_success", lang
+                ),
+                "milestone_delete_success": translate(
+                    "artisan_batches.messages.milestone_delete_success", lang
+                ),
+                "action_failed": translate("artisan_batches.messages.action_failed", lang),
+            },
+        },
+    }
+
+    return templates.TemplateResponse(
+        request=request,
+        name="artisan/batches.html",
+        context={
+            "page_title": translate("artisan_batches.page_title", lang),
+            "workspace_role_label": translate("portals.artisan.role_label", lang),
+            "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan/lo-san-xuat"),
+            "portal_user": artisan,
+            "batches": batches,
+            "workshop_products": workshop_products,
+            "status_options": status_options,
             "max_bytes": max_bytes,
             "max_mb": max_mb,
             "bootstrap_payload": bootstrap_payload,
