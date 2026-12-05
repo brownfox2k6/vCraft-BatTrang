@@ -792,6 +792,12 @@
     "workshop_address_label": "Address",
     "workshop_hours_label": "Opening hours",
     "view_workshop": "View Workshop",
+    "trace_eyebrow": "Batch Provenance",
+    "trace_heading": "Ceramic Batch Traceability",
+    "trace_hint": "Scan this QR code on your phone or open the kiln log to verify every handcrafted milestone of this batch.",
+    "trace_cta": "View Kiln Batch Log",
+    "trace_qr_alt": "Traceability QR code for batch {batch_code}",
+    "trace_other_batches": "Other linked batches:",
     "story_eyebrow": "Exhibition Notes",
     "story_heading": "Story & Craftsmanship",
     "related_eyebrow": "Curated Exhibition",
@@ -942,7 +948,21 @@
       "save_milestone": "Save milestone",
       "delete_milestone": "Delete milestone",
       "confirm_delete_milestone": "Are you sure you want to delete this milestone?",
-      "remove_photo": "Remove photo"
+      "remove_photo": "Remove photo",
+      "download_qr": "Download PNG",
+      "print_label": "Print label",
+      "open_qr_page": "Open QR page",
+      "print_now": "Print now",
+      "close_print_preview": "Close"
+    },
+    "qr": {
+      "section_label": "Batch traceability QR",
+      "preview_alt": "Traceability QR code for batch {batch_code}",
+      "print_title": "Ceramic Batch Traceability Label",
+      "print_brand": "vCraft Bát Tràng · Bát Tràng Commune, Hanoi",
+      "print_scan_note": "Scan this QR code with your phone to verify the crafting log and workshop provenance.",
+      "print_quantity_label": "Batch size",
+      "print_products_label": "Linked pieces"
     },
     "empty": {
       "heading": "No production batches yet",

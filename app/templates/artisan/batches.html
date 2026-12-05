@@ -452,6 +452,84 @@
   </section>
 </div>
 
+<div
+  data-batch-print-sheet
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="batch-print-heading"
+  hidden
+  class="vcraft-print-overlay fixed inset-0 z-50 flex items-center justify-center bg-backdrop/80 p-4 backdrop-blur-xs"
+>
+  <div class="surface-card flex max-h-[92vh] w-full max-w-lg flex-col gap-5 overflow-y-auto p-5 sm:p-6">
+    <div class="vcraft-no-print flex items-center justify-between gap-3 border-b border-clay-border pb-3">
+      <h2 id="batch-print-heading" class="font-display text-lg font-bold text-ink">
+        {{ t("artisan_batches.qr.print_title") }}
+      </h2>
+      <button
+        type="button"
+        data-print-close
+        class="btn-secondary px-3 py-1.5 text-xs"
+      >
+        {{ t("artisan_batches.actions.close_print_preview") }}
+      </button>
+    </div>
+
+    <article class="vcraft-print-label-card mx-auto w-full max-w-md rounded-2xl border-2 border-clay-border bg-surface p-6 text-center text-ink shadow-xs">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+        {{ t("artisan_batches.qr.print_brand") }}
+      </p>
+      <p data-print-code class="mt-2 font-mono text-2xl font-bold tracking-wider text-cobalt"></p>
+      <h3 data-print-title class="mt-1 font-display text-lg font-bold leading-snug text-ink"></h3>
+
+      <div class="qr-plate mx-auto my-4 inline-flex items-center justify-center rounded-xl p-3">
+        <img
+          data-print-qr-img
+          src=""
+          alt=""
+          width="200"
+          height="200"
+          class="h-44 w-44 object-contain sm:h-48 sm:w-48"
+        >
+      </div>
+
+      <p data-print-url class="break-all font-mono text-xs text-ink-muted"></p>
+
+      <dl class="mt-4 space-y-1.5 border-t border-clay-border pt-3 text-left text-xs text-ink">
+        <div class="flex items-center justify-between gap-2">
+          <dt class="font-semibold text-ink-muted">{{ t("artisan_batches.qr.print_quantity_label") }}:</dt>
+          <dd data-print-quantity class="font-semibold"></dd>
+        </div>
+        <div data-print-products-row hidden class="space-y-1">
+          <dt class="font-semibold text-ink-muted">{{ t("artisan_batches.qr.print_products_label") }}:</dt>
+          <dd data-print-products class="leading-relaxed"></dd>
+        </div>
+      </dl>
+
+      <p class="mt-4 border-t border-clay-border pt-3 text-xs leading-relaxed text-ink-muted">
+        {{ t("artisan_batches.qr.print_scan_note") }}
+      </p>
+    </article>
+
+    <div class="vcraft-no-print flex flex-wrap items-center justify-end gap-2.5 border-t border-clay-border pt-3">
+      <a
+        data-print-download-link
+        href="#"
+        download=""
+        class="btn-secondary px-4 py-2 text-xs sm:text-sm"
+      >
+        {{ t("artisan_batches.actions.download_qr") }}
+      </a>
+      <button
+        type="button"
+        data-print-trigger
+        class="btn-primary px-4 py-2 text-xs sm:text-sm"
+      >
+        {{ t("artisan_batches.actions.print_now") }}
+      </button>
+    </div>
+  </div>
+</div>
+
 <script id="artisan-batches-bootstrap" type="application/json">
   {{ bootstrap_payload | tojson }}
 </script>

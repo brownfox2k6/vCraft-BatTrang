@@ -453,12 +453,14 @@ def artisan_batches_page(
 
     bootstrap_payload = {
         "lang": lang,
+        "public_base_url": settings.public_base_url,
         "batches": [item.model_dump(mode="json") for item in batches],
         "i18n": {
             "count_badge_tpl": translate("artisan_batches.count_badge", lang, count="__COUNT__"),
             "milestone_count_tpl": translate(
                 "artisan_batches.milestones.count_badge", lang, count="__COUNT__"
             ),
+            "qr_alt_tpl": translate("artisan_batches.qr.preview_alt", lang, batch_code="__CODE__"),
             "batch_types": {
                 "exhibition": translate("artisan_batches.batch_types.exhibition", lang),
                 "rfq_order": translate("artisan_batches.batch_types.rfq_order", lang),
@@ -479,6 +481,14 @@ def artisan_batches_page(
                 "move_up": translate("artisan_batches.milestones.move_up", lang),
                 "move_down": translate("artisan_batches.milestones.move_down", lang),
             },
+            "qr": {
+                "section_label": translate("artisan_batches.qr.section_label", lang),
+                "print_title": translate("artisan_batches.qr.print_title", lang),
+                "print_brand": translate("artisan_batches.qr.print_brand", lang),
+                "print_scan_note": translate("artisan_batches.qr.print_scan_note", lang),
+                "print_quantity_label": translate("artisan_batches.qr.print_quantity_label", lang),
+                "print_products_label": translate("artisan_batches.qr.print_products_label", lang),
+            },
             "actions": {
                 "create": translate("artisan_batches.actions.create", lang),
                 "creating": translate("artisan_batches.actions.creating", lang),
@@ -496,6 +506,13 @@ def artisan_batches_page(
                     "artisan_batches.actions.confirm_delete_milestone", lang
                 ),
                 "remove_photo": translate("artisan_batches.actions.remove_photo", lang),
+                "download_qr": translate("artisan_batches.actions.download_qr", lang),
+                "print_label": translate("artisan_batches.actions.print_label", lang),
+                "open_qr_page": translate("artisan_batches.actions.open_qr_page", lang),
+                "print_now": translate("artisan_batches.actions.print_now", lang),
+                "close_print_preview": translate(
+                    "artisan_batches.actions.close_print_preview", lang
+                ),
             },
             "messages": {
                 "create_success": translate("artisan_batches.messages.create_success", lang),
