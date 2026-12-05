@@ -62,11 +62,25 @@ function initArtisanBatches() {
   }
 
   const i18n = bootstrap.i18n || {};
+  const publicBaseUrl = typeof bootstrap.public_base_url === "string" ? bootstrap.public_base_url : "";
   const statusLabels = i18n.statuses || {};
   const batchTypeLabels = i18n.batch_types || {};
   const actionsI18n = i18n.actions || {};
   const messagesI18n = i18n.messages || {};
   const milestonesI18n = i18n.milestones || {};
+  const qrI18n = i18n.qr || {};
+
+  const printSheet = document.querySelector("[data-batch-print-sheet]");
+  const printCodeEl = document.querySelector("[data-print-code]");
+  const printTitleEl = document.querySelector("[data-print-title]");
+  const printQrImg = document.querySelector("[data-print-qr-img]");
+  const printUrlEl = document.querySelector("[data-print-url]");
+  const printQtyEl = document.querySelector("[data-print-quantity]");
+  const printProductsRow = document.querySelector("[data-print-products-row]");
+  const printProductsEl = document.querySelector("[data-print-products]");
+  const printDownloadLink = document.querySelector("[data-print-download-link]");
+  const printTriggerBtn = document.querySelector("[data-print-trigger]");
+  const printCloseBtn = document.querySelector("[data-print-close]");
 
   let batches = Array.isArray(bootstrap.batches) ? [...bootstrap.batches] : [];
   let editingBatchId = null;
@@ -210,6 +224,64 @@ function initArtisanBatches() {
 
   function getSelectedBatch() {
     return batches.find((b) => b.id === selectedBatchId) || null;
+  }
+
+  function formatQrAlt(batchCode) {
+    const tpl = i18n.qr_alt_tpl || "QR __CODE__";
+    return tpl.replace("__CODE__", () => String(batchCode || ""));
+  }
+
+  function resolveBatchQrUrls(batch) {
+    const encoded = encodeURIComponent(batch.batch_code || "");
+    return {
+      qrUrl: isSafeUrl(batch.qr_url) ? batch.qr_url : `/api/batches/${encoded}/qr`,
+      qrDownloadUrl: isSafeUrl(batch.qr_download_url)
+        ? batch.qr_download_url
+        : `/api/batches/${encoded}/qr?download=1`,
+      traceUrl: isSafeUrl(batch.trace_url) ? batch.trace_url : `/lo-gom/${encoded}`,
+    };
+  }
+
+  function closePrintLabel() {
+    if (printSheet instanceof HTMLElement) {
+      printSheet.hidden = true;
+    }
+    document.body.classList.remove("vcraft-printing-batch-label");
+  }
+
+  function openPrintLabel(batch) {
+    if (!(printSheet instanceof HTMLElement)) return;
+    const { qrUrl, qrDownloadUrl, traceUrl } = resolveBatchQrUrls(batch);
+
+    if (printCodeEl instanceof HTMLElement) printCodeEl.textContent = batch.batch_code;
+    if (printTitleEl instanceof HTMLElement) printTitleEl.textContent = batch.title || batch.title_vi;
+    if (printQrImg instanceof HTMLImageElement) {
+      printQrImg.src = qrUrl;
+      printQrImg.alt = formatQrAlt(batch.batch_code);
+    }
+    if (printUrlEl instanceof HTMLElement) {
+      printUrlEl.textContent = publicBaseUrl ? `${publicBaseUrl}${traceUrl}` : traceUrl;
+    }
+    if (printQtyEl instanceof HTMLElement) {
+      printQtyEl.textContent = `${batch.completed_quantity} / ${batch.quantity}`;
+    }
+    const productNames = Array.isArray(batch.products)
+      ? batch.products.map((p) => p.name || p.name_vi).filter(Boolean)
+      : [];
+    if (printProductsRow instanceof HTMLElement && printProductsEl instanceof HTMLElement) {
+      printProductsRow.hidden = productNames.length === 0;
+      printProductsEl.textContent = productNames.join(" · ");
+    }
+    if (printDownloadLink instanceof HTMLAnchorElement) {
+      printDownloadLink.href = qrDownloadUrl;
+      printDownloadLink.download = `QR-${batch.batch_code}.png`;
+    }
+
+    document.body.classList.add("vcraft-printing-batch-label");
+    printSheet.hidden = false;
+    if (printTriggerBtn instanceof HTMLElement) {
+      printTriggerBtn.focus();
+    }
   }
 
   function updateCountBadge() {
@@ -626,6 +698,65 @@ function initArtisanBatches() {
         card.appendChild(prodList);
       }
 
+      const { qrUrl, qrDownloadUrl, traceUrl } = resolveBatchQrUrls(batch);
+
+      const qrStrip = document.createElement("div");
+      qrStrip.setAttribute("data-batch-qr-strip", batch.batch_code);
+      qrStrip.className =
+        "flex flex-col gap-3 rounded-xl border border-clay-border/80 bg-cream/60 p-3 sm:flex-row sm:items-center";
+
+      const qrPlate = document.createElement("a");
+      qrPlate.href = traceUrl;
+      qrPlate.target = "_blank";
+      qrPlate.rel = "noopener noreferrer";
+      qrPlate.className =
+        "qr-plate inline-flex shrink-0 self-start rounded-lg p-1.5 shadow-xs transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt";
+
+      const qrImg = document.createElement("img");
+      qrImg.src = qrUrl;
+      qrImg.alt = formatQrAlt(batch.batch_code);
+      qrImg.width = 80;
+      qrImg.height = 80;
+      qrImg.loading = "lazy";
+      qrImg.decoding = "async";
+      qrImg.className = "h-20 w-20 object-contain";
+      qrPlate.appendChild(qrImg);
+
+      const qrInfo = document.createElement("div");
+      qrInfo.className = "min-w-0 flex-1 space-y-2";
+
+      const qrLabel = document.createElement("p");
+      qrLabel.className = "text-xs font-semibold text-ink";
+      qrLabel.textContent = `${qrI18n.section_label || "QR"} · ${batch.batch_code}`;
+
+      const qrActions = document.createElement("div");
+      qrActions.className = "flex flex-wrap items-center gap-1.5";
+
+      const dlLink = document.createElement("a");
+      dlLink.href = qrDownloadUrl;
+      dlLink.download = `QR-${batch.batch_code}.png`;
+      dlLink.className = "btn-secondary px-2.5 py-1 text-xs";
+      dlLink.textContent = actionsI18n.download_qr || "Download PNG";
+
+      const printBtn = document.createElement("button");
+      printBtn.type = "button";
+      printBtn.setAttribute("data-print-batch-label", batch.batch_code);
+      printBtn.className = "btn-secondary px-2.5 py-1 text-xs";
+      printBtn.textContent = actionsI18n.print_label || "Print label";
+      printBtn.addEventListener("click", () => openPrintLabel(batch));
+
+      const openTraceLink = document.createElement("a");
+      openTraceLink.href = traceUrl;
+      openTraceLink.target = "_blank";
+      openTraceLink.rel = "noopener noreferrer";
+      openTraceLink.className = "btn-secondary px-2.5 py-1 text-xs";
+      openTraceLink.textContent = actionsI18n.open_qr_page || "Open QR page";
+
+      qrActions.append(dlLink, printBtn, openTraceLink);
+      qrInfo.append(qrLabel, qrActions);
+      qrStrip.append(qrPlate, qrInfo);
+      card.appendChild(qrStrip);
+
       const footer = document.createElement("div");
       footer.className = "mt-auto flex flex-wrap items-center gap-2 border-t border-clay-border/70 pt-3";
 
@@ -884,6 +1015,24 @@ function initArtisanBatches() {
   if (msCancelEditBtn instanceof HTMLButtonElement) {
     msCancelEditBtn.addEventListener("click", resetMilestoneForm);
   }
+  if (printCloseBtn instanceof HTMLButtonElement) {
+    printCloseBtn.addEventListener("click", closePrintLabel);
+  }
+  if (printTriggerBtn instanceof HTMLButtonElement) {
+    printTriggerBtn.addEventListener("click", () => {
+      window.print();
+    });
+  }
+  if (printSheet instanceof HTMLElement) {
+    printSheet.addEventListener("click", (event) => {
+      if (event.target === printSheet) closePrintLabel();
+    });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && printSheet instanceof HTMLElement && !printSheet.hidden) {
+      closePrintLabel();
+    }
+  });
 
   syncHeroMedia();
   syncMilestoneMedia();

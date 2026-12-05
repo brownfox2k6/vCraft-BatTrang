@@ -21,6 +21,7 @@ from app.routers.guards import require_owner_or_admin
 from app.services.artisan_workshop_service import ArtisanMediaItem
 from app.services.audit_service import AuditAction, AuditService
 from app.services.auth_service import AuthenticatedUser
+from app.services.batch_qr_service import BatchQrService
 
 _VALID_STATUSES: frozenset[str] = frozenset(item.value for item in BatchStatus)
 _BATCH_CODE_PATTERN = re.compile(r"^BT-[A-Z0-9][A-Z0-9-]{1,27}$")
@@ -167,6 +168,9 @@ class ArtisanBatchItem(BaseModel):
     completed_at_display: str | None
     hero_media_id: uuid.UUID | None
     hero_media: ArtisanMediaItem | None
+    qr_url: str
+    qr_download_url: str
+    trace_url: str
     products: list[ArtisanBatchProductRef]
     milestones: list[ArtisanBatchMilestoneItem]
     created_at: datetime
@@ -492,6 +496,9 @@ class ArtisanBatchService:
                     ),
                     hero_media_id=batch.hero_media_id,
                     hero_media=_to_media_item(hero_asset) if hero_asset is not None else None,
+                    qr_url=BatchQrService.qr_url(batch.batch_code),
+                    qr_download_url=BatchQrService.qr_download_url(batch.batch_code),
+                    trace_url=BatchQrService.trace_path(batch.batch_code),
                     products=linked_products,
                     milestones=milestones,
                     created_at=batch.created_at,

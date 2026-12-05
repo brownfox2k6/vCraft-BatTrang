@@ -28,6 +28,7 @@ from app.services.artisan_product_service import ArtisanProductService
 from app.services.artisan_workshop_service import ArtisanWorkshopService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthError, AuthService, RateLimitExceededAuthError
+from app.services.batch_qr_service import BatchQrService
 from app.services.community_post_service import CommunityPostService
 from app.services.media_service import MediaService
 from app.services.public_product_service import PublicProductService
@@ -175,6 +176,7 @@ def get_public_product_service(
         product_repository=ProductRepository(db),
         workshop_repository=WorkshopRepository(db),
         media_repository=MediaRepository(db),
+        batch_repository=BatchRepository(db),
     )
 
 
@@ -230,6 +232,20 @@ def get_artisan_batch_service(
         media_repository=MediaRepository(db),
         audit_service=build_audit_service(db, clock=clock),
     )
+
+
+def get_batch_repository(
+    db: Annotated[Session, Depends(get_db)],
+) -> BatchRepository:
+    """Build BatchRepository wired with the request DB session."""
+    return BatchRepository(db)
+
+
+def get_batch_qr_service(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> BatchQrService:
+    """Build BatchQrService wired with runtime settings (PUBLIC_BASE_URL)."""
+    return BatchQrService(settings=settings)
 
 
 def get_artisan_workshop_service(

@@ -1,5 +1,6 @@
 """Application settings loaded from environment variables."""
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +15,14 @@ class Settings(BaseSettings):
 
     app_name: str = "vCraft Bat Trang"
     debug: bool = True
+    public_base_url: str = "http://localhost:8000"
+
+    @field_validator("public_base_url")
+    @classmethod
+    def _normalize_public_base_url(cls, value: str) -> str:
+        cleaned = value.strip().rstrip("/")
+        return cleaned or "http://localhost:8000"
+
     database_url: str = "postgresql+psycopg://vcraft:vcraft@localhost:5432/vcraft"
     session_cookie_name: str = "vcraft_session"
     session_ttl_seconds: int = 60 * 60 * 24 * 7

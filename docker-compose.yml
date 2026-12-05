@@ -31,6 +31,7 @@ services:
     environment:
       APP_NAME: ${APP_NAME:-vCraft Bat Trang}
       DEBUG: ${DEBUG:-true}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-vcraft}:${POSTGRES_PASSWORD:-vcraft}@db:5432/${POSTGRES_DB:-vcraft}
       TEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-vcraft}:${POSTGRES_PASSWORD:-vcraft}@db:5432/${POSTGRES_TEST_DB:-vcraft_test}
     ports:

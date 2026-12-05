@@ -5,17 +5,20 @@ import uuid
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.i18n import DEFAULT_LANG, normalize_lang
 from app.i18n.catalog import translate
 from app.i18n.fallback import localized_field
 from app.i18n.formatting import format_currency
+from app.models.batch import BatchType
 from app.models.product import Category, GlazeType, Product
 from app.models.workshop import Workshop
+from app.repositories.batch_repository import BatchRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.product_repository import ProductRepository, ProductSort
 from app.repositories.workshop_repository import WorkshopRepository
+from app.services.batch_qr_service import BatchQrService
 from app.services.public_workshop_service import (
     PublicMediaImage,
     PublicMediaPhoto,
@@ -64,6 +67,18 @@ class PublicProductWorkshopCard(BaseModel):
     is_open_now: bool
 
 
+class PublicProductBatchCard(BaseModel):
+    """Linked ProductionBatch QR traceability summary shown on /san-pham/{slug}."""
+
+    batch_code: str
+    batch_type: str
+    title: str
+    status: str
+    status_label: str
+    qr_url: str
+    trace_url: str
+
+
 class PublicProductDetail(BaseModel):
     """Full localized exhibition detail model rendered on /san-pham/{slug}."""
 
@@ -81,6 +96,8 @@ class PublicProductDetail(BaseModel):
     workshop: PublicProductWorkshopCard
     rfq_url: str
     related_products: list[PublicProductItem]
+    primary_batch: PublicProductBatchCard | None = None
+    batches: list[PublicProductBatchCard] = Field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -120,10 +137,12 @@ class PublicProductService:
         product_repository: ProductRepository,
         workshop_repository: WorkshopRepository,
         media_repository: MediaRepository,
+        batch_repository: BatchRepository | None = None,
     ) -> None:
         self._products = product_repository
         self._workshops = workshop_repository
         self._media = media_repository
+        self._batches = batch_repository
 
     def _hydrate_product_items(
         self,
@@ -251,6 +270,30 @@ class PublicProductService:
         )
         dimensions = product.dimensions.strip() if product.dimensions else None
 
+        linked_batches: list[PublicProductBatchCard] = []
+        if self._batches is not None:
+            raw_batches = self._batches.list_by_product_id(product.id)
+            exhibition_batches = [
+                b for b in raw_batches if b.batch_type == BatchType.EXHIBITION.value
+            ]
+            # Prioritize exhibition batches and never expose private rfq_order codes alongside them
+            visible_batches = exhibition_batches if exhibition_batches else raw_batches[:1]
+            for batch in visible_batches:
+                linked_batches.append(
+                    PublicProductBatchCard(
+                        batch_code=batch.batch_code,
+                        batch_type=batch.batch_type,
+                        title=localized_field(batch, "title", resolved_lang),
+                        status=batch.status,
+                        status_label=translate(
+                            f"artisan_batches.statuses.{batch.status}",
+                            resolved_lang,
+                        ).replace("\u00a0", " "),
+                        qr_url=BatchQrService.qr_url(batch.batch_code),
+                        trace_url=BatchQrService.trace_path(batch.batch_code),
+                    )
+                )
+
         return PublicProductDetail(
             slug=product.slug,
             name=localized_field(product, "name", resolved_lang),
@@ -273,6 +316,8 @@ class PublicProductService:
             ),
             rfq_url=f"/yeu-cau-bao-gia/tao?{rfq_query}",
             related_products=related_products,
+            primary_batch=linked_batches[0] if linked_batches else None,
+            batches=linked_batches,
         )
 
     def list_filter_options(self, *, lang: str = DEFAULT_LANG) -> ExploreFilterOptions:

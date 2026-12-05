@@ -24,6 +24,7 @@
   --color-ink: #1F2933;
   --color-ink-muted: #5C534A;
   --color-clay-border: #E5D9C8;
+  --color-qr-plate: #FFFFFF;
 
   /* Vietnamese-ready display and body fonts */
   --font-display: "Lora", Georgia, "Times New Roman", serif;
@@ -515,4 +516,64 @@
 
 .vcraft-map-switch-terracotta .vcraft-map-switch-track {
   background-color: var(--color-terracotta);
+}
+
+/* Always-light QR quiet-zone plate so phone cameras scan reliably in both Light & Dark modes */
+.qr-plate {
+  background-color: var(--color-qr-plate);
+  border: 1px solid var(--color-clay-border);
+}
+
+@media print {
+  body.vcraft-printing-batch-label aside,
+  body.vcraft-printing-batch-label header,
+  body.vcraft-printing-batch-label [data-drawer-backdrop],
+  body.vcraft-printing-batch-label [data-artisan-batches-root],
+  body.vcraft-printing-batch-label .vcraft-no-print {
+    display: none !important;
+  }
+
+  body.vcraft-printing-batch-label,
+  body.vcraft-printing-batch-label main {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+
+  body.vcraft-printing-batch-label [data-batch-print-sheet] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 1rem !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+  }
+
+  body.vcraft-printing-batch-label [data-batch-print-sheet] > div {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  body.vcraft-printing-batch-label .vcraft-print-label-card {
+    border: 2px solid #1f2933 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #1f2933 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.vcraft-printing-batch-label .vcraft-print-label-card * {
+    color: #1f2933 !important;
+    border-color: #d1d5db !important;
+  }
 }

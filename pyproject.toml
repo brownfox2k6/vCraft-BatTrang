@@ -15,6 +15,7 @@ dependencies = [
     "pydantic-settings",
     "argon2-cffi",
     "pillow",
+    "segno",
 ]
 
 [project.optional-dependencies]

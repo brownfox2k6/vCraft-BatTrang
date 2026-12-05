@@ -201,6 +201,67 @@
               </a>
             </div>
           </section>
+
+          {% if product.primary_batch %}
+            {% set batch = product.primary_batch %}
+            <section data-product-batch-qr class="surface-card space-y-4 p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="eyebrow">{{ t("product_detail.trace_eyebrow") }}</p>
+                <span class="rounded-full bg-cobalt-soft px-2.5 py-0.5 font-mono text-xs font-bold text-cobalt">
+                  {{ batch.batch_code }}
+                </span>
+              </div>
+
+              <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                <a
+                  href="{{ batch.trace_url }}"
+                  class="qr-plate shrink-0 rounded-xl p-2.5 shadow-xs transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                >
+                  <img
+                    src="{{ batch.qr_url }}"
+                    alt="{{ t('product_detail.trace_qr_alt', batch_code=batch.batch_code) }}"
+                    width="120"
+                    height="120"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-28 w-28 object-contain"
+                  >
+                </a>
+
+                <div class="min-w-0 flex-1 space-y-2">
+                  <h2 class="font-display text-base font-bold leading-snug text-ink sm:text-lg">
+                    {{ t("product_detail.trace_heading") }}
+                  </h2>
+                  <p class="text-sm font-medium text-ink">{{ batch.title }}</p>
+                  <p class="text-xs leading-relaxed text-ink-muted">
+                    {{ t("product_detail.trace_hint") }}
+                  </p>
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <span class="rounded-full bg-terracotta-soft px-2.5 py-0.5 text-[11px] font-semibold text-terracotta">
+                      {{ batch.status_label }}
+                    </span>
+                    <a href="{{ batch.trace_url }}" class="btn-secondary px-3.5 py-1.5 text-xs">
+                      {{ t("product_detail.trace_cta") }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {% if product.batches | length > 1 %}
+                <div class="flex flex-wrap items-center gap-1.5 border-t border-clay-border/70 pt-3 text-xs">
+                  <span class="font-medium text-ink-muted">{{ t("product_detail.trace_other_batches") }}</span>
+                  {% for other_batch in product.batches[1:] %}
+                    <a
+                      href="{{ other_batch.trace_url }}"
+                      class="rounded-full border border-clay-border bg-cream px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cobalt transition-colors hover:border-cobalt/40 hover:bg-cobalt-soft"
+                    >
+                      {{ other_batch.batch_code }}
+                    </a>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </section>
+          {% endif %}
         </div>
       </div>
     </div>
