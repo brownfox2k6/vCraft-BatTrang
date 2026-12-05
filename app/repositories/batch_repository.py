@@ -4,10 +4,10 @@ import re
 import uuid
 from collections.abc import Sequence
 
-from sqlalchemy import delete, select
+from sqlalchemy import case, delete, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models.batch import BatchMilestone, BatchProduct, ProductionBatch
+from app.models.batch import BatchMilestone, BatchProduct, BatchType, ProductionBatch
 from app.models.product import Product
 from app.models.workshop import Workshop
 
@@ -43,6 +43,31 @@ class BatchRepository:
                 selectinload(ProductionBatch.milestones),
             )
             .where(ProductionBatch.id == batch_id)
+        )
+
+    def get_by_batch_code(self, batch_code: str) -> ProductionBatch | None:
+        """Fetch a production batch by its unique human-readable batch_code."""
+        return self._session.scalar(
+            select(ProductionBatch).where(ProductionBatch.batch_code == batch_code)
+        )
+
+    def list_by_product_id(self, product_id: uuid.UUID) -> list[ProductionBatch]:
+        """List batches linked to a product, prioritizing newest exhibition batches first."""
+        exhibition_priority = case(
+            (ProductionBatch.batch_type == BatchType.EXHIBITION.value, 0),
+            else_=1,
+        )
+        return list(
+            self._session.scalars(
+                select(ProductionBatch)
+                .join(BatchProduct, BatchProduct.batch_id == ProductionBatch.id)
+                .where(BatchProduct.product_id == product_id)
+                .order_by(
+                    exhibition_priority.asc(),
+                    ProductionBatch.created_at.desc(),
+                    ProductionBatch.id.desc(),
+                )
+            ).all()
         )
 
     def get_by_id_for_update(self, batch_id: uuid.UUID) -> ProductionBatch | None:

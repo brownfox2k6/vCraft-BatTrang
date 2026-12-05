@@ -21,6 +21,7 @@ from app.i18n.catalog import translate
 from app.routers.api.admin import router as admin_api_router
 from app.routers.api.artisan import router as artisan_api_router
 from app.routers.api.auth import router as auth_api_router
+from app.routers.api.batches import router as batches_api_router
 from app.routers.api.categories import router as categories_api_router
 from app.routers.api.health import router as health_router
 from app.routers.api.media import router as media_api_router
@@ -191,6 +192,11 @@ def create_app(
             path == "/api/health"
             or path.startswith("/static/")
             or (path.startswith("/media/") and not path.startswith("/media/news/"))
+            or (
+                request.method == "GET"
+                and path.startswith("/api/batches/")
+                and path.endswith("/qr")
+            )
         ):
             return await call_next(request)
 
@@ -258,6 +264,7 @@ def create_app(
     app.include_router(auth_api_router)
     app.include_router(admin_api_router)
     app.include_router(artisan_api_router)
+    app.include_router(batches_api_router)
     app.include_router(categories_api_router)
     app.include_router(media_api_router)
     app.include_router(search_api_router)

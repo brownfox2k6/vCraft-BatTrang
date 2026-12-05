@@ -792,6 +792,12 @@
     "workshop_address_label": "Địa chỉ",
     "workshop_hours_label": "Giờ mở cửa",
     "view_workshop": "Xem xưởng",
+    "trace_eyebrow": "Truy xuất nguồn gốc",
+    "trace_heading": "Truy xuất nguồn gốc Lô gốm",
+    "trace_hint": "Quét mã QR bằng điện thoại hoặc mở nhật ký lò gốm để xem toàn bộ quá trình chế tác của lô này.",
+    "trace_cta": "Xem nhật ký lô gốm",
+    "trace_qr_alt": "Mã QR truy xuất nguồn gốc lô {batch_code}",
+    "trace_other_batches": "Lô khác gắn tác phẩm:",
     "story_eyebrow": "Hồ sơ tác phẩm",
     "story_heading": "Câu chuyện & kỹ thuật chế tác",
     "related_eyebrow": "Gợi ý triển lãm",
@@ -942,7 +948,21 @@
       "save_milestone": "Lưu mốc",
       "delete_milestone": "Xóa mốc",
       "confirm_delete_milestone": "Bạn có chắc muốn xóa mốc nhật ký này không?",
-      "remove_photo": "Gỡ ảnh"
+      "remove_photo": "Gỡ ảnh",
+      "download_qr": "Tải PNG",
+      "print_label": "In tem lô",
+      "open_qr_page": "Mở trang QR",
+      "print_now": "In ngay",
+      "close_print_preview": "Đóng"
+    },
+    "qr": {
+      "section_label": "Mã QR truy xuất lô",
+      "preview_alt": "Mã QR truy xuất nguồn gốc lô {batch_code}",
+      "print_title": "Tem truy xuất nguồn gốc Lô gốm",
+      "print_brand": "vCraft Bát Tràng · Xã Bát Tràng, Thành phố Hà Nội",
+      "print_scan_note": "Quét mã QR bằng điện thoại để xem nhật ký chế tác và xưởng nghệ nhân.",
+      "print_quantity_label": "Quy mô lô",
+      "print_products_label": "Tác phẩm thuộc lô"
     },
     "empty": {
       "heading": "Chưa có lô sản xuất nào",
