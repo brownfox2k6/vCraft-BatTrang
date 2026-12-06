@@ -31,6 +31,7 @@ from app.services.auth_service import AuthError, AuthService, RateLimitExceededA
 from app.services.batch_qr_service import BatchQrService
 from app.services.community_post_service import CommunityPostService
 from app.services.media_service import MediaService
+from app.services.public_batch_service import PublicBatchService
 from app.services.public_product_service import PublicProductService
 from app.services.public_workshop_service import PublicWorkshopService
 from app.services.search_suggest_service import SearchSuggestService
@@ -246,6 +247,16 @@ def get_batch_qr_service(
 ) -> BatchQrService:
     """Build BatchQrService wired with runtime settings (PUBLIC_BASE_URL)."""
     return BatchQrService(settings=settings)
+
+
+def get_public_batch_service(
+    db: Annotated[Session, Depends(get_db)],
+) -> PublicBatchService:
+    """Build PublicBatchService wired with the request DB session."""
+    return PublicBatchService(
+        batch_repository=BatchRepository(db),
+        media_repository=MediaRepository(db),
+    )
 
 
 def get_artisan_workshop_service(
