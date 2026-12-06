@@ -34,6 +34,7 @@ from app.routers.dependencies import build_auth_service, get_request_lang
 from app.routers.guards import ApiGuardError, WebForbiddenError, WebRedirectError
 from app.routers.news import router as news_router
 from app.routers.web.auth import router as auth_web_router
+from app.routers.web.batches import router as batches_web_router
 from app.routers.web.home import router as home_router
 from app.routers.web.lang import router as lang_router
 from app.routers.web.media import router as media_web_router
@@ -274,6 +275,7 @@ def create_app(
     app.include_router(lang_router)
     app.include_router(auth_web_router)
     app.include_router(media_web_router)
+    app.include_router(batches_web_router)
     app.include_router(products_web_router)
     app.include_router(workshops_web_router)
     app.include_router(portals_web_router)

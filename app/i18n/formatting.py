@@ -59,6 +59,16 @@ def format_date(value: date | datetime, lang: str = DEFAULT_LANG) -> str:
     return f"{target.day:02d}/{target.month:02d}/{target.year:04d}"
 
 
+def format_short_date(value: date | datetime, lang: str = DEFAULT_LANG) -> str:
+    """Format a compact day/month label (`DD.MM` in VI, `Mon D` in EN) for timelines."""
+    resolved = normalize_lang(lang)
+    target = _to_vietnam_datetime(value) if isinstance(value, datetime) else value
+    if resolved == "en":
+        month_name = _EN_MONTH_ABBR[target.month - 1]
+        return f"{month_name} {target.day}"
+    return f"{target.day:02d}.{target.month:02d}"
+
+
 def format_datetime(value: datetime, lang: str = DEFAULT_LANG) -> str:
     """Format a datetime in Vietnam time as `DD/MM/YYYY HH:MM` (VI) or `Mon D, YYYY, HH:MM` (EN)."""
     resolved = normalize_lang(lang)

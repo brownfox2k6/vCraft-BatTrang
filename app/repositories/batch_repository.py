@@ -8,7 +8,7 @@ from sqlalchemy import case, delete, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.batch import BatchMilestone, BatchProduct, BatchType, ProductionBatch
-from app.models.product import Product
+from app.models.product import Category, Product
 from app.models.workshop import Workshop
 
 _BATCH_CODE_NUM_RE = re.compile(r"^BT-(\d+)$", re.IGNORECASE)
@@ -50,6 +50,44 @@ class BatchRepository:
         return self._session.scalar(
             select(ProductionBatch).where(ProductionBatch.batch_code == batch_code)
         )
+
+    def get_public_by_batch_code(
+        self,
+        batch_code: str,
+    ) -> tuple[ProductionBatch, Workshop] | None:
+        """Fetch a publicly visible batch belonging to a verified, active workshop."""
+        row = self._session.execute(
+            select(ProductionBatch, Workshop)
+            .join(Workshop, ProductionBatch.workshop_id == Workshop.id)
+            .options(selectinload(ProductionBatch.milestones))
+            .where(
+                ProductionBatch.batch_code == batch_code,
+                Workshop.is_verified.is_(True),
+                Workshop.is_active.is_(True),
+            )
+        ).first()
+        if row is None:
+            return None
+        batch, workshop = row
+        return batch, workshop
+
+    def list_published_products_for_batch(
+        self,
+        batch_id: uuid.UUID,
+    ) -> list[tuple[Product, Category]]:
+        """Return published products linked to a batch along with their category and media."""
+        rows = self._session.execute(
+            select(Product, Category)
+            .join(BatchProduct, BatchProduct.product_id == Product.id)
+            .join(Category, Product.category_id == Category.id)
+            .options(selectinload(Product.media_items))
+            .where(
+                BatchProduct.batch_id == batch_id,
+                Product.is_published.is_(True),
+            )
+            .order_by(Product.created_at.desc(), Product.id.desc())
+        ).all()
+        return [(product, category) for product, category in rows]
 
     def list_by_product_id(self, product_id: uuid.UUID) -> list[ProductionBatch]:
         """List batches linked to a product, prioritizing newest exhibition batches first."""
