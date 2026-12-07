@@ -28,7 +28,7 @@ def read_home(
     lang: Annotated[Lang, Depends(get_request_lang)],
 ) -> HTMLResponse:
     """Render the vCraft Bát Tràng exhibition homepage backed by live PostgreSQL catalog data."""
-    featured_workshops = workshop_service.list_featured_workshops(lang=lang, limit=3)
+    featured_workshops = workshop_service.list_featured_workshops(lang=lang, limit=6)
     featured_products = product_service.list_featured_products(lang=lang, limit=8)
     categories = product_service.list_public_categories(lang=lang)
     return templates.TemplateResponse(

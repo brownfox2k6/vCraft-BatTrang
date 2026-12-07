@@ -231,6 +231,53 @@
     -webkit-mask-size: 96px 36px;
     mask-size: 96px 36px;
   }
+
+  .vcraft-no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .vcraft-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vcraft-hero-slide {
+    opacity: 0;
+    transform: scale(1.03);
+    transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 7000ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .vcraft-hero-slide-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
+  }
+
+  .vcraft-reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vcraft-reveal-ready [data-reveal].vcraft-reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vcraft-hero-slide,
+    .vcraft-hero-slide-active {
+      transform: none;
+      transition: opacity 200ms ease;
+    }
+
+    .vcraft-reveal-ready [data-reveal] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
 }
 
 

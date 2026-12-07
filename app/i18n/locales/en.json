@@ -61,9 +61,22 @@
     "hero_lead": "Meet the keepers of the craft. Discover one-of-a-kind ceramics, trace every kiln batch from clay to glaze, and connect directly with verified family workshops.",
     "cta_explore": "Explore the Village",
     "cta_map": "Find Workshops to Visit",
-    "hero_image_alt": "A Bát Tràng master ceramic artisan's hands shaping raw clay on a traditional pottery wheel beside cobalt-blue porcelain vases",
-    "hero_caption": "Shaped by master hands",
-    "hero_location": "Bát Tràng Commune, Hanoi",
+    "hero_slides": {
+      "controls_aria": "Bát Tràng hero slideshow controls",
+      "slide_btn_aria": "Show slide {index}: {caption}",
+      "wheel_alt": "A Bát Tràng master ceramic artisan's hands shaping raw clay on a traditional pottery wheel beside cobalt-blue porcelain vases",
+      "wheel_caption": "Traditional Wheel Shaping",
+      "glazing_alt": "A Bát Tràng ceramic artisan hand-painting cobalt-blue lotus motifs with a fine bamboo brush",
+      "glazing_caption": "Hand-Painted Cobalt Glaze",
+      "kiln_alt": "Inside a heritage Bát Tràng brick kiln stacked with glowing handmade ceramic jars and vases",
+      "kiln_caption": "Traditional Brick Kiln Firing",
+      "gallery_alt": "Curated Bát Tràng showroom showcasing cobalt-blue vases and ivory crackle-glaze tea sets",
+      "gallery_caption": "Finished Exhibition Pieces"
+    },
+    "carousel": {
+      "prev_aria": "Scroll left",
+      "next_aria": "Scroll right"
+    },
     "card_title": "Bát Tràng Pottery Village\nDigital Exhibition",
     "card_location": "Bát Tràng Commune · Hanoi",
     "highlights": {
@@ -71,7 +84,6 @@
       "map": "Explore Village Map"
     },
     "workshops_section": {
-      "eyebrow": "Verified Craft Families",
       "heading": "Every Workshop, a Story",
       "view_all": "View all workshops",
       "view_detail": "View details",
@@ -80,28 +92,33 @@
       "empty_cta": "Browse Workshop Directory"
     },
     "products_section": {
-      "eyebrow": "Curated Exhibition",
       "heading": "Featured Ceramics",
       "view_all": "View all ceramics",
-      "categories_label": "Ceramic categories",
+      "categories_aria": "Filter by ceramic category",
       "categories_all": "All",
+      "loading": "Loading ceramics...",
+      "empty_category": "No published ceramics are currently listed in this category.",
       "empty_heading": "Featured ceramic works are arriving soon",
       "empty_body": "Handcrafted pieces from verified family workshops will appear here as they are published. You can still browse the catalog or request a quote.",
       "empty_cta": "Open Ceramic Catalog"
     },
     "craft_pillars": {
-      "eyebrow": "Verified Provenance · Direct Connection",
       "heading": "From River Clay to Transparent QR Traceability",
       "lead": "Every firing batch in Bát Tràng Commune is documented step by step by the artisan, paired with live workshop visiting status and multi-workshop wholesale quotes.",
       "qr_steps": {
-        "clay": "Clay Preparation",
-        "shaping": "Wheel Shaping",
-        "glazing": "Hand Cobalt Glazing",
-        "firing": "Kiln Firing & QR Code"
+        "wheel": "Clay Prep & Wheel Shaping",
+        "glazing": "Hand-Painted Cobalt Glaze",
+        "kiln": "Traditional Kiln Firing",
+        "qr_ready": "Finished Pieces & QR Code"
+      },
+      "qr_descs": {
+        "wheel": "Red River clay is carefully refined and shaped by hand on the artisan's pottery wheel.",
+        "glazing": "Lotus and dragon motifs are hand-brushed in cobalt oxide before traditional glazing.",
+        "kiln": "Greenware enters the brick kiln under careful temperature control for luminous glaze depth.",
+        "qr_ready": "Each firing batch is inspected and issued a QR code linking visitors to its complete craft log."
       }
     },
     "closing_cta": {
-      "eyebrow": "Direct From the Kiln",
       "heading": "Commission custom ceramics or source wholesale directly from Bát Tràng Commune, Hanoi",
       "body": "Submit a quote request across verified family workshops, compare offers, and follow every firing batch with transparent QR traceability.",
       "rfq_cta": "Request a Quote",

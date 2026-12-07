@@ -19,7 +19,13 @@ from app.models.workshop import Workshop, WorkshopMedia, WorkshopMediaKind
 from tests.conftest import ClientFactory
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-HERO_WEBP_PATH = PROJECT_ROOT / "app" / "static" / "img" / "hero-battrang.webp"
+HERO_IMG_DIR = PROJECT_ROOT / "app" / "static" / "img"
+HERO_WEBP_FILENAMES = (
+    "hero-battrang.webp",
+    "hero-glazing.webp",
+    "hero-kiln.webp",
+    "hero-gallery.webp",
+)
 
 
 @contextmanager
@@ -60,11 +66,13 @@ def _create_asset(
 def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
     make_client: ClientFactory,
 ) -> None:
-    assert HERO_WEBP_PATH.is_file(), f"Expected real hero WebP at {HERO_WEBP_PATH}"
-    with Image.open(HERO_WEBP_PATH) as hero_img:
-        assert hero_img.format == "WEBP"
-        assert hero_img.width >= 800
-        assert hero_img.height >= 500
+    for filename in HERO_WEBP_FILENAMES:
+        img_path = HERO_IMG_DIR / filename
+        assert img_path.is_file(), f"Expected real hero WebP at {img_path}"
+        with Image.open(img_path) as hero_img:
+            assert hero_img.format == "WEBP"
+            assert hero_img.width >= 800
+            assert hero_img.height >= 500
 
     with make_client() as anon:
         vi_resp = anon.get("/")
@@ -72,12 +80,20 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
         vary_values = [v.strip().lower() for v in vi_resp.headers.get("vary", "").split(",") if v]
         assert "cookie" in vary_values
         html_vi = vi_resp.text
-        assert "/static/img/hero-battrang.webp" in html_vi
+        for filename in HERO_WEBP_FILENAMES:
+            assert f"/static/img/{filename}" in html_vi
+
+        hero_section_vi = html_vi.split("data-hero-slideshow", 1)[1].split("</section>", 1)[0]
+        assert "Tinh hoa" not in hero_section_vi
+        assert "TINH HOA" not in hero_section_vi
+
         assert "Mỗi nếp nhà, một câu\u00a0chuyện" in html_vi
         assert "Tác\u00a0phẩm nổi bật" in html_vi
         assert "Xã\u00a0Bát\u00a0Tràng" in html_vi
         assert "Gia Lâm" not in html_vi
         assert "Thôn Bát Tràng" not in html_vi
+        assert "data-qr-journey" in html_vi
+        assert "/static/js/home_exhibition.js" in html_vi
         for path in (
             "/kham-pha",
             "/kham-pha?category=binh-hoa",
@@ -87,22 +103,30 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
             "/yeu-cau-bao-gia/tao",
         ):
             assert f'href="{path}"' in html_vi
-        # Always-visible craft pillars & QR batch lifecycle steps
+        # Always-visible craft pillars & QR batch lifecycle steps + empty-DB fallback copy
         assert "Truy xuất lô\u00a0gốm\u00a0QR" in html_vi
         assert "Bình hoa" in html_vi
+        assert "Danh bạ xưởng\u00a0gốm Bát\u00a0Tràng đang được cập\u00a0nhật" in html_vi
+        assert "Bộ sưu tập tác\u00a0phẩm đang được trưng bày\xa0dần" in html_vi
 
         anon.cookies.set(LANG_COOKIE_NAME, "en")
         en_resp = anon.get("/")
         assert en_resp.status_code == 200
         html_en = en_resp.text
-        assert "/static/img/hero-battrang.webp" in html_en
+        for filename in HERO_WEBP_FILENAMES:
+            assert f"/static/img/{filename}" in html_en
+        hero_section_en = html_en.split("data-hero-slideshow", 1)[1].split("</section>", 1)[0]
+        assert "Craft Village Heritage" not in hero_section_en
+
         assert "Every Workshop, a\u00a0Story" in html_en
         assert "Featured Ceramics" in html_en
         assert "Bát\u00a0Tràng\u00a0Commune" in html_en
         assert "Meet the\u00a0Artisans" in html_en
         assert "Tea Sets" in html_en
         assert "Vases" in html_en
-        assert "Kiln Firing" in html_en
+        assert "Traditional Kiln Firing" in html_en
+        assert "Verified\u00a0workshop directory is being\u00a0curated" in html_en
+        assert "Featured ceramic works are arriving\u00a0soon" in html_en
 
 
 def test_homepage_displays_verified_workshops_and_featured_products_without_leaking_hidden(
@@ -203,15 +227,36 @@ def test_homepage_displays_verified_workshops_and_featured_products_without_leak
             name_en="Lam Cobalt House",
             with_cover=True,
         )
-        ws4_nocover, _ = _make_workshop(
+        ws4, _ = _make_workshop(
             idx=4,
+            slug="xuong-men-ran-home",
+            name_vi="Xưởng Men Rạn Cổ",
+            name_en="Heritage Crackle Studio",
+            with_cover=True,
+        )
+        ws5, _ = _make_workshop(
+            idx=5,
+            slug="xuong-gom-nau-home",
+            name_vi="Xưởng Gốm Nâu",
+            name_en="Brown Clay Studio",
+            with_cover=True,
+        )
+        ws6, _ = _make_workshop(
+            idx=6,
+            slug="xuong-men-ngoc-home",
+            name_vi="Xưởng Men Ngọc",
+            name_en="Celadon Glaze Studio",
+            with_cover=True,
+        )
+        ws7_nocover, _ = _make_workshop(
+            idx=7,
             slug="xuong-khong-anh-home",
             name_vi="Xưởng Chưa Có Ảnh",
             name_en="No Cover Workshop",
             with_cover=False,
         )
         ws_unverified, u_unv = _make_workshop(
-            idx=5,
+            idx=8,
             slug="xuong-chua-duyet-home",
             name_vi="Xưởng Chưa Xác Minh",
             name_en="Unverified Workshop",
@@ -219,7 +264,7 @@ def test_homepage_displays_verified_workshops_and_featured_products_without_leak
             is_active=True,
         )
         ws_locked, u_lock = _make_workshop(
-            idx=6,
+            idx=9,
             slug="xuong-bi-khoa-home",
             name_vi="Xưởng Đang Bị Khóa",
             name_en="Locked Workshop",
@@ -354,16 +399,21 @@ def test_homepage_displays_verified_workshops_and_featured_products_without_leak
         assert vi_resp.status_code == 200
         html_vi = vi_resp.text
 
-        # Only verified, active workshops with covers are prioritized into the 3 home slots
+        # Verified active workshops with covers appear in carousel (capped at 6); 7th/hidden leak
         for expected_slug, expected_name in (
             ("xuong-an-gom-home", "Xưởng An Gốm"),
             ("xuong-gom-moc-home", "Gốm Mộc Gia Truyền"),
             ("xuong-nha-lam-home", "Nhà Gốm Lam"),
+            ("xuong-men-ran-home", "Xưởng Men Rạn Cổ"),
+            ("xuong-gom-nau-home", "Xưởng Gốm Nâu"),
+            ("xuong-men-ngoc-home", "Xưởng Men Ngọc"),
         ):
             assert f'href="/xuong/{expected_slug}"' in html_vi
             assert expected_name in html_vi
             assert f"home_ws_{expected_slug}_medium.webp" in html_vi
 
+        assert 'data-carousel-track="workshops"' in html_vi
+        assert 'data-carousel-track="products"' in html_vi
         assert "Xưởng Chưa Có Ảnh" not in html_vi
         assert "Xưởng Chưa Xác Minh" not in html_vi
         assert "Xưởng Đang Bị Khóa" not in html_vi
@@ -396,3 +446,10 @@ def test_homepage_displays_verified_workshops_and_featured_products_without_leak
         assert "Unpublished Jade Vase" not in html_en
         assert "Locked Workshop Product" not in html_en
         assert "Unverified Workshop Product" not in html_en
+
+        # Category AJAX endpoint used by home_exhibition.js returns localized category items
+        cat_api = anon.get("/api/products?category=binh-hoa&page_size=8")
+        assert cat_api.status_code == 200
+        cat_items = cat_api.json()["data"]
+        assert len(cat_items) == 8
+        assert all(item["category_slug"] == "binh-hoa" for item in cat_items)
