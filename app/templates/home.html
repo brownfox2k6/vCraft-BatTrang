@@ -1,97 +1,67 @@
 {% extends "base.html" %}
-{% block footer_decoration %}glaze-waves{% endblock %}
-{% macro cover(asset, sizes) %}
-  {% if asset %}
-    {% with thumb_url="/media/" ~ asset.thumb_path, medium_url="/media/" ~ asset.medium_path, large_url="/media/" ~ asset.large_path, css_class="aspect-[4/3] w-full object-cover", alt="" %}
-      {% include "partials/responsive_image.html" %}
-    {% endwith %}
-  {% endif %}
-{% endmacro %}
+
 {% block content %}
-<section class="glaze-waves bg-cream">
-  <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
-    <div class="min-w-0 space-y-6">
-      <p class="eyebrow">{{ t("home.eyebrow") }}</p>
-      <h1 class="heading-hero whitespace-pre-line font-bold tracking-tight text-ink first-line:italic first-line:text-cobalt">{{ t("home.hero_title") }}</h1>
-      <p class="text-lead max-w-xl text-ink-muted">{{ t("home.hero_lead") }}</p>
-      <div class="flex flex-wrap gap-3">
-        <a href="/kham-pha" class="btn-primary">{{ t("home.cta_explore") }} <span aria-hidden="true">→</span></a>
-        <a href="/ban-do" class="btn-secondary">{{ t("home.cta_map") }}</a>
-      </div>
-      <nav aria-label="{{ t('home.experiences_label') }}" class="grid gap-3 border-t border-clay-border pt-5 sm:grid-cols-3">
-        {% for key, href, icon in [("artisans", "/xuong", "M3 21c0-8 4-13 12-17m-9 12C0 12 4 7 4 7s7 1 6 6m0-4C11 3 16 2 21 2c0 6-4 10-10 9"), ("experience", "/ban-do?has_experience=true", "M9 2h6l-1 4c0 3 5 5 5 10 0 3-2 5-3 6H8c-2-2-3-4-3-6 0-5 5-7 5-10z"), ("map", "/ban-do", "m2 5 6-3 8 3 6-3v16l-6 3-8-3-6 3zm6-3v16m8-13v16")] %}
-          <a href="{{ href }}" class="flex items-center gap-2 text-sm font-medium text-ink hover:text-cobalt">
-            <svg aria-hidden="true" class="h-6 w-6 shrink-0 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="{{ icon }}"/></svg>
-            {{ t("home.pillars." ~ key ~ "_title") }}
+<section class="relative overflow-hidden bg-gradient-to-br from-cream via-cream to-cream-deep/90">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="space-y-6 lg:col-span-7">
+        <p class="eyebrow">{{ t("home.eyebrow") }}</p>
+        <h1 class="heading-hero font-bold tracking-tight whitespace-pre-line text-cobalt">
+          {{ t("home.hero_title") }}
+        </h1>
+        <p class="text-lead max-w-2xl text-ink-muted">
+          {{ t("home.hero_lead") }}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+          <a href="/kham-pha" class="btn-primary">
+            {{ t("home.cta_explore") }}
+            <span aria-hidden="true">&rarr;</span>
           </a>
-        {% endfor %}
-      </nav>
-    </div>
-    <figure class="mx-auto w-full max-w-lg">
-      <img class="aspect-[4/3] w-full rounded-t-[999px] object-cover" src="{{ static_url('/static/img/hero-battrang.webp') }}" alt="{{ t('home.hero_alt') }}" width="1280" height="960" fetchpriority="high">
-      <figcaption class="mt-2 text-right text-xs text-ink-muted">
-        <a class="underline" href="https://commons.wikimedia.org/wiki/File:Bat-Trang-Ceramic-Village13.jpg">Steven C. Price</a> ·
-        <a class="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-      </figcaption>
-    </figure>
-  </div>
-</section>
-<section class="border-y border-clay-border bg-cream-deep" aria-labelledby="workshops-heading">
-  <div class="mx-auto max-w-7xl space-y-6 px-4 py-12 sm:px-6 lg:px-8">
-    <div class="flex flex-wrap items-baseline justify-between gap-3">
-      <h2 id="workshops-heading" class="heading-section text-cobalt">{{ t("home.workshops_title") }}</h2>
-      <a class="font-medium text-cobalt underline" href="/xuong">{{ t("home.all_workshops") }} →</a>
-    </div>
-    {% if featured_workshops %}
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {% for shop, asset in featured_workshops %}
-      <article class="surface-card flex min-w-0 flex-col overflow-hidden">
-        {{ cover(asset, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw") }}
-        <div class="flex flex-1 flex-col items-start gap-2 p-5">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 class="break-words font-display text-xl font-bold text-ink">{{ localize(shop, "name") }}</h3>
-            <span class="rounded-full bg-cobalt-soft px-2 py-1 text-xs font-semibold text-cobalt">✓ {{ t("home.verified") }}</span>
-          </div>
-          <p class="line-clamp-3 break-words text-ink-muted">{{ localize(shop, "tagline") or localize(shop, "history") }}</p>
-          <p class="mt-auto pt-2 text-sm text-ink-muted">{{ t("home.commune") }}</p>
-          <a class="font-medium text-cobalt underline" href="/xuong/{{ shop.slug }}">{{ t("home.details") }} →</a>
+          <a href="/ban-do" class="btn-secondary">
+            {{ t("home.cta_map") }}
+          </a>
         </div>
-      </article>
-      {% endfor %}
-    </div>
-    {% else %}<p class="surface-card p-6 text-ink-muted">{{ t("home.empty_workshops") }}</p>{% endif %}
-  </div>
-</section>
-<section class="bg-cream" aria-labelledby="products-heading">
-  <div class="mx-auto max-w-7xl space-y-6 px-4 py-12 sm:px-6 lg:px-8">
-    <div class="flex flex-wrap items-baseline justify-between gap-3">
-      <h2 id="products-heading" class="heading-section text-cobalt">{{ t("home.products_title") }}</h2>
-      <a class="font-medium text-cobalt underline" href="/kham-pha">{{ t("home.all_products") }} →</a>
-    </div>
-    {% if featured_products %}
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {% for product, shop, asset in featured_products %}
-      <article class="surface-card-interactive surface-card flex min-w-0 overflow-hidden">
-        <a href="/san-pham/{{ product.slug }}" class="flex w-full flex-col">
-          {{ cover(asset, "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw") }}
-          <div class="flex flex-1 flex-col gap-2 p-5">
-            <p class="break-words text-sm text-ink-muted">{{ localize(shop, "name") }}</p>
-            <h3 class="break-words font-display text-lg font-semibold text-cobalt">{{ localize(product, "name") }}</h3>
-            <p class="mt-auto pt-2 font-medium text-ink">{{ product.price_vnd | format_currency }}</p>
+      </div>
+
+      <div class="lg:col-span-5" aria-hidden="true">
+        <div class="surface-card relative overflow-hidden p-8 sm:p-10 bg-gradient-to-br from-surface via-cream to-cobalt-soft/50">
+          <div class="mx-auto flex max-w-xs flex-col items-center text-center">
+            <svg viewBox="0 0 180 180" class="h-40 w-40 sm:h-44 sm:w-44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="90" cy="90" r="82" class="text-clay-border" stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 5" />
+              <circle cx="90" cy="90" r="68" class="text-cobalt-soft" fill="currentColor" />
+              <path d="M68 34h44l-5 19c16 11 26 27 26 47 0 23-13 41-25 51H72c-12-10-25-28-25-51 0-20 10-36 26-47l-5-19Z" class="text-cream" fill="currentColor" stroke="var(--color-cobalt)" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M52 93c12 7 24 7 38 0s26-7 38 0" class="text-cobalt" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M56 108c11 6 22 6 34 0s23-6 34 0" class="text-cobalt" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
+              <circle cx="90" cy="76" r="6" class="text-terracotta" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" />
+              <path d="M64 128h52" class="text-terracotta" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M65 34h50" class="text-terracotta" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+            <p class="mt-5 font-display text-lg font-semibold text-balance whitespace-pre-line text-cobalt">
+              {{ t("home.card_title") }}
+            </p>
+            <p class="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-terracotta">
+              {{ t("home.card_location") }}
+            </p>
           </div>
-        </a>
-      </article>
-      {% endfor %}
+        </div>
+      </div>
     </div>
-    {% else %}<p class="surface-card p-6 text-ink-muted">{{ t("home.empty_products") }}</p>{% endif %}
+
+    <dl class="mt-12 grid grid-cols-1 gap-5 border-t border-clay-border/80 pt-8 sm:grid-cols-3">
+      <div class="surface-card p-5">
+        <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.artisans_title") }}</dt>
+        <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.artisans_body") }}</dd>
+      </div>
+      <div class="surface-card p-5">
+        <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.qr_title") }}</dt>
+        <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.qr_body") }}</dd>
+      </div>
+      <div class="surface-card p-5">
+        <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.rfq_title") }}</dt>
+        <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.rfq_body") }}</dd>
+      </div>
+    </dl>
   </div>
 </section>
-{% if not current_user or current_user.role == "buyer" %}
-<section class="glaze-waves bg-cobalt-action text-on-cobalt">
-  <div class="relative mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-4 py-12 sm:px-6 lg:px-8">
-    <h2 class="heading-section">{{ t("home.quote_heading") }}</h2>
-    <a class="rounded-full border border-current px-5 py-3 font-semibold" href="/yeu-cau-bao-gia/tao">{{ t("nav.rfq_cta") }} →</a>
-  </div>
-</section>
-{% endif %}
 {% endblock %}
