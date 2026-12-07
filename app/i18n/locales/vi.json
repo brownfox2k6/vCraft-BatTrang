@@ -61,8 +61,69 @@
     "hero_lead": "Gặp người giữ nghề. Khám phá từng tác phẩm độc bản, truy xuất trọn vẹn hành trình từng lô gốm và kết nối trực tiếp với các xưởng truyền thống đã xác minh.",
     "cta_explore": "Khám phá làng gốm",
     "cta_map": "Tìm xưởng tham quan",
+    "hero_slides": {
+      "controls_aria": "Điều khiển trình chiếu ảnh Bát Tràng",
+      "slide_btn_aria": "Xem ảnh {index}: {caption}",
+      "wheel_alt": "Đôi tay nghệ nhân Xã Bát Tràng vuốt bình gốm mộc trên bàn xoay truyền thống bên kệ bình men lam",
+      "wheel_caption": "Vuốt gốm bàn xoay thủ công",
+      "glazing_alt": "Nghệ nhân Xã Bát Tràng vẽ tay họa tiết hoa sen men lam bằng bút lông tre",
+      "glazing_caption": "Vẽ men lam bằng bút lông",
+      "kiln_alt": "Bên trong lò bầu gạch nung gốm truyền thống tại Xã Bát Tràng với ánh lửa ấm",
+      "kiln_caption": "Nung gốm trong lò truyền thống",
+      "gallery_alt": "Không gian trưng bày bình gốm men lam và bộ ấm chén men rạn cổ tại Xã Bát Tràng",
+      "gallery_caption": "Tác phẩm gốm hoàn thiện"
+    },
+    "carousel": {
+      "prev_aria": "Cuộn sang trái",
+      "next_aria": "Cuộn sang phải"
+    },
     "card_title": "Triển lãm số Làng gốm Bát Tràng",
     "card_location": "Xã Bát Tràng · Hà Nội",
+    "highlights": {
+      "experience": "Trải nghiệm làm gốm",
+      "map": "Khám phá bản đồ làng nghề"
+    },
+    "workshops_section": {
+      "heading": "Mỗi nếp nhà, một câu chuyện",
+      "view_all": "Xem tất cả xưởng",
+      "view_detail": "Xem chi tiết",
+      "empty_heading": "Danh bạ xưởng gốm Bát Tràng đang được cập nhật",
+      "empty_body": "Ban Quản lý Làng gốm Bát Tràng đang xác minh thêm các hộ gia đình và nghệ nhân tại Xã Bát Tràng, Thành phố Hà Nội.",
+      "empty_cta": "Khám phá danh bạ xưởng"
+    },
+    "products_section": {
+      "heading": "Tác phẩm nổi bật",
+      "view_all": "Xem tất cả tác phẩm",
+      "categories_aria": "Lọc theo phân loại gốm",
+      "categories_all": "Tất cả",
+      "loading": "Đang tải tác phẩm...",
+      "empty_category": "Chưa có tác phẩm công khai nào trong phân loại này.",
+      "empty_heading": "Bộ sưu tập tác phẩm đang được trưng bày dần",
+      "empty_body": "Các tác phẩm gốm thủ công của từng xưởng xác minh sẽ sớm xuất hiện tại đây. Bạn vẫn có thể xem toàn bộ danh mục hoặc gửi yêu cầu báo giá.",
+      "empty_cta": "Mở trang Khám phá"
+    },
+    "craft_pillars": {
+      "heading": "Hành trình từ đất sét đến mã QR minh bạch",
+      "lead": "Mỗi lô gốm tại Xã Bát Tràng đều được nghệ nhân ghi lại nhật ký chế tác theo từng công đoạn, đi kèm bản đồ xưởng mở cửa và báo giá đa hộ gia đình.",
+      "qr_steps": {
+        "wheel": "Nhào đất & Chuốt dáng",
+        "glazing": "Vẽ men lam thủ công",
+        "kiln": "Nung lò truyền thống",
+        "qr_ready": "Thành phẩm & Cấp mã QR"
+      },
+      "qr_descs": {
+        "wheel": "Đất sét phù sa sông Hồng được ủ luyện kỹ và chuốt dáng trực tiếp trên bàn xoay của nghệ nhân.",
+        "glazing": "Từng nét hoa văn sen, rồng được vẽ tay tỉ mỉ bằng bút lông tre và phủ lớp men cổ truyền.",
+        "kiln": "Gốm mộc vào lò nung nhiệt độ cao dưới sự canh lửa nghiêm ngặt để đạt độ bền và sắc men chuẩn.",
+        "qr_ready": "Kiểm định chất lượng từng lô gốm hoàn thiện và gắn mã QR minh bạch toàn bộ nhật ký sản xuất."
+      }
+    },
+    "closing_cta": {
+      "heading": "Đặt chế tác hoặc tìm nguồn sỉ trực tiếp từ Xã Bát Tràng, Thành phố Hà Nội",
+      "body": "Gửi yêu cầu báo giá cho một hoặc nhiều xưởng gia đình đã xác minh, so sánh tiến độ sản xuất và theo dõi lô gốm qua mã QR minh bạch.",
+      "rfq_cta": "Yêu cầu báo giá",
+      "register_cta": "Đăng ký mở xưởng"
+    },
     "pillars": {
       "artisans_title": "Gặp gỡ nghệ nhân",
       "artisans_body": "Hồ sơ xưởng đã được Ban Quản lý xác minh nguồn gốc làng nghề.",

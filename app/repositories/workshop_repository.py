@@ -178,6 +178,24 @@ class WorkshopRepository:
         )
         return rows, total
 
+    def list_featured_public_workshops(self, *, limit: int = 3) -> list[Workshop]:
+        """Return verified, active workshops prioritized by cover photo and recency."""
+        safe_limit = max(1, min(limit, 12))
+        return list(
+            self._session.scalars(
+                select(Workshop)
+                .options(selectinload(Workshop.media_items))
+                .where(*self.public_filter())
+                .order_by(
+                    Workshop.cover_media_id.is_not(None).desc(),
+                    Workshop.is_open_now.desc(),
+                    Workshop.created_at.desc(),
+                    Workshop.id.desc(),
+                )
+                .limit(safe_limit)
+            ).all()
+        )
+
     def get_public_by_slug(self, slug: str) -> Workshop | None:
         """Fetch a verified, active workshop by slug with attached media items."""
         return self._session.scalar(

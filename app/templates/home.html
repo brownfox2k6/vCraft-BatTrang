@@ -1,67 +1,552 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="relative overflow-hidden bg-gradient-to-br from-cream via-cream to-cream-deep/90">
-  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-      <div class="space-y-6 lg:col-span-7">
-        <p class="eyebrow">{{ t("home.eyebrow") }}</p>
-        <h1 class="heading-hero font-bold tracking-tight whitespace-pre-line text-cobalt">
-          {{ t("home.hero_title") }}
-        </h1>
-        <p class="text-lead max-w-2xl text-ink-muted">
-          {{ t("home.hero_lead") }}
-        </p>
+{% set hero_slides = [
+  {"src": static_url('/static/img/hero-battrang.webp'), "alt": t('home.hero_slides.wheel_alt'), "caption": t('home.hero_slides.wheel_caption'), "is_first": true},
+  {"src": static_url('/static/img/hero-glazing.webp'), "alt": t('home.hero_slides.glazing_alt'), "caption": t('home.hero_slides.glazing_caption'), "is_first": false},
+  {"src": static_url('/static/img/hero-kiln.webp'), "alt": t('home.hero_slides.kiln_alt'), "caption": t('home.hero_slides.kiln_caption'), "is_first": false},
+  {"src": static_url('/static/img/hero-gallery.webp'), "alt": t('home.hero_slides.gallery_alt'), "caption": t('home.hero_slides.gallery_caption'), "is_first": false},
+] %}
 
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="/kham-pha" class="btn-primary">
-            {{ t("home.cta_explore") }}
-            <span aria-hidden="true">&rarr;</span>
-          </a>
-          <a href="/ban-do" class="btn-secondary">
-            {{ t("home.cta_map") }}
-          </a>
-        </div>
+<section
+  data-hero-slideshow
+  class="relative flex min-h-[540px] flex-col justify-between overflow-hidden bg-backdrop text-on-cobalt sm:min-h-[620px] lg:min-h-[76vh]"
+>
+  <div class="pointer-events-none absolute inset-0 overflow-hidden">
+    {% for slide in hero_slides %}
+      <img
+        data-hero-slide
+        data-caption="{{ slide.caption }}"
+        src="{{ slide.src }}"
+        alt="{{ slide.alt }}"
+        width="1400"
+        height="939"
+        {% if slide.is_first %}fetchpriority="high"{% else %}loading="eager"{% endif %}
+        decoding="async"
+        aria-hidden="{{ 'false' if slide.is_first else 'true' }}"
+        class="vcraft-hero-slide {% if slide.is_first %}vcraft-hero-slide-active{% endif %} absolute inset-0 h-full w-full object-cover object-center"
+      >
+    {% endfor %}
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 z-10 bg-gradient-to-r from-backdrop/90 via-backdrop/60 to-backdrop/20"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 z-10 h-44 bg-gradient-to-t from-backdrop/85 via-backdrop/35 to-transparent"
+    ></div>
+  </div>
+
+  <div class="relative z-20 mx-auto flex w-full max-w-7xl flex-1 items-center px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+    <div class="max-w-2xl space-y-6">
+      <h1 class="heading-hero font-bold tracking-tight whitespace-pre-line text-on-cobalt drop-shadow-sm">
+        {{ t("home.hero_title") }}
+      </h1>
+      <p class="text-lead max-w-xl text-on-cobalt/90">
+        {{ t("home.hero_lead") }}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3.5 pt-1">
+        <a href="/kham-pha" class="btn-primary shadow-md">
+          <span>{{ t("home.cta_explore") }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a
+          href="/ban-do"
+          class="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-on-cobalt/35 bg-backdrop/45 px-5 py-2.5 text-sm font-semibold text-on-cobalt backdrop-blur-md transition-all hover:border-on-cobalt/65 hover:bg-on-cobalt/15 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-cobalt"
+        >
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+            <circle cx="12" cy="11" r="2.2" />
+          </svg>
+          <span>{{ t("home.cta_map") }}</span>
+        </a>
       </div>
+    </div>
+  </div>
 
-      <div class="lg:col-span-5" aria-hidden="true">
-        <div class="surface-card relative overflow-hidden p-8 sm:p-10 bg-gradient-to-br from-surface via-cream to-cobalt-soft/50">
-          <div class="mx-auto flex max-w-xs flex-col items-center text-center">
-            <svg viewBox="0 0 180 180" class="h-40 w-40 sm:h-44 sm:w-44" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="90" cy="90" r="82" class="text-clay-border" stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 5" />
-              <circle cx="90" cy="90" r="68" class="text-cobalt-soft" fill="currentColor" />
-              <path d="M68 34h44l-5 19c16 11 26 27 26 47 0 23-13 41-25 51H72c-12-10-25-28-25-51 0-20 10-36 26-47l-5-19Z" class="text-cream" fill="currentColor" stroke="var(--color-cobalt)" stroke-width="2.2" stroke-linejoin="round" />
-              <path d="M52 93c12 7 24 7 38 0s26-7 38 0" class="text-cobalt" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-              <path d="M56 108c11 6 22 6 34 0s23-6 34 0" class="text-cobalt" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
-              <circle cx="90" cy="76" r="6" class="text-terracotta" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" />
-              <path d="M64 128h52" class="text-terracotta" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <path d="M65 34h50" class="text-terracotta" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+  <div class="relative z-20 border-t border-on-cobalt/15 bg-backdrop/55 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-on-cobalt/90 sm:text-sm">
+        <li>
+          <a href="/xuong" class="inline-flex items-center gap-2 transition-colors hover:text-on-cobalt">
+            <svg class="h-4 w-4 shrink-0 text-on-cobalt/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
-            <p class="mt-5 font-display text-lg font-semibold text-balance whitespace-pre-line text-cobalt">
-              {{ t("home.card_title") }}
-            </p>
-            <p class="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-terracotta">
-              {{ t("home.card_location") }}
-            </p>
-          </div>
+            <span>{{ t("home.pillars.artisans_title") }}</span>
+          </a>
+        </li>
+        <li>
+          <a href="/xuong?has_experience=true" class="inline-flex items-center gap-2 transition-colors hover:text-on-cobalt">
+            <svg class="h-4 w-4 shrink-0 text-on-cobalt/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 4h8l-1 4c2.5 1.8 4 4.5 4 7.5 0 3-1.8 5.2-4 6.5H9c-2.2-1.3-4-3.5-4-6.5 0-3 1.5-5.7 4-7.5L8 4Z" />
+              <path d="M6.5 14.5c2 1 3.7 1 5.5 0s3.5-1 5.5 0" />
+            </svg>
+            <span>{{ t("home.highlights.experience") }}</span>
+          </a>
+        </li>
+        <li>
+          <a href="/ban-do" class="inline-flex items-center gap-2 transition-colors hover:text-on-cobalt">
+            <svg class="h-4 w-4 shrink-0 text-on-cobalt/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+              <line x1="9" x2="9" y1="3" y2="18" />
+              <line x1="15" x2="15" y1="6" y2="21" />
+            </svg>
+            <span>{{ t("home.highlights.map") }}</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="flex items-center justify-between gap-4 sm:justify-end">
+        <span data-hero-caption class="truncate max-w-[220px] text-xs text-on-cobalt/85 sm:max-w-[260px]">
+          {{ t("home.hero_slides.wheel_caption") }}
+        </span>
+
+        <div class="flex items-center gap-1.5" role="group" aria-label="{{ t('home.hero_slides.controls_aria') }}">
+          {% for slide in hero_slides %}
+            <button
+              type="button"
+              data-hero-dot="{{ loop.index0 }}"
+              aria-pressed="{{ 'true' if slide.is_first else 'false' }}"
+              aria-label="{{ t('home.hero_slides.slide_btn_aria', index=loop.index, caption=slide.caption) }}"
+              class="h-2 cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-cobalt {{ 'w-7 bg-on-cobalt' if slide.is_first else 'w-2 bg-on-cobalt/45 hover:bg-on-cobalt/75' }}"
+            ></button>
+          {% endfor %}
         </div>
       </div>
     </div>
+  </div>
+</section>
 
-    <dl class="mt-12 grid grid-cols-1 gap-5 border-t border-clay-border/80 pt-8 sm:grid-cols-3">
-      <div class="surface-card p-5">
-        <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.artisans_title") }}</dt>
-        <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.artisans_body") }}</dd>
+<section
+  data-reveal
+  class="border-b border-clay-border/80 bg-cream-deep/75 py-14 sm:py-18 lg:py-20"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <h2 class="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-4xl">
+        {{ t("home.workshops_section.heading") }}
+      </h2>
+
+      <div class="flex items-center justify-between gap-3 sm:justify-end">
+        <a
+          href="/xuong"
+          class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-cobalt transition-colors hover:underline"
+        >
+          <span>{{ t("home.workshops_section.view_all") }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        {% if featured_workshops %}
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-carousel-prev="workshops"
+              aria-label="{{ t('home.carousel.prev_aria') }}"
+              class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-clay-border bg-surface/90 text-cobalt transition-all hover:border-cobalt/40 hover:bg-cream disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <span aria-hidden="true">&larr;</span>
+            </button>
+            <button
+              type="button"
+              data-carousel-next="workshops"
+              aria-label="{{ t('home.carousel.next_aria') }}"
+              class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-clay-border bg-surface/90 text-cobalt transition-all hover:border-cobalt/40 hover:bg-cream disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        {% endif %}
       </div>
-      <div class="surface-card p-5">
-        <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.qr_title") }}</dt>
-        <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.qr_body") }}</dd>
+    </div>
+
+    {% if featured_workshops %}
+      <div
+        data-carousel-track="workshops"
+        class="vcraft-no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 sm:gap-6"
+      >
+        {% for workshop in featured_workshops %}
+          <article class="group surface-card-interactive flex w-[82vw] max-w-[360px] shrink-0 snap-start flex-col overflow-hidden sm:w-[340px] lg:w-[376px]">
+            <div class="relative aspect-[16/10] w-full overflow-hidden bg-cream-deep">
+              <a
+                href="/xuong/{{ workshop.slug }}"
+                class="block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
+              >
+                {% if workshop.cover_image %}
+                  {% set thumb_url = workshop.cover_image.thumb_url %}
+                  {% set medium_url = workshop.cover_image.medium_url %}
+                  {% set large_url = workshop.cover_image.large_url %}
+                  {% set width = none %}
+                  {% set height = none %}
+                  {% set alt = workshop.name %}
+                  {% set sizes = "(max-width: 640px) 82vw, 376px" %}
+                  {% set loading = "lazy" %}
+                  {% set css_class = "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" %}
+                  {% include "partials/responsive_image.html" %}
+                {% else %}
+                  <div class="flex h-full w-full flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-cream-deep via-cream to-cobalt-soft/40 px-4 text-center text-ink-muted">
+                    <span class="flex h-12 w-12 items-center justify-center rounded-full border border-clay-border bg-surface/80 text-terracotta/80" aria-hidden="true">
+                      <svg viewBox="0 0 32 32" class="h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 5h8l-1 3.5c2.8 2 4.5 5 4.5 8.5 0 4.5-2.6 8-4.5 10H13c-1.9-2-4.5-5.5-4.5-10 0-3.5 1.7-6.5 4.5-8.5L12 5Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="M9.5 15.5c2.2 1.2 4.3 1.2 6.5 0 2.2-1.2 4.3-1.2 6.5 0" class="text-cobalt" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+                    <span class="text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
+                      {{ t("workshops_public.list.no_cover_label") }}
+                    </span>
+                  </div>
+                {% endif %}
+              </a>
+
+              <div class="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 text-xs font-semibold">
+                {% if workshop.is_open_now %}
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-sage/20 bg-surface/90 px-2.5 py-1 text-sage shadow-xs backdrop-blur-xs">
+                    <span class="h-2 w-2 rounded-full bg-sage" aria-hidden="true"></span>
+                    <span>{{ t("workshops_public.list.open_now_badge") }}</span>
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-clay-border/80 bg-surface/90 px-2.5 py-1 text-ink-muted shadow-xs backdrop-blur-xs">
+                    <span class="h-2 w-2 rounded-full bg-ink-muted/60" aria-hidden="true"></span>
+                    <span>{{ t("workshops_public.list.closed_now_badge") }}</span>
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-display text-lg font-bold text-ink transition-colors group-hover:text-cobalt">
+                  <a href="/xuong/{{ workshop.slug }}" class="hover:underline">
+                    {{ workshop.name }}
+                  </a>
+                </h3>
+                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-cobalt-soft px-2 py-0.5 text-[11px] font-semibold text-cobalt">
+                  <svg class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
+                  </svg>
+                  <span>{{ t("workshops_public.list.verified_badge") }}</span>
+                </span>
+              </div>
+
+              {% if workshop.tagline %}
+                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+                  {{ workshop.tagline }}
+                </p>
+              {% endif %}
+
+              <div class="mt-auto flex items-end justify-between gap-3 border-t border-clay-border/70 pt-3.5 text-xs">
+                <p class="flex min-w-0 items-start gap-1.5 text-ink-muted">
+                  <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                    <circle cx="12" cy="11" r="2.2" />
+                  </svg>
+                  <span class="leading-relaxed">{{ workshop.address }}</span>
+                </p>
+                <a
+                  href="/xuong/{{ workshop.slug }}"
+                  class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold text-cobalt hover:underline"
+                >
+                  <span>{{ t("home.workshops_section.view_detail") }}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
       </div>
-      <div class="surface-card p-5">
-        <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.rfq_title") }}</dt>
-        <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.rfq_body") }}</dd>
+    {% else %}
+      <div class="surface-card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+        <div class="space-y-1.5">
+          <h3 class="font-display text-lg font-bold text-ink">{{ t("home.workshops_section.empty_heading") }}</h3>
+          <p class="max-w-2xl text-sm leading-relaxed text-ink-muted">{{ t("home.workshops_section.empty_body") }}</p>
+        </div>
+        <a href="/xuong" class="btn-secondary">{{ t("home.workshops_section.empty_cta") }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section
+  data-reveal
+  data-home-products-section
+  data-no-cover-label="{{ t('explore.no_cover_label') }}"
+  data-loading-label="{{ t('home.products_section.loading') }}"
+  class="bg-cream py-14 sm:py-18 lg:py-20"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <h2 class="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-4xl">
+        {{ t("home.products_section.heading") }}
+      </h2>
+
+      <div class="flex items-center justify-between gap-3 sm:justify-end">
+        <a
+          href="/kham-pha"
+          class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-cobalt transition-colors hover:underline"
+        >
+          <span>{{ t("home.products_section.view_all") }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        {% if featured_products %}
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-carousel-prev="products"
+              aria-label="{{ t('home.carousel.prev_aria') }}"
+              class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-clay-border bg-surface/90 text-cobalt transition-all hover:border-cobalt/40 hover:bg-cream-deep disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <span aria-hidden="true">&larr;</span>
+            </button>
+            <button
+              type="button"
+              data-carousel-next="products"
+              aria-label="{{ t('home.carousel.next_aria') }}"
+              class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-clay-border bg-surface/90 text-cobalt transition-all hover:border-cobalt/40 hover:bg-cream-deep disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if categories %}
+      <nav
+        aria-label="{{ t('home.products_section.categories_aria') }}"
+        class="mb-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-clay-border/80"
+      >
+        <a
+          href="/kham-pha"
+          data-home-category-tab
+          data-category=""
+          aria-current="true"
+          class="-mb-px inline-flex shrink-0 whitespace-nowrap items-center border-b-2 border-cobalt pb-2.5 text-sm font-semibold text-cobalt transition-colors hover:text-cobalt"
+        >
+          {{ t("home.products_section.categories_all") }}
+        </a>
+        {% for cat in categories %}
+          <a
+            href="/kham-pha?category={{ cat.value }}"
+            data-home-category-tab
+            data-category="{{ cat.value }}"
+            aria-current="false"
+            class="-mb-px inline-flex shrink-0 whitespace-nowrap items-center border-b-2 border-transparent pb-2.5 text-sm font-medium text-ink-muted transition-colors hover:text-cobalt"
+          >
+            {{ cat.label }}
+          </a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+
+    <p data-home-products-status role="status" aria-live="polite" hidden class="mb-4 text-sm font-medium text-cobalt"></p>
+
+    {% if featured_products %}
+      <div
+        data-carousel-track="products"
+        data-home-products-track
+        class="vcraft-no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 sm:gap-6"
+      >
+        {% for product in featured_products %}
+          <article class="group flex w-[72vw] max-w-[276px] shrink-0 snap-start flex-col sm:w-[248px] lg:w-[272px]">
+            <a
+              href="{{ product.url }}"
+              class="relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-clay-border/80 bg-cream-deep shadow-xs transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt/35 group-hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+            >
+              {% if product.cover_image %}
+                {% set thumb_url = product.cover_image.thumb_url %}
+                {% set medium_url = product.cover_image.medium_url %}
+                {% set large_url = product.cover_image.large_url %}
+                {% set width = none %}
+                {% set height = none %}
+                {% set alt = product.name %}
+                {% set sizes = "(max-width: 640px) 72vw, 272px" %}
+                {% set loading = "lazy" %}
+                {% set css_class = "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" %}
+                {% include "partials/responsive_image.html" %}
+              {% else %}
+                <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center text-ink-muted">
+                  <span class="font-display text-base font-semibold text-cobalt">{{ product.name }}</span>
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta">
+                    {{ t("explore.no_cover_label") }}
+                  </span>
+                </div>
+              {% endif %}
+            </a>
+
+            <div class="flex flex-1 flex-col pt-3.5">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-terracotta">
+                {{ product.glaze_label }}
+              </p>
+              <h3 class="mt-1 font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-cobalt">
+                <a href="{{ product.url }}" class="hover:underline">
+                  {{ product.name }}
+                </a>
+              </h3>
+              <div class="mt-2 flex items-baseline justify-between gap-2 text-xs">
+                <a
+                  href="/xuong/{{ product.workshop_slug }}"
+                  class="truncate font-medium text-ink-muted transition-colors hover:text-cobalt hover:underline"
+                >
+                  {{ product.workshop_name }}
+                </a>
+                <span class="shrink-0 font-display text-sm font-bold text-cobalt">
+                  {{ product.price_formatted }}
+                </span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div data-home-products-empty hidden class="surface-card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+        <p class="text-sm text-ink-muted">{{ t("home.products_section.empty_category") }}</p>
+        <a data-home-products-empty-cta href="/kham-pha" class="btn-secondary">{{ t("home.products_section.empty_cta") }}</a>
+      </div>
+    {% else %}
+      <div class="surface-card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+        <div class="space-y-1.5">
+          <h3 class="font-display text-lg font-bold text-ink">{{ t("home.products_section.empty_heading") }}</h3>
+          <p class="max-w-2xl text-sm leading-relaxed text-ink-muted">{{ t("home.products_section.empty_body") }}</p>
+        </div>
+        <a href="/kham-pha" class="btn-primary">{{ t("home.products_section.empty_cta") }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section
+  data-reveal
+  data-qr-journey
+  class="border-t border-clay-border/80 bg-cream-deep/75 py-14 sm:py-18 lg:py-20"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-6">
+        <div class="relative aspect-[4/3] overflow-hidden rounded-2xl border border-clay-border/90 bg-backdrop shadow-xl shadow-cobalt/10 dark:shadow-backdrop/60">
+          {% for slide in hero_slides %}
+            <img
+              data-qr-step-img="{{ loop.index0 }}"
+              src="{{ slide.src }}"
+              alt="{{ slide.alt }}"
+              width="1400"
+              height="939"
+              loading="lazy"
+              decoding="async"
+              aria-hidden="{{ 'false' if slide.is_first else 'true' }}"
+              class="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 {{ 'opacity-100 z-10' if slide.is_first else 'opacity-0' }}"
+            >
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="space-y-6 lg:col-span-6">
+        <div class="space-y-2.5">
+          <h2 class="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            {{ t("home.craft_pillars.heading") }}
+          </h2>
+          <p class="text-sm leading-relaxed text-ink-muted sm:text-base">
+            {{ t("home.craft_pillars.lead") }}
+          </p>
+        </div>
+
+        <ol class="space-y-2">
+          {% set qr_steps = [
+            ("01", t("home.craft_pillars.qr_steps.wheel"), t("home.craft_pillars.qr_descs.wheel")),
+            ("02", t("home.craft_pillars.qr_steps.glazing"), t("home.craft_pillars.qr_descs.glazing")),
+            ("03", t("home.craft_pillars.qr_steps.kiln"), t("home.craft_pillars.qr_descs.kiln")),
+            ("04", t("home.craft_pillars.qr_steps.qr_ready"), t("home.craft_pillars.qr_descs.qr_ready")),
+          ] %}
+          {% for step_num, step_label, step_desc in qr_steps %}
+            <li>
+              <button
+                type="button"
+                data-qr-step-btn="{{ loop.index0 }}"
+                aria-pressed="{{ 'true' if loop.first else 'false' }}"
+                class="flex w-full cursor-pointer items-start gap-3.5 rounded-xl border p-3.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt {{ 'border-cobalt/50 bg-surface shadow-xs' if loop.first else 'border-transparent bg-transparent hover:bg-surface/60' }}"
+              >
+                <span
+                  data-qr-step-num
+                  class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold transition-colors {{ 'bg-cobalt-action text-on-cobalt' if loop.first else 'bg-cobalt-soft text-cobalt' }}"
+                >
+                  {{ step_num }}
+                </span>
+                <span class="min-w-0 flex-1 space-y-1">
+                  <span class="block font-display text-sm font-bold text-ink sm:text-base">{{ step_label }}</span>
+                  <span data-qr-step-desc {% if not loop.first %}hidden{% endif %} class="block text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {{ step_desc }}
+                  </span>
+                </span>
+              </button>
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+
+    <dl class="mt-12 grid grid-cols-1 gap-6 border-t border-clay-border/80 pt-8 sm:grid-cols-3">
+      <div class="space-y-1.5">
+        <dt class="font-display text-base font-bold text-cobalt">{{ t("home.pillars.artisans_title") }}</dt>
+        <dd class="text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.artisans_body") }}</dd>
+      </div>
+      <div class="space-y-1.5">
+        <dt class="font-display text-base font-bold text-cobalt">{{ t("home.pillars.qr_title") }}</dt>
+        <dd class="text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.qr_body") }}</dd>
+      </div>
+      <div class="space-y-1.5">
+        <dt class="font-display text-base font-bold text-cobalt">{{ t("home.pillars.rfq_title") }}</dt>
+        <dd class="text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.rfq_body") }}</dd>
       </div>
     </dl>
   </div>
 </section>
+
+<section class="relative overflow-hidden bg-cobalt text-on-cobalt dark:bg-cobalt-action">
+  <div aria-hidden="true" class="vcraft-cobalt-wave pointer-events-none absolute inset-0 text-on-cobalt opacity-[0.07]"></div>
+  <div class="relative z-10 mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:py-16">
+    <div class="max-w-2xl space-y-2.5">
+      <h2 class="font-display text-2xl font-bold leading-snug sm:text-3xl">
+        {{ t("home.closing_cta.heading") }}
+      </h2>
+      <p class="text-sm leading-relaxed text-on-cobalt/90 sm:text-base">
+        {{ t("home.closing_cta.body") }}
+      </p>
+    </div>
+
+    {% set is_staff = current_user and current_user.role in ("admin", "artisan") %}
+    {% if current_user and current_user.role == "admin" %}
+      {% set cta_primary_href = "/quan-tri" %}
+      {% set cta_primary_label = t("nav.admin_portal") %}
+    {% elif current_user and current_user.role == "artisan" %}
+      {% set cta_primary_href = "/nghe-nhan" %}
+      {% set cta_primary_label = t("nav.artisan_portal") %}
+    {% else %}
+      {% set cta_primary_href = "/yeu-cau-bao-gia/tao" %}
+      {% set cta_primary_label = t("home.closing_cta.rfq_cta") %}
+    {% endif %}
+    {% set cta_secondary_href = "/xuong" if is_staff else "/dang-ky-xuong" %}
+    {% set cta_secondary_label = t("home.workshops_section.view_all") if is_staff else t("home.closing_cta.register_cta") %}
+
+    <div class="flex flex-wrap items-center gap-3 shrink-0">
+      <a
+        href="{{ cta_primary_href }}"
+        class="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-on-cobalt px-5 py-2.5 text-sm font-semibold text-cobalt-action shadow-xs transition-all hover:bg-on-cobalt/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-cobalt"
+      >
+        <span>{{ cta_primary_label }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+      <a
+        href="{{ cta_secondary_href }}"
+        class="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-on-cobalt/40 px-5 py-2.5 text-sm font-semibold text-on-cobalt transition-colors hover:bg-on-cobalt/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-cobalt"
+      >
+        <span>{{ cta_secondary_label }}</span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+  <script type="module" src="{{ static_url('/static/js/home_exhibition.js') }}" defer></script>
 {% endblock %}
