@@ -331,6 +331,14 @@ class PublicProductService:
             batches=linked_batches,
         )
 
+    def list_public_categories(self, *, lang: str = DEFAULT_LANG) -> list[FilterOption]:
+        """Return localized ceramic product categories ordered for exhibition navigation."""
+        resolved_lang = normalize_lang(lang)
+        return [
+            FilterOption(value=cat.slug, label=localized_field(cat, "name", resolved_lang))
+            for cat in self._products.list_categories()
+        ]
+
     def list_filter_options(self, *, lang: str = DEFAULT_LANG) -> ExploreFilterOptions:
         """Return localized dropdown options for verified active workshops, categories, glazes."""
         resolved_lang = normalize_lang(lang)
@@ -338,10 +346,7 @@ class PublicProductService:
             FilterOption(value=ws.slug, label=localized_field(ws, "name", resolved_lang))
             for ws in self._workshops.list_active_workshops()
         ]
-        categories = [
-            FilterOption(value=cat.slug, label=localized_field(cat, "name", resolved_lang))
-            for cat in self._products.list_categories()
-        ]
+        categories = self.list_public_categories(lang=resolved_lang)
         glazes = [
             FilterOption(
                 value=glaze.value,

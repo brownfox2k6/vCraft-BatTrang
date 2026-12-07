@@ -78,10 +78,18 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
         assert "Xã\u00a0Bát\u00a0Tràng" in html_vi
         assert "Gia Lâm" not in html_vi
         assert "Thôn Bát Tràng" not in html_vi
-        for path in ("/kham-pha", "/ban-do", "/xuong", "/yeu-cau-bao-gia/tao"):
+        for path in (
+            "/kham-pha",
+            "/kham-pha?category=binh-hoa",
+            "/kham-pha?category=am-chen",
+            "/ban-do",
+            "/xuong",
+            "/yeu-cau-bao-gia/tao",
+        ):
             assert f'href="{path}"' in html_vi
-        # Empty fallback preserves the 3 heritage pillars
+        # Always-visible craft pillars & QR batch lifecycle steps
         assert "Truy xuất lô\u00a0gốm\u00a0QR" in html_vi
+        assert "Bình hoa" in html_vi
 
         anon.cookies.set(LANG_COOKIE_NAME, "en")
         en_resp = anon.get("/")
@@ -92,6 +100,9 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
         assert "Featured Ceramics" in html_en
         assert "Bát\u00a0Tràng\u00a0Commune" in html_en
         assert "Meet the\u00a0Artisans" in html_en
+        assert "Tea Sets" in html_en
+        assert "Vases" in html_en
+        assert "Kiln Firing" in html_en
 
 
 def test_homepage_displays_verified_workshops_and_featured_products_without_leaking_hidden(

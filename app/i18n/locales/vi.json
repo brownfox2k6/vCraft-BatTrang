@@ -83,9 +83,22 @@
       "eyebrow": "Tuyển chọn triển lãm",
       "heading": "Tác phẩm nổi bật",
       "view_all": "Xem tất cả tác phẩm",
+      "categories_label": "Phân loại gốm",
+      "categories_all": "Tất cả",
       "empty_heading": "Bộ sưu tập tác phẩm đang được trưng bày dần",
       "empty_body": "Các tác phẩm gốm thủ công của từng xưởng xác minh sẽ sớm xuất hiện tại đây. Bạn vẫn có thể xem toàn bộ danh mục hoặc gửi yêu cầu báo giá.",
       "empty_cta": "Mở trang Khám phá"
+    },
+    "craft_pillars": {
+      "eyebrow": "Minh bạch nguồn gốc · Kết nối trực tiếp",
+      "heading": "Hành trình từ đất sét đến mã QR minh bạch",
+      "lead": "Mỗi lô gốm tại Xã Bát Tràng đều được nghệ nhân ghi lại nhật ký chế tác theo từng công đoạn, đi kèm bản đồ xưởng mở cửa và báo giá đa hộ gia đình.",
+      "qr_steps": {
+        "clay": "Nhào đất & Luyện cốt",
+        "shaping": "Vuốt tạo dáng bàn xoay",
+        "glazing": "Vẽ men lam thủ công",
+        "firing": "Nung lò & Cấp mã QR"
+      }
     },
     "closing_cta": {
       "eyebrow": "Kết nối trực tiếp xưởng gốm",

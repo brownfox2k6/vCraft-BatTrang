@@ -83,9 +83,22 @@
       "eyebrow": "Curated Exhibition",
       "heading": "Featured Ceramics",
       "view_all": "View all ceramics",
+      "categories_label": "Ceramic categories",
+      "categories_all": "All",
       "empty_heading": "Featured ceramic works are arriving soon",
       "empty_body": "Handcrafted pieces from verified family workshops will appear here as they are published. You can still browse the catalog or request a quote.",
       "empty_cta": "Open Ceramic Catalog"
+    },
+    "craft_pillars": {
+      "eyebrow": "Verified Provenance · Direct Connection",
+      "heading": "From River Clay to Transparent QR Traceability",
+      "lead": "Every firing batch in Bát Tràng Commune is documented step by step by the artisan, paired with live workshop visiting status and multi-workshop wholesale quotes.",
+      "qr_steps": {
+        "clay": "Clay Preparation",
+        "shaping": "Wheel Shaping",
+        "glazing": "Hand Cobalt Glazing",
+        "firing": "Kiln Firing & QR Code"
+      }
     },
     "closing_cta": {
       "eyebrow": "Direct From the Kiln",
