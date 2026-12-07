@@ -19,7 +19,6 @@ function initHeroSlideshow() {
 
   const slides = Array.from(hero.querySelectorAll("[data-hero-slide]"));
   const dots = Array.from(hero.querySelectorAll("[data-hero-dot]"));
-  const counterEl = hero.querySelector("[data-hero-counter]");
   const captionEl = hero.querySelector("[data-hero-caption]");
 
   if (slides.length <= 1) {
@@ -49,9 +48,6 @@ function initHeroSlideshow() {
     });
 
     const activeSlide = slides[normalized];
-    if (counterEl) {
-      counterEl.textContent = `${String(normalized + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
-    }
     if (captionEl && activeSlide instanceof HTMLElement) {
       captionEl.textContent = activeSlide.dataset.caption || "";
     }

@@ -86,6 +86,8 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
         hero_section_vi = html_vi.split("data-hero-slideshow", 1)[1].split("</section>", 1)[0]
         assert "Tinh hoa" not in hero_section_vi
         assert "TINH HOA" not in hero_section_vi
+        assert "data-hero-counter" not in hero_section_vi
+        assert "01 / 04" not in hero_section_vi
 
         assert "Mỗi nếp nhà, một câu\u00a0chuyện" in html_vi
         assert "Tác\u00a0phẩm nổi bật" in html_vi

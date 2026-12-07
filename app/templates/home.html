@@ -101,15 +101,9 @@
       </ul>
 
       <div class="flex items-center justify-between gap-4 sm:justify-end">
-        <div class="flex items-center gap-2 text-xs text-on-cobalt/85">
-          <span data-hero-counter class="font-mono text-[11px] font-semibold tracking-wider text-on-cobalt/75">
-            01 / 04
-          </span>
-          <span aria-hidden="true" class="text-on-cobalt/40">&middot;</span>
-          <span data-hero-caption class="truncate max-w-[200px] sm:max-w-[220px]">
-            {{ t("home.hero_slides.wheel_caption") }}
-          </span>
-        </div>
+        <span data-hero-caption class="truncate max-w-[220px] text-xs text-on-cobalt/85 sm:max-w-[260px]">
+          {{ t("home.hero_slides.wheel_caption") }}
+        </span>
 
         <div class="flex items-center gap-1.5" role="group" aria-label="{{ t('home.hero_slides.controls_aria') }}">
           {% for slide in hero_slides %}
