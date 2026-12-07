@@ -124,6 +124,28 @@
 }
 
 @layer components {
+  .glaze-waves {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .glaze-waves::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: currentColor;
+    opacity: 0.05;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' fill='none' stroke='black'%3E%3Cpath d='M-48 40Q-24 8 0 40T48 40T96 40T144 40M-48 32Q-24 0 0 32T48 32T96 32T144 32'/%3E%3C/svg%3E") repeat;
+  }
+
+  .heading-section {
+    font-size: var(--text-fluid-h2);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
   .heading-hero {
     font-family: var(--font-display);
     font-size: var(--text-fluid-hero);
