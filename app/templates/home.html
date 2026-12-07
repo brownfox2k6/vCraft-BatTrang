@@ -2,9 +2,11 @@
 
 {% block content %}
 <section class="relative overflow-hidden bg-gradient-to-br from-cream via-cream to-cream-deep/90">
-  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+  <div aria-hidden="true" class="vcraft-cobalt-wave pointer-events-none absolute inset-0 text-cobalt opacity-[0.045] dark:opacity-[0.06]"></div>
+
+  <div class="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
     <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-      <div class="space-y-6 lg:col-span-7">
+      <div class="space-y-6 lg:col-span-6 xl:col-span-7">
         <p class="eyebrow">{{ t("home.eyebrow") }}</p>
         <h1 class="heading-hero font-bold tracking-tight whitespace-pre-line text-cobalt">
           {{ t("home.hero_title") }}
@@ -13,55 +15,299 @@
           {{ t("home.hero_lead") }}
         </p>
 
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+        <div class="flex flex-wrap items-center gap-3.5 pt-1">
           <a href="/kham-pha" class="btn-primary">
-            {{ t("home.cta_explore") }}
+            <span>{{ t("home.cta_explore") }}</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
           <a href="/ban-do" class="btn-secondary">
-            {{ t("home.cta_map") }}
+            <svg class="h-4 w-4 shrink-0 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+              <circle cx="12" cy="11" r="2.2" />
+            </svg>
+            <span>{{ t("home.cta_map") }}</span>
           </a>
         </div>
+
+        <ul class="flex flex-col gap-2.5 border-t border-clay-border/80 pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2.5">
+          <li>
+            <a href="/xuong" class="group flex items-center gap-2.5 rounded-lg p-1.5 text-sm font-medium text-ink transition-colors hover:text-cobalt">
+              <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-clay-border bg-surface/90 text-terracotta transition-colors group-hover:border-cobalt/40 group-hover:text-cobalt" aria-hidden="true">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+              <span class="leading-snug">{{ t("home.pillars.artisans_title") }}</span>
+            </a>
+          </li>
+          <li>
+            <a href="/xuong?has_experience=true" class="group flex items-center gap-2.5 rounded-lg p-1.5 text-sm font-medium text-ink transition-colors hover:text-cobalt">
+              <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-clay-border bg-surface/90 text-terracotta transition-colors group-hover:border-cobalt/40 group-hover:text-cobalt" aria-hidden="true">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 4h8l-1 4c2.5 1.8 4 4.5 4 7.5 0 3-1.8 5.2-4 6.5H9c-2.2-1.3-4-3.5-4-6.5 0-3 1.5-5.7 4-7.5L8 4Z" />
+                  <path d="M6.5 14.5c2 1 3.7 1 5.5 0s3.5-1 5.5 0" />
+                </svg>
+              </span>
+              <span class="leading-snug">{{ t("home.highlights.experience") }}</span>
+            </a>
+          </li>
+          <li>
+            <a href="/ban-do" class="group flex items-center gap-2.5 rounded-lg p-1.5 text-sm font-medium text-ink transition-colors hover:text-cobalt">
+              <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-clay-border bg-surface/90 text-terracotta transition-colors group-hover:border-cobalt/40 group-hover:text-cobalt" aria-hidden="true">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+                  <line x1="9" x2="9" y1="3" y2="18" />
+                  <line x1="15" x2="15" y1="6" y2="21" />
+                </svg>
+              </span>
+              <span class="leading-snug">{{ t("home.highlights.map") }}</span>
+            </a>
+          </li>
+        </ul>
       </div>
 
-      <div class="lg:col-span-5" aria-hidden="true">
-        <div class="surface-card relative overflow-hidden p-8 sm:p-10 bg-gradient-to-br from-surface via-cream to-cobalt-soft/50">
-          <div class="mx-auto flex max-w-xs flex-col items-center text-center">
-            <svg viewBox="0 0 180 180" class="h-40 w-40 sm:h-44 sm:w-44" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="90" cy="90" r="82" class="text-clay-border" stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 5" />
-              <circle cx="90" cy="90" r="68" class="text-cobalt-soft" fill="currentColor" />
-              <path d="M68 34h44l-5 19c16 11 26 27 26 47 0 23-13 41-25 51H72c-12-10-25-28-25-51 0-20 10-36 26-47l-5-19Z" class="text-cream" fill="currentColor" stroke="var(--color-cobalt)" stroke-width="2.2" stroke-linejoin="round" />
-              <path d="M52 93c12 7 24 7 38 0s26-7 38 0" class="text-cobalt" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-              <path d="M56 108c11 6 22 6 34 0s23-6 34 0" class="text-cobalt" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
-              <circle cx="90" cy="76" r="6" class="text-terracotta" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" />
-              <path d="M64 128h52" class="text-terracotta" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <path d="M65 34h50" class="text-terracotta" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-            </svg>
-            <p class="mt-5 font-display text-lg font-semibold text-balance whitespace-pre-line text-cobalt">
-              {{ t("home.card_title") }}
-            </p>
-            <p class="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-terracotta">
-              {{ t("home.card_location") }}
-            </p>
-          </div>
-        </div>
+      <div class="lg:col-span-6 xl:col-span-5">
+        <figure class="relative overflow-hidden rounded-t-[999px] rounded-b-2xl border border-clay-border/90 bg-cream-deep shadow-xl shadow-cobalt/15 dark:shadow-backdrop/60">
+          <img
+            src="{{ static_url('/static/img/hero-battrang.webp') }}"
+            alt="{{ t('home.hero_image_alt') }}"
+            width="1400"
+            height="939"
+            fetchpriority="high"
+            decoding="async"
+            class="aspect-[4/3] sm:aspect-[5/4] w-full object-cover"
+          >
+          <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-backdrop/80 via-backdrop/35 to-transparent"></div>
+          <figcaption class="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 px-5 py-4 text-on-cobalt">
+            <span class="font-display text-sm font-semibold sm:text-base">{{ t("home.hero_caption") }}</span>
+            <span class="text-xs font-medium tracking-wide text-on-cobalt/90">{{ t("home.hero_location") }}</span>
+          </figcaption>
+        </figure>
       </div>
     </div>
+  </div>
+</section>
 
-    <dl class="mt-12 grid grid-cols-1 gap-5 border-t border-clay-border/80 pt-8 sm:grid-cols-3">
-      <div class="surface-card p-5">
-        <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.artisans_title") }}</dt>
-        <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.artisans_body") }}</dd>
+<section class="border-y border-clay-border/80 bg-cream-deep/75 py-12 sm:py-16">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1.5">
+        <p class="eyebrow">{{ t("home.workshops_section.eyebrow") }}</p>
+        <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+          {{ t("home.workshops_section.heading") }}
+        </h2>
       </div>
-      <div class="surface-card p-5">
-        <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.qr_title") }}</dt>
-        <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.qr_body") }}</dd>
+      <a
+        href="/xuong"
+        class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-cobalt transition-colors hover:underline"
+      >
+        <span>{{ t("home.workshops_section.view_all") }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+
+    {% if featured_workshops %}
+      {% set ws_count = featured_workshops | length %}
+      <div class="grid grid-cols-1 gap-6 {% if ws_count == 1 %}max-w-lg{% elif ws_count == 2 %}sm:grid-cols-2 max-w-4xl{% else %}sm:grid-cols-2 lg:grid-cols-3{% endif %}">
+        {% for workshop in featured_workshops %}
+          <article class="group surface-card-interactive flex flex-col overflow-hidden">
+            <div class="relative aspect-[4/3] w-full overflow-hidden bg-cream-deep">
+              <a
+                href="/xuong/{{ workshop.slug }}"
+                class="block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt"
+              >
+                {% if workshop.cover_image %}
+                  {% set thumb_url = workshop.cover_image.thumb_url %}
+                  {% set medium_url = workshop.cover_image.medium_url %}
+                  {% set large_url = workshop.cover_image.large_url %}
+                  {% set width = none %}
+                  {% set height = none %}
+                  {% set alt = workshop.name %}
+                  {% set sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" %}
+                  {% set loading = "lazy" %}
+                  {% set css_class = "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" %}
+                  {% include "partials/responsive_image.html" %}
+                {% else %}
+                  <div class="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-cream-deep via-cream to-cobalt-soft/40 px-4 text-center text-ink-muted">
+                    <span class="flex h-12 w-12 items-center justify-center rounded-full border border-clay-border bg-surface/80 text-terracotta/80" aria-hidden="true">
+                      <svg viewBox="0 0 32 32" class="h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 5h8l-1 3.5c2.8 2 4.5 5 4.5 8.5 0 4.5-2.6 8-4.5 10H13c-1.9-2-4.5-5.5-4.5-10 0-3.5 1.7-6.5 4.5-8.5L12 5Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="M9.5 15.5c2.2 1.2 4.3 1.2 6.5 0 2.2-1.2 4.3-1.2 6.5 0" class="text-cobalt" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+                    <span class="text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
+                      {{ t("workshops_public.list.no_cover_label") }}
+                    </span>
+                  </div>
+                {% endif %}
+              </a>
+
+              <div class="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+                {% if workshop.is_open_now %}
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-sage/20 bg-surface/90 px-2.5 py-1 text-sage shadow-xs backdrop-blur-xs">
+                    <span class="h-2 w-2 rounded-full bg-sage" aria-hidden="true"></span>
+                    <span>{{ t("workshops_public.list.open_now_badge") }}</span>
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-clay-border/80 bg-surface/90 px-2.5 py-1 text-ink-muted shadow-xs backdrop-blur-xs">
+                    <span class="h-2 w-2 rounded-full bg-ink-muted/60" aria-hidden="true"></span>
+                    <span>{{ t("workshops_public.list.closed_now_badge") }}</span>
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-display text-lg font-bold text-ink transition-colors group-hover:text-cobalt">
+                  <a href="/xuong/{{ workshop.slug }}" class="hover:underline">
+                    {{ workshop.name }}
+                  </a>
+                </h3>
+                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-cobalt-soft px-2 py-0.5 text-[11px] font-semibold text-cobalt">
+                  <svg class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
+                  </svg>
+                  <span>{{ t("workshops_public.list.verified_badge") }}</span>
+                </span>
+              </div>
+
+              {% if workshop.tagline %}
+                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+                  {{ workshop.tagline }}
+                </p>
+              {% endif %}
+
+              <div class="mt-auto flex items-end justify-between gap-3 border-t border-clay-border/70 pt-3.5 text-xs">
+                <p class="flex min-w-0 items-start gap-1.5 text-ink-muted">
+                  <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                    <circle cx="12" cy="11" r="2.2" />
+                  </svg>
+                  <span class="leading-relaxed">{{ workshop.address }}</span>
+                </p>
+                <a
+                  href="/xuong/{{ workshop.slug }}"
+                  class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold text-cobalt hover:underline"
+                >
+                  <span>{{ t("home.workshops_section.view_detail") }}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
       </div>
-      <div class="surface-card p-5">
-        <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.rfq_title") }}</dt>
-        <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.rfq_body") }}</dd>
+    {% else %}
+      <dl class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div class="surface-card p-5">
+          <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.artisans_title") }}</dt>
+          <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.artisans_body") }}</dd>
+        </div>
+        <div class="surface-card p-5">
+          <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.qr_title") }}</dt>
+          <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.qr_body") }}</dd>
+        </div>
+        <div class="surface-card p-5">
+          <dt class="font-display text-base font-semibold text-balance text-cobalt">{{ t("home.pillars.rfq_title") }}</dt>
+          <dd class="mt-1.5 text-sm leading-relaxed text-ink-muted">{{ t("home.pillars.rfq_body") }}</dd>
+        </div>
+      </dl>
+      <div class="surface-card mt-5 flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
+        <div class="space-y-1">
+          <h3 class="font-display text-base font-bold text-ink">{{ t("home.workshops_section.empty_heading") }}</h3>
+          <p class="text-sm text-ink-muted">{{ t("home.workshops_section.empty_body") }}</p>
+        </div>
+        <a href="/xuong" class="btn-secondary">{{ t("home.workshops_section.empty_cta") }}</a>
       </div>
-    </dl>
+    {% endif %}
+  </div>
+</section>
+
+<section class="bg-cream py-12 sm:py-16">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1.5">
+        <p class="eyebrow">{{ t("home.products_section.eyebrow") }}</p>
+        <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+          {{ t("home.products_section.heading") }}
+        </h2>
+      </div>
+      <a
+        href="/kham-pha"
+        class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-cobalt transition-colors hover:underline"
+      >
+        <span>{{ t("home.products_section.view_all") }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+
+    {% if featured_products %}
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {% for product in featured_products %}
+          {% set card_product = product %}
+          {% include "partials/product_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="surface-card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+        <div class="space-y-1.5">
+          <h3 class="font-display text-lg font-bold text-ink">{{ t("home.products_section.empty_heading") }}</h3>
+          <p class="max-w-2xl text-sm leading-relaxed text-ink-muted">{{ t("home.products_section.empty_body") }}</p>
+        </div>
+        <a href="/kham-pha" class="btn-primary">{{ t("home.products_section.empty_cta") }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="relative overflow-hidden bg-cobalt text-on-cobalt dark:bg-cobalt-action">
+  <div aria-hidden="true" class="vcraft-cobalt-wave pointer-events-none absolute inset-0 text-on-cobalt opacity-[0.07]"></div>
+  <div class="relative z-10 mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:py-14">
+    <div class="max-w-2xl space-y-2.5">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-on-cobalt/80">
+        {{ t("home.closing_cta.eyebrow") }}
+      </p>
+      <h2 class="font-display text-2xl font-bold leading-snug sm:text-3xl">
+        {{ t("home.closing_cta.heading") }}
+      </h2>
+      <p class="text-sm leading-relaxed text-on-cobalt/90 sm:text-base">
+        {{ t("home.closing_cta.body") }}
+      </p>
+    </div>
+
+    {% set is_staff = current_user and current_user.role in ("admin", "artisan") %}
+    {% if current_user and current_user.role == "admin" %}
+      {% set cta_primary_href = "/quan-tri" %}
+      {% set cta_primary_label = t("nav.admin_portal") %}
+    {% elif current_user and current_user.role == "artisan" %}
+      {% set cta_primary_href = "/nghe-nhan" %}
+      {% set cta_primary_label = t("nav.artisan_portal") %}
+    {% else %}
+      {% set cta_primary_href = "/yeu-cau-bao-gia/tao" %}
+      {% set cta_primary_label = t("home.closing_cta.rfq_cta") %}
+    {% endif %}
+    {% set cta_secondary_href = "/xuong" if is_staff else "/dang-ky-xuong" %}
+    {% set cta_secondary_label = t("home.workshops_section.view_all") if is_staff else t("home.closing_cta.register_cta") %}
+
+    <div class="flex flex-wrap items-center gap-3 shrink-0">
+      <a
+        href="{{ cta_primary_href }}"
+        class="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-on-cobalt px-5 py-2.5 text-sm font-semibold text-cobalt-action shadow-xs transition-all hover:bg-on-cobalt/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-cobalt"
+      >
+        <span>{{ cta_primary_label }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+      <a
+        href="{{ cta_secondary_href }}"
+        class="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-on-cobalt/40 px-5 py-2.5 text-sm font-semibold text-on-cobalt transition-colors hover:bg-on-cobalt/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-cobalt"
+      >
+        <span>{{ cta_secondary_label }}</span>
+      </a>
+    </div>
   </div>
 </section>
 {% endblock %}

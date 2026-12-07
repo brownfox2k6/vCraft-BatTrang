@@ -146,8 +146,8 @@ def clean_auth_db(migrated_test_db: str) -> str:
 
 
 @pytest.fixture()
-def client(test_database_url: str) -> Iterator[TestClient]:
-    settings = Settings(database_url=test_database_url)
+def client(migrated_test_db: str) -> Iterator[TestClient]:
+    settings = Settings(database_url=migrated_test_db)
     app = create_app(settings=settings)
     with CsrfTestClient(
         app,

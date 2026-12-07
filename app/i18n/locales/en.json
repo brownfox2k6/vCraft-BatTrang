@@ -61,8 +61,39 @@
     "hero_lead": "Meet the keepers of the craft. Discover one-of-a-kind ceramics, trace every kiln batch from clay to glaze, and connect directly with verified family workshops.",
     "cta_explore": "Explore the Village",
     "cta_map": "Find Workshops to Visit",
+    "hero_image_alt": "A Bát Tràng master ceramic artisan's hands shaping raw clay on a traditional pottery wheel beside cobalt-blue porcelain vases",
+    "hero_caption": "Shaped by master hands",
+    "hero_location": "Bát Tràng Commune, Hanoi",
     "card_title": "Bát Tràng Pottery Village\nDigital Exhibition",
     "card_location": "Bát Tràng Commune · Hanoi",
+    "highlights": {
+      "experience": "Pottery Experience",
+      "map": "Explore Village Map"
+    },
+    "workshops_section": {
+      "eyebrow": "Verified Craft Families",
+      "heading": "Every Workshop, a Story",
+      "view_all": "View all workshops",
+      "view_detail": "View details",
+      "empty_heading": "Verified workshop directory is being curated",
+      "empty_body": "The Management Board is verifying family pottery studios across Bát Tràng Commune, Hanoi.",
+      "empty_cta": "Browse Workshop Directory"
+    },
+    "products_section": {
+      "eyebrow": "Curated Exhibition",
+      "heading": "Featured Ceramics",
+      "view_all": "View all ceramics",
+      "empty_heading": "Featured ceramic works are arriving soon",
+      "empty_body": "Handcrafted pieces from verified family workshops will appear here as they are published. You can still browse the catalog or request a quote.",
+      "empty_cta": "Open Ceramic Catalog"
+    },
+    "closing_cta": {
+      "eyebrow": "Direct From the Kiln",
+      "heading": "Commission custom ceramics or source wholesale directly from Bát Tràng Commune, Hanoi",
+      "body": "Submit a quote request across verified family workshops, compare offers, and follow every firing batch with transparent QR traceability.",
+      "rfq_cta": "Request a Quote",
+      "register_cta": "Register a Workshop"
+    },
     "pillars": {
       "artisans_title": "Meet the Artisans",
       "artisans_body": "Workshop profiles verified by the Village Management Board for authentic provenance.",

@@ -61,8 +61,39 @@
     "hero_lead": "Gặp người giữ nghề. Khám phá từng tác phẩm độc bản, truy xuất trọn vẹn hành trình từng lô gốm và kết nối trực tiếp với các xưởng truyền thống đã xác minh.",
     "cta_explore": "Khám phá làng gốm",
     "cta_map": "Tìm xưởng tham quan",
+    "hero_image_alt": "Đôi tay nghệ nhân Xã Bát Tràng vuốt bình gốm mộc trên bàn xoay truyền thống bên kệ bình men lam",
+    "hero_caption": "Từ bàn tay người thợ",
+    "hero_location": "Xã Bát Tràng, Thành phố Hà Nội",
     "card_title": "Triển lãm số Làng gốm Bát Tràng",
     "card_location": "Xã Bát Tràng · Hà Nội",
+    "highlights": {
+      "experience": "Trải nghiệm làm gốm",
+      "map": "Khám phá bản đồ làng nghề"
+    },
+    "workshops_section": {
+      "eyebrow": "Làng nghề xác minh",
+      "heading": "Mỗi nếp nhà, một câu chuyện",
+      "view_all": "Xem tất cả xưởng",
+      "view_detail": "Xem chi tiết",
+      "empty_heading": "Danh bạ xưởng gốm Bát Tràng đang được cập nhật",
+      "empty_body": "Ban Quản lý Làng gốm Bát Tràng đang xác minh thêm các hộ gia đình và nghệ nhân tại Xã Bát Tràng, Thành phố Hà Nội.",
+      "empty_cta": "Khám phá danh bạ xưởng"
+    },
+    "products_section": {
+      "eyebrow": "Tuyển chọn triển lãm",
+      "heading": "Tác phẩm nổi bật",
+      "view_all": "Xem tất cả tác phẩm",
+      "empty_heading": "Bộ sưu tập tác phẩm đang được trưng bày dần",
+      "empty_body": "Các tác phẩm gốm thủ công của từng xưởng xác minh sẽ sớm xuất hiện tại đây. Bạn vẫn có thể xem toàn bộ danh mục hoặc gửi yêu cầu báo giá.",
+      "empty_cta": "Mở trang Khám phá"
+    },
+    "closing_cta": {
+      "eyebrow": "Kết nối trực tiếp xưởng gốm",
+      "heading": "Đặt chế tác hoặc tìm nguồn sỉ trực tiếp từ Xã Bát Tràng, Thành phố Hà Nội",
+      "body": "Gửi yêu cầu báo giá cho một hoặc nhiều xưởng gia đình đã xác minh, so sánh tiến độ sản xuất và theo dõi lô gốm qua mã QR minh bạch.",
+      "rfq_cta": "Yêu cầu báo giá",
+      "register_cta": "Đăng ký mở xưởng"
+    },
     "pillars": {
       "artisans_title": "Gặp gỡ nghệ nhân",
       "artisans_body": "Hồ sơ xưởng đã được Ban Quản lý xác minh nguồn gốc làng nghề.",

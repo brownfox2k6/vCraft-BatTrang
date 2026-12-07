@@ -163,8 +163,9 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="border-t border-clay-border bg-cream-deep/70">
-    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
+  <footer class="relative overflow-hidden border-t border-clay-border bg-cream-deep/70">
+    <div aria-hidden="true" class="vcraft-cobalt-wave pointer-events-none absolute inset-0 text-cobalt opacity-[0.045] dark:opacity-[0.06]"></div>
+    <div class="relative z-10 mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
       <div class="space-y-3">
         {% include "partials/brand_mark.html" %}
         <p class="max-w-sm text-sm leading-relaxed text-ink-muted">
@@ -193,7 +194,7 @@
       </div>
     </div>
 
-    <div class="border-t border-clay-border">
+    <div class="relative z-10 border-t border-clay-border">
       <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-ink-muted sm:flex-row sm:px-6 lg:px-8">
         <span>{{ t("footer.copyright") }}</span>
         <span>{{ t("site.tagline") }}</span>

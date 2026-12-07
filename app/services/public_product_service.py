@@ -188,6 +188,17 @@ class PublicProductService:
             )
         return items
 
+    def list_featured_products(
+        self,
+        *,
+        lang: str = DEFAULT_LANG,
+        limit: int = 8,
+    ) -> list[PublicProductItem]:
+        """Return localized featured/newest public products for the exhibition homepage."""
+        resolved_lang = normalize_lang(lang)
+        rows = self._products.list_featured_public_products(limit=limit)
+        return self._hydrate_product_items(rows, lang=resolved_lang)
+
     def list_products(
         self,
         *,

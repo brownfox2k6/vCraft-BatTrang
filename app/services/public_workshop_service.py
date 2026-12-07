@@ -164,6 +164,47 @@ class PublicWorkshopService:
         self._workshops = workshop_repository
         self._media = media_repository
 
+    def _hydrate_summaries(
+        self,
+        workshops: list[Workshop],
+        *,
+        lang: str,
+    ) -> list[PublicWorkshopSummary]:
+        if not workshops:
+            return []
+
+        cover_ids: list[uuid.UUID] = []
+        cover_by_workshop: dict[uuid.UUID, uuid.UUID] = {}
+        for ws in workshops:
+            asset_id = _resolve_cover_asset_id(ws)
+            if asset_id is not None:
+                cover_by_workshop[ws.id] = asset_id
+                cover_ids.append(asset_id)
+
+        unique_cover_ids = list(dict.fromkeys(cover_ids))
+        assets_by_id = {
+            asset.id: asset for asset in self._media.get_assets_by_ids(unique_cover_ids)
+        }
+
+        items: list[PublicWorkshopSummary] = []
+        for ws in workshops:
+            cover_id = cover_by_workshop.get(ws.id)
+            asset = assets_by_id.get(cover_id) if cover_id is not None else None
+            cover_image = to_public_media_image(asset) if asset is not None else None
+            items.append(_build_summary(ws, lang=lang, cover_image=cover_image))
+        return items
+
+    def list_featured_workshops(
+        self,
+        *,
+        lang: str = DEFAULT_LANG,
+        limit: int = 3,
+    ) -> list[PublicWorkshopSummary]:
+        """Return localized featured verified workshops for the exhibition homepage."""
+        resolved_lang = normalize_lang(lang)
+        workshops = self._workshops.list_featured_public_workshops(limit=limit)
+        return self._hydrate_summaries(workshops, lang=resolved_lang)
+
     def list_workshops(
         self,
         *,
@@ -185,26 +226,7 @@ class PublicWorkshopService:
             page=safe_page,
             page_size=safe_page_size,
         )
-
-        cover_ids: list[uuid.UUID] = []
-        cover_by_workshop: dict[uuid.UUID, uuid.UUID] = {}
-        for ws in workshops:
-            asset_id = _resolve_cover_asset_id(ws)
-            if asset_id is not None:
-                cover_by_workshop[ws.id] = asset_id
-                cover_ids.append(asset_id)
-
-        unique_cover_ids = list(dict.fromkeys(cover_ids))
-        assets_by_id = {
-            asset.id: asset for asset in self._media.get_assets_by_ids(unique_cover_ids)
-        }
-
-        items: list[PublicWorkshopSummary] = []
-        for ws in workshops:
-            cover_id = cover_by_workshop.get(ws.id)
-            asset = assets_by_id.get(cover_id) if cover_id is not None else None
-            cover_image = to_public_media_image(asset) if asset is not None else None
-            items.append(_build_summary(ws, lang=resolved_lang, cover_image=cover_image))
+        items = self._hydrate_summaries(workshops, lang=resolved_lang)
 
         total_pages = max(1, math.ceil(total / safe_page_size)) if total > 0 else 1
         return PublicWorkshopPage(

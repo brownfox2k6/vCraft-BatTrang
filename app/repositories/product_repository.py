@@ -101,6 +101,25 @@ class ProductRepository:
         rows = self._session.execute(stmt.offset(offset).limit(page_size)).all()
         return [(row[0], row[1], row[2]) for row in rows], total
 
+    def list_featured_public_products(
+        self,
+        *,
+        limit: int = 8,
+    ) -> list[tuple[Product, Workshop, Category]]:
+        """Return published products of verified active workshops (featured first)."""
+        safe_limit = max(1, min(limit, 16))
+        stmt = (
+            select(Product, Workshop, Category)
+            .join(Workshop, Product.workshop_id == Workshop.id)
+            .join(Category, Product.category_id == Category.id)
+            .options(selectinload(Product.media_items))
+            .where(*self.public_filter())
+            .order_by(Product.is_featured.desc(), Product.created_at.desc(), Product.id.desc())
+            .limit(safe_limit)
+        )
+        rows = self._session.execute(stmt).all()
+        return [(row[0], row[1], row[2]) for row in rows]
+
     def get_public_by_slug(self, slug: str) -> tuple[Product, Workshop, Category] | None:
         """Fetch a published product of a verified active workshop by slug."""
         stmt = (

@@ -221,6 +221,16 @@
   .btn-danger-outline {
     @apply inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-terracotta/50 bg-surface/90 px-4 py-2.5 text-sm font-semibold text-terracotta transition-all hover:bg-terracotta-soft active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta;
   }
+
+  .vcraft-cobalt-wave {
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='36' viewBox='0 0 96 36'%3E%3Cpath d='M0 18c16-10 32-10 48 0s32 10 48 0' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M0 30c16-10 32-10 48 0s32 10 48 0' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='36' viewBox='0 0 96 36'%3E%3Cpath d='M0 18c16-10 32-10 48 0s32 10 48 0' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M0 30c16-10 32-10 48 0s32 10 48 0' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+    -webkit-mask-size: 96px 36px;
+    mask-size: 96px 36px;
+  }
 }
 
 
