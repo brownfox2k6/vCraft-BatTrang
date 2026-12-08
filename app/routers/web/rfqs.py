@@ -13,7 +13,7 @@ from app.i18n.fallback import localized_field
 from app.i18n.formatting import VIETNAM_TZ
 from app.models.auth import UserRole
 from app.models.product import Category, Product
-from app.models.rfq import RfqStatus
+from app.models.rfq import RfqAllocation, RfqStatus
 from app.models.workshop import Workshop
 from app.repositories.product_repository import ProductRepository
 from app.repositories.workshop_repository import WorkshopRepository
@@ -129,7 +129,18 @@ def detail_page(
     owner = viewer.role == UserRole.BUYER and viewer.id == row.buyer_user_id
     if edit and owner and row.status == RfqStatus.DRAFT:
         return render_editor(request, db, templates, view(row).model_dump(mode="json"))
-    offers = current_offers(db, row.id)
+    accepted = row.status in (RfqStatus.ACCEPTED, RfqStatus.IN_PRODUCTION, RfqStatus.DELIVERED)
+    allocations = (
+        db.execute(
+            select(RfqAllocation, Workshop)
+            .join(Workshop, Workshop.id == RfqAllocation.workshop_id)
+            .where(RfqAllocation.rfq_id == row.id)
+            .order_by(Workshop.name_vi, Workshop.id)
+        ).all()
+        if accepted
+        else []
+    )
+    offers = [] if accepted else current_offers(db, row.id)
     steps = [status.value for status in RfqStatus if status != RfqStatus.CANCELLED]
     return templates.TemplateResponse(
         request=request,
@@ -143,5 +154,10 @@ def detail_page(
             "steps": steps,
             "step_index": steps.index(row.status) if row.status in steps else -1,
             "owner": owner,
+            "accepted": accepted,
+            "allocations": allocations,
+            "accepted_cost": sum(
+                a.allocated_quantity * a.locked_unit_price_vnd for a, _ in allocations
+            ),
         },
     )

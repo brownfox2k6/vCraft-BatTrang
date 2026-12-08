@@ -39,7 +39,11 @@
     "fastest": "Giao nhanh nhất",
     "accept": "Chấp nhận phương án",
     "preview": "Xem lại phân bổ",
-    "preview_note": "Đây là bản xem trước. Việc xác nhận đặt hàng sẽ có ở bước tiếp theo.",
+    "confirm_terms": "Khi xác nhận, số lượng, đơn giá và thời hạn giao hiển thị sẽ được chốt.",
+    "confirm": "Xác nhận phân bổ",
+    "reload": "Tải lại dữ liệu mới nhất",
+    "accepted_cost": "Tổng giá trị đã chốt",
+    "accepted_plan": "Phương án đã chấp nhận",
     "close": "Đóng",
     "edit": "Chỉnh sửa bản nháp",
     "verified": "Xưởng đã xác minh",
@@ -83,6 +87,8 @@
       "cancelled": "Đã hủy"
     },
     "errors": {
+      "version_conflict": "Yêu cầu đã thay đổi hoặc đã được chấp nhận. Hãy tải lại để xem trạng thái mới nhất.",
+      "bid_changed": "Chào giá đã thay đổi hoặc không còn khả dụng. Hãy tải lại để xem điều kiện mới nhất.",
       "allocation": "Phân bổ phải nằm trong năng lực từng xưởng và đủ số lượng yêu cầu.",
       "invalid": "Hãy kiểm tra lại các trường đã nhập.",
       "missing": "Không tìm thấy yêu cầu hoặc tệp đính kèm.",

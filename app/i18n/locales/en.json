@@ -39,7 +39,11 @@
     "fastest": "Fastest delivery",
     "accept": "Accept plan",
     "preview": "Review allocation",
-    "preview_note": "This is a preview. Order confirmation will be available in the next step.",
+    "confirm_terms": "Confirmation locks the quantities, unit prices and lead times shown.",
+    "confirm": "Confirm allocation",
+    "reload": "Reload latest data",
+    "accepted_cost": "Agreed total",
+    "accepted_plan": "Accepted plan",
     "close": "Close",
     "edit": "Edit draft",
     "verified": "Verified workshop",
@@ -83,6 +87,8 @@
       "cancelled": "Cancelled"
     },
     "errors": {
+      "version_conflict": "The request has changed or has already been accepted. Reload to review its current status.",
+      "bid_changed": "A selected bid has changed or is no longer available. Reload to review the latest terms.",
       "allocation": "Allocate exactly the requested quantity within each workshop’s capacity.",
       "invalid": "Check the values you entered.",
       "missing": "Request or attachment not found.",

@@ -126,3 +126,41 @@ class RfqBid(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class RfqAllocation(Base):
+    """Workshop commitment at the price and lead time accepted by the buyer."""
+
+    __tablename__ = "rfq_allocations"
+    __table_args__ = (
+        UniqueConstraint("rfq_id", "workshop_id", name="uq_rfq_allocations_rfq_workshop"),
+        CheckConstraint("allocated_quantity > 0", name="ck_rfq_allocations_quantity"),
+        CheckConstraint("locked_unit_price_vnd > 0", name="ck_rfq_allocations_price"),
+        CheckConstraint("promised_lead_time_days > 0", name="ck_rfq_allocations_days"),
+        CheckConstraint(
+            "completed_quantity BETWEEN 0 AND allocated_quantity",
+            name="ck_rfq_allocations_completed",
+        ),
+        CheckConstraint(
+            "stage IN ('pending','shaping','glazing','firing','completed','delivered')",
+            name="ck_rfq_allocations_stage",
+        ),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    rfq_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("rfqs.id", ondelete="CASCADE"), index=True)
+    bid_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("rfq_bids.id", ondelete="RESTRICT"))
+    workshop_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workshops.id", ondelete="RESTRICT"), index=True
+    )
+    allocated_quantity: Mapped[int] = mapped_column(Integer)
+    locked_unit_price_vnd: Mapped[int] = mapped_column(BigInteger)
+    promised_lead_time_days: Mapped[int] = mapped_column(Integer)
+    completed_quantity: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    stage: Mapped[str] = mapped_column(String(24), default="pending", server_default="pending")
+    production_batch_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("production_batches.id", ondelete="SET NULL"), unique=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
