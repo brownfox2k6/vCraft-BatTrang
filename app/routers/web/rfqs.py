@@ -9,15 +9,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.i18n.catalog import translate
+from app.i18n.fallback import localized_field
 from app.i18n.formatting import VIETNAM_TZ
 from app.models.auth import UserRole
 from app.models.product import Category, Product
+from app.models.rfq import RfqStatus
 from app.models.workshop import Workshop
 from app.repositories.product_repository import ProductRepository
 from app.repositories.workshop_repository import WorkshopRepository
 from app.routers.dependencies import get_db, get_request_lang, get_templates
-from app.routers.guards import WebForbiddenError, require_roles_web
+from app.routers.guards import require_owner_or_admin, require_roles_web
 from app.services.auth_service import AuthenticatedUser
+from app.services.rfq_comparison import Simulation, current_offers
 from app.services.rfq_service import buyer_requests, get_rfq, view
 
 router = APIRouter(prefix="/yeu-cau-bao-gia", tags=["web-rfqs"])
@@ -112,9 +115,33 @@ def create_page(
 
 @router.get("/{code}", response_class=HTMLResponse)
 def detail_page(
-    request: Request, code: str, db: Database, templates: Templates, buyer: Buyer
+    request: Request,
+    code: str,
+    db: Database,
+    templates: Templates,
+    viewer: Annotated[
+        AuthenticatedUser, Depends(require_roles_web(UserRole.BUYER, UserRole.ADMIN))
+    ],
+    edit: bool = False,
 ) -> HTMLResponse:
     row = get_rfq(db, code)
-    if row.buyer_user_id != buyer.id:
-        raise WebForbiddenError()
-    return render_editor(request, db, templates, view(row).model_dump(mode="json"))
+    require_owner_or_admin(row.buyer_user_id, viewer, api=False)
+    owner = viewer.role == UserRole.BUYER and viewer.id == row.buyer_user_id
+    if edit and owner and row.status == RfqStatus.DRAFT:
+        return render_editor(request, db, templates, view(row).model_dump(mode="json"))
+    offers = current_offers(db, row.id)
+    steps = [status.value for status in RfqStatus if status != RfqStatus.CANCELLED]
+    return templates.TemplateResponse(
+        request=request,
+        name="rfqs/compare.html",
+        headers={"Cache-Control": "private, no-store"},
+        context={
+            "page_title": localized_field(row, "title", get_request_lang(request)),
+            "rfq": row,
+            "offers": offers,
+            "plan": Simulation().calculate(row.quantity, offers),
+            "steps": steps,
+            "step_index": steps.index(row.status) if row.status in steps else -1,
+            "owner": owner,
+        },
+    )

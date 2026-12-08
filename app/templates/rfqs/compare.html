@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% macro grouped(n) %}{{ "{:,}".format(n).replace(",", "." if lang == "vi" else ",") }}{% endmacro %}
+{% set interactive = rfq.status == 'bidding' %}
+{% block content %}
+<section id="rfq-compare" class="mx-auto max-w-screen-2xl px-4 py-5 sm:px-6 lg:px-10"
+  data-code="{{ rfq.rfq_code }}" data-required="{{ rfq.quantity }}"
+  data-plan="{{ t('rfq_compare.plan') }}" data-short="{{ t('rfq_compare.short') }}"
+  data-excess="{{ t('rfq_compare.excess') }}" data-invalid="{{ t('rfq.errors.allocation') }}">
+  <header class="rfq-compare-hero">
+    <div class="relative z-10 min-w-0 space-y-3 p-5 sm:p-8">
+      {% if owner %}<a href="/yeu-cau-bao-gia" class="text-sm font-semibold text-cobalt">← {{ t("rfq.list_title") }}</a>{% endif %}
+      <h1 class="break-words font-display text-3xl font-bold text-ink sm:text-4xl">{{ page_title }}</h1>
+      <div class="flex flex-wrap items-center gap-3"><span>{{ rfq.rfq_code }}</span><span class="rounded-full bg-terracotta-soft px-3 py-1 text-sm font-semibold text-terracotta">{{ t("rfq.status." ~ rfq.status) }}</span></div>
+      <p class="whitespace-pre-line break-words text-ink-muted">{{ localize(rfq, 'description') }}</p>
+      <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+        <span>{{ grouped(rfq.quantity) }} {{ t("rfq_compare.pieces") }}</span>
+        {% if rfq.glaze_requirement %}<span class="break-words">{{ rfq.glaze_requirement }}</span>{% endif %}
+        {% if rfq.custom_logo_required %}<span>{{ t("rfq.custom_logo") }}</span>{% endif %}
+        <span>{{ t("rfq.deadline") }} · {{ rfq.deadline | format_date }}</span>
+      </div>
+    </div>
+    <img class="h-full w-full object-cover" src="{{ static_url('/static/img/hero-gallery.webp') }}" alt="">
+  </header>
+  <ol class="rfq-steps" aria-label="{{ t('rfq_compare.progress') }}">
+    {% for state in steps %}<li {% if loop.index0 <= step_index %}class="reached"{% endif %} {% if loop.index0 == step_index %}aria-current="step"{% endif %}>
+      <span aria-hidden="true">{{ '✓' if loop.index0 < step_index else loop.index }}</span>{{ t('rfq.status.' ~ state) }}</li>{% endfor %}
+  </ol>
+  <section class="surface-card space-y-5 p-4 sm:p-6">
+    <h2 class="font-display text-2xl font-bold">{{ t("rfq_compare.heading") }}</h2>
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {% for offer in offers %}
+      {% set shop = offer.workshop %}{% set bid = offer.bid %}
+      <article data-workshop="{{ shop.id }}" data-price="{{ bid.unit_price_vnd }}" data-days="{{ bid.lead_time_days }}" class="rfq-offer min-w-0 rounded-xl border border-clay-border p-3">
+        <img class="rfq-shop-photo" src="{{ '/media/' ~ offer.cover_path if offer.cover_path else static_url('/static/img/hero-kiln.webp') }}" alt="">
+        <div class="min-w-0 space-y-2">
+          <h3 class="break-words font-display text-lg font-bold" data-shop-name>{{ localize(shop, "name") }} {% if shop.is_verified %}<span class="text-cobalt" aria-label="{{ t('rfq_compare.verified') }}" title="{{ t('rfq_compare.verified') }}">✓</span>{% endif %}</h3>
+          <p class="break-words font-semibold text-terracotta">{{ bid.unit_price_vnd | format_currency }} / {{ t("rfq_compare.pieces") }}</p>
+          <p class="text-sm">{{ t('rfq_compare.capacity') }} {{ grouped(bid.max_quantity) }} {{ t("rfq_compare.pieces") }} · {{ bid.lead_time_days }} {{ t("rfq_compare.days") }}</p>
+          {% if localize(bid, "notes") %}<p class="whitespace-pre-line break-words text-sm text-ink-muted">{{ localize(bid, "notes") }}</p>{% endif %}
+          {% if interactive %}<label class="block text-sm"><span>{{ t('rfq_compare.assign') }}</span>
+            <input class="form-input w-full" type="number" min="0" max="{{ bid.max_quantity }}" step="1" required data-quantity value="{{ plan.allocations.get(shop.id,0) }}"></label>{% endif %}
+          <a class="inline-block text-sm font-semibold text-cobalt underline" href="/xuong/{{ shop.slug }}">{{ t("rfq_compare.details") }} →</a>
+        </div>
+      </article>
+      {% else %}<p class="text-ink-muted">{{ t("rfq_compare.empty") }}</p>{% endfor %}
+    </div>
+    <div class="space-y-4 rounded-xl border border-clay-border bg-cobalt-soft p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="font-display text-xl font-bold text-cobalt" data-plan-title>{{ t("rfq_compare.plan", count=plan.allocations|length) }}</h3>
+        {% if offers %}<label class="text-sm font-medium"><span>{{ t("rfq_compare.mode") }}</span>
+          <select class="form-input" data-mode>{% for mode in ('lowest_cost','fastest') %}<option value="{{ mode }}">{{ t('rfq_compare.' ~ mode) }}</option>{% endfor %}</select></label>{% endif %}
+      </div>
+      <div class="flex flex-wrap items-end gap-x-10 gap-y-4" aria-live="polite">
+        <div><span class="text-sm">{{ t("rfq_compare.quantity") }}</span><p class="font-display text-xl font-bold"><span data-total>{{ grouped(plan.total_quantity) }}</span> / {{ grouped(rfq.quantity) }} {{ t("rfq_compare.pieces") }}</p></div>
+        <div class="min-w-0"><span class="text-sm">{{ t("rfq_compare.cost") }}</span><p data-cost class="break-words font-display text-xl font-bold text-terracotta">{{ plan.total_cost_vnd | format_currency }}</p></div>
+        <div><span class="text-sm">{{ t("rfq_compare.lead") }}</span><p class="font-display text-xl font-bold"><span data-lead>{{ plan.lead_time_days or '—' }}</span> {{ t("rfq_compare.days") }}</p></div>
+        {% if owner %}<button type="button" class="btn-primary" data-accept {% if not interactive or not plan.is_sufficient %}disabled{% endif %}>{{ t("rfq_compare.accept") }}</button>{% endif %}
+      </div>
+      <p data-warning role="status" class="text-pretty font-semibold text-terracotta" {% if plan.is_sufficient %}hidden{% endif %}>{{ t("rfq_compare.short", count=grouped(plan.shortfall_quantity)) }}</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-clay-border p-4">
+      <h3 class="font-display text-lg font-bold">{{ t("rfq_compare.logo") }}</h3>
+      {% if rfq.attachment_filename %}<a class="break-all font-semibold text-cobalt underline" href="/api/rfqs/{{ rfq.rfq_code }}/attachment" download>{{ rfq.attachment_filename }} ↓</a>{% else %}<span class="text-sm text-ink-muted">{{ t("rfq_compare.no_logo") }}</span>{% endif %}
+    </div>
+  </section>
+  {% if owner and rfq.status in ('draft','sent','bidding') %}<div class="mt-4 flex flex-wrap items-center gap-4">
+    {% if rfq.status == 'draft' %}<a class="btn-primary" href="?edit=true">{{ t('rfq_compare.edit') }}</a>{% endif %}
+    <button type="button" data-cancel data-confirm="{{ t('rfq.confirm') }}" class="btn-secondary">{{ t('rfq.cancel') }}</button>
+  </div>{% endif %}
+  <dialog class="surface-card m-auto max-w-sm p-5" aria-labelledby="review-title">
+    <h2 id="review-title" class="font-display text-xl font-bold">{{ t("rfq_compare.preview") }}</h2>
+    <ul data-review class="my-3 space-y-1"></ul>
+    <p class="text-sm text-ink-muted">{{ t("rfq_compare.preview_note") }}</p>
+    <form method="dialog" class="mt-4"><button class="btn-secondary">{{ t("rfq_compare.close") }}</button></form>
+  </dialog>
+</section>
+{% endblock %}
+{% block scripts_extra %}<script type="module" src="{{ static_url('/static/js/rfq_compare.js') }}"></script>{% endblock %}

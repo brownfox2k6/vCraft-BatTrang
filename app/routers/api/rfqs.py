@@ -10,14 +10,16 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.responses import ApiResponse
-from app.i18n.formatting import VIETNAM_TZ
+from app.i18n.formatting import VIETNAM_TZ, format_currency
 from app.models.auth import UserRole
 from app.models.rfq import RfqStatus
-from app.routers.dependencies import get_audit_service, get_db, get_settings
-from app.routers.guards import require_authenticated_api, require_roles_api
+from app.routers.dependencies import get_audit_service, get_db, get_request_lang, get_settings
+from app.routers.guards import require_authenticated_api, require_owner_or_admin, require_roles_api
 from app.services.audit_service import AuditAction, AuditService
 from app.services.auth_service import AuthenticatedUser
 from app.services.rfq_attachment import download_logo, save_logo
+from app.services.rfq_comparison import Simulation, current_offers
+from app.services.rfq_optimizer import OptimizationPlan
 from app.services.rfq_service import (
     CreateRfq,
     DraftChanges,
@@ -128,6 +130,25 @@ def upload(
 @router.get("/{code}")
 def detail(code: str, db: Database, buyer: Buyer) -> ApiResponse[RfqView]:
     return ApiResponse(data=view(owned_rfq(db, code, buyer.id)))
+
+
+@router.post("/{code}/simulate-allocation")
+def simulate_allocation(
+    code: str,
+    payload: Simulation,
+    request: Request,
+    db: Database,
+    viewer: Annotated[
+        AuthenticatedUser, Depends(require_roles_api(UserRole.BUYER, UserRole.ADMIN))
+    ],
+) -> ApiResponse[OptimizationPlan]:
+    row = get_rfq(db, code)
+    require_owner_or_admin(row.buyer_user_id, viewer)
+    plan = payload.calculate(row.quantity, current_offers(db, row.id))
+    return ApiResponse(
+        data=plan,
+        meta={"formatted_cost": format_currency(plan.total_cost_vnd, get_request_lang(request))},
+    )
 
 
 @router.patch("/{code}")
