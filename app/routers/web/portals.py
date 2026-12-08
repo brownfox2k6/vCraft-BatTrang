@@ -82,6 +82,11 @@ def build_artisan_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, obj
             "active": active_href == "/nghe-nhan/lo-san-xuat",
         },
         {
+            "label": translate("artisan_bids.page_title", lang),
+            "href": "/nghe-nhan/bao-gia",
+            "active": active_href == "/nghe-nhan/bao-gia",
+        },
+        {
             "label": translate("admin_news.page_title", lang),
             "href": "/nghe-nhan/tin-tuc",
             "active": active_href == "/nghe-nhan/tin-tuc",

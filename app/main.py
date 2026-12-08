@@ -30,6 +30,7 @@ from app.routers.api.rfqs import router as rfqs_api_router
 from app.routers.api.search import router as search_api_router
 from app.routers.api.workshop_applications import router as workshop_applications_api_router
 from app.routers.api.workshops import router as workshops_api_router
+from app.routers.artisan_rfqs import router as artisan_rfqs_router
 from app.routers.auth_cookies import is_secure_request, set_csrf_cookie
 from app.routers.dependencies import build_auth_service, get_request_lang
 from app.routers.guards import ApiGuardError, WebForbiddenError, WebRedirectError
@@ -266,6 +267,7 @@ def create_app(
     app.include_router(rfqs_api_router)
     app.include_router(rfqs_web_router)
     app.include_router(news_router)
+    app.include_router(artisan_rfqs_router)
     app.include_router(auth_api_router)
     app.include_router(admin_api_router)
     app.include_router(artisan_api_router)

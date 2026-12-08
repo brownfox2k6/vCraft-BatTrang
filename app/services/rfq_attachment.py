@@ -21,6 +21,7 @@ from starlette.background import BackgroundTask
 from app.models.auth import UserRole
 from app.models.rfq import Rfq, RfqTarget
 from app.models.workshop import Workshop
+from app.repositories.workshop_repository import WorkshopRepository
 from app.services.auth_service import AuthenticatedUser
 from app.services.rfq_service import require_draft, rfq_error
 
@@ -102,7 +103,11 @@ def download_logo(db: Session, row: Rfq, user: AuthenticatedUser, root: Path) ->
         invited = user.role == UserRole.ARTISAN and db.scalar(
             select(RfqTarget.id)
             .join(Workshop)
-            .where(RfqTarget.rfq_id == row.id, Workshop.owner_user_id == user.id)
+            .where(
+                RfqTarget.rfq_id == row.id,
+                Workshop.owner_user_id == user.id,
+                *WorkshopRepository.public_filter(),
+            )
         )
         if not invited:
             raise rfq_error(403, "forbidden")
