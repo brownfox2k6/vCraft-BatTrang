@@ -30,12 +30,15 @@
     {% if accepted %}
     <div data-accepted-plan class="space-y-4">
       <h2 class="font-display text-2xl font-bold">{{ t("rfq_compare.accepted_plan") }}</h2>
-      {% for allocation, shop in allocations %}
-      <article class="space-y-2 rounded-xl border border-clay-border p-4">
-        <h3 class="break-words font-display text-lg font-bold">{{ localize(shop, "name") }}</h3>
-        <p>{{ grouped(allocation.allocated_quantity) }} {{ t("rfq_compare.pieces") }} · {{ allocation.locked_unit_price_vnd | format_currency }} / {{ t("rfq_compare.pieces") }} · {{ allocation.promised_lead_time_days }} {{ t("rfq_compare.days") }}</p>
-      </article>
-      {% endfor %}
+      <table class="rfq-production-table" aria-label="{{ t('production.progress') }}">
+        <thead><tr>{% for label in ('workshop','terms','progress','batch') %}<th scope="col">{{ t("production." ~ label) }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for allocation, shop, code in allocations %}<tr>
+          <th scope="row" class="break-words font-display">{{ localize(shop, "name") }}</th>
+          <td>{{ grouped(allocation.allocated_quantity) }} {{ t("rfq_compare.pieces") }} · {{ allocation.locked_unit_price_vnd | format_currency }} / {{ t("rfq_compare.pieces") }} · {{ allocation.promised_lead_time_days }} {{ t("rfq_compare.days") }}</td>
+          <td>{{ t('production.' ~ allocation.stage) }} · {{ grouped(allocation.completed_quantity) }} / {{ grouped(allocation.allocated_quantity) }}</td>
+          <td>{% if code %}<a href="/lo-gom/{{ code }}" class="inline-block whitespace-nowrap font-semibold text-cobalt underline">{{ code }} →</a>{% else %}{{ t('production.no_batch') }}{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table>
       {% if allocations %}<p class="font-semibold">{{ t("rfq_compare.accepted_cost") }} · {{ accepted_cost | format_currency }}</p>{% endif %}
     </div>
     {% else %}

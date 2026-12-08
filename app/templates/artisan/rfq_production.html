@@ -1,0 +1,26 @@
+<section class="space-y-3 rounded-xl border border-clay-border bg-cream-deep p-4" data-production="{{ award.id }}"
+  data-in-production="{{ t('rfq.status.in_production') }}" data-delivered="{{ t('rfq.status.delivered') }}"
+  data-saved="{{ t('production.saved') }}" data-error="{{ t('rfq.errors.invalid') }}">
+  <h3 class="font-display text-xl font-semibold">{{ t('production.progress') }}</h3>
+  <p><span data-stage-label>{{ t('production.' ~ award.stage) }}</span> · <span data-done>{{ award.completed_quantity }}</span> / {{ award.allocated_quantity }} {{ t('rfq_compare.pieces') }}</p>
+  <a class="inline-block whitespace-nowrap font-semibold text-cobalt underline" data-trace {% if award.batch_code %}href="/lo-gom/{{ award.batch_code }}"{% else %}hidden{% endif %}>{{ t('production.batch') }} · <span>{{ award.batch_code or '' }}</span> →</a>
+  <button type="button" class="btn-primary max-w-full whitespace-normal text-pretty" data-start {% if award.batch_code %}hidden{% endif %}>{{ t('production.start') }}</button>
+  <form class="space-y-3" data-progress {% if not award.batch_code or award.stage == 'delivered' %}hidden{% endif %}>
+    <fieldset class="min-w-0 space-y-3">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="block min-w-0"><span class="form-label">{{ t('production.done') }}</span><input name="completed_quantity" type="number" min="0" max="{{ award.allocated_quantity }}" step="1" required value="{{ award.completed_quantity }}" class="form-input w-full"></label>
+        <label class="block min-w-0"><span class="form-label">{{ t('production.stage') }}</span><select name="stage" class="form-input w-full">{% for stage in ('shaping','glazing','firing','completed','delivered') %}<option value="{{ stage }}" {% if stage == award.stage %}selected{% endif %}>{{ t('production.' ~ stage) }}</option>{% endfor %}</select></label>
+      </div>
+      <details><summary class="cursor-pointer font-semibold text-cobalt">{{ t('production.milestone') }}</summary>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">{% for lang_code in ('vi','en') %}
+          <label class="min-w-0"><span class="form-label">{{ t('artisan_batches.milestones.title_' ~ lang_code) }}</span><input class="form-input w-full" name="milestone_title_{{ lang_code }}" maxlength="180"></label>
+          <label class="min-w-0"><span class="form-label">{{ t('artisan_batches.milestones.description_' ~ lang_code) }}</span><textarea class="form-input w-full" name="milestone_description_{{ lang_code }}" maxlength="5000" rows="2"></textarea></label>
+        {% endfor %}</div>
+        <label class="mt-3 block min-w-0"><span class="form-label">{{ t('artisan_batches.milestones.photo_label') }}</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-input w-full min-w-0"></label>
+      </details>
+      <button type="submit" class="btn-primary">{{ t('production.save') }}</button>
+    </fieldset>
+  </form>
+  <p role="status" data-feedback aria-live="polite" class="text-sm text-cobalt"></p>
+  <p role="alert" class="alert-error text-pretty" hidden></p>
+</section>

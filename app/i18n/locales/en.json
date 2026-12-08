@@ -1,4 +1,24 @@
 {
+  "production": {
+    "workshop": "Workshop",
+    "terms": "Agreed terms",
+    "progress": "Production progress",
+    "batch": "Batch traceability",
+    "no_batch": "Awaiting batch",
+    "pending": "Awaiting production",
+    "shaping": "Shaping",
+    "glazing": "Glazing",
+    "firing": "Firing",
+    "completed": "Completed",
+    "delivered": "Delivered",
+    "start": "Start production & create QR batch",
+    "done": "Completed quantity",
+    "stage": "Production stage",
+    "milestone": "Add a milestone (optional)",
+    "save": "Update progress",
+    "saved": "Progress updated.",
+    "linked": "Manage this allocated batch from your workshop’s quote requests."
+  },
   "artisan_bids": {
     "page_title": "Quote requests",
     "privacy": "Each workshop can only see its own bid.",
@@ -87,6 +107,8 @@
       "cancelled": "Cancelled"
     },
     "errors": {
+      "production_quantity": "Completed quantity must fit the allocation. Delivery requires the full quantity.",
+      "milestone_photo": "Choose a valid milestone photo.",
       "version_conflict": "The request has changed or has already been accepted. Reload to review its current status.",
       "bid_changed": "A selected bid has changed or is no longer available. Reload to review the latest terms.",
       "allocation": "Allocate exactly the requested quantity within each workshop’s capacity.",

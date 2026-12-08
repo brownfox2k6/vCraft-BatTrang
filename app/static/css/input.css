@@ -681,6 +681,15 @@
 .rfq-steps [aria-current] { font-weight: 700; color: var(--color-cobalt); }
 .rfq-offer { display: grid; grid-template-columns: minmax(4rem, 30%) minmax(0, 1fr); gap: .9rem; }
 .rfq-shop-photo { width: 100%; height: 100%; min-height: 8rem; object-fit: cover; border-radius: .5rem; }
+.rfq-production-table { width: 100%; text-align: start; }
+.rfq-production-table :is(th, td) { text-align: start; padding: .6rem; overflow-wrap: anywhere; }
+.rfq-production-table tr { border-bottom: 1px solid var(--color-clay-border); }
+@media (max-width: 47.99rem) {
+  .rfq-production-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .rfq-production-table :is(tbody, tr, td, th[scope="row"]) { display: block; }
+  .rfq-production-table tbody tr { padding-block: .65rem; }
+  .rfq-production-table tbody :is(th, td) { padding: .15rem 0; }
+}
 #rfq-compare button:disabled { opacity: .5; cursor: not-allowed; }
 #rfq-compare dialog { width: calc(100% - 2rem); color: var(--color-ink); }
 #rfq-compare dialog::backdrop { background: var(--color-backdrop); }
