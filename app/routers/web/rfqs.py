@@ -12,6 +12,7 @@ from app.i18n.catalog import translate
 from app.i18n.fallback import localized_field
 from app.i18n.formatting import VIETNAM_TZ
 from app.models.auth import UserRole
+from app.models.batch import ProductionBatch
 from app.models.product import Category, Product
 from app.models.rfq import RfqAllocation, RfqStatus
 from app.models.workshop import Workshop
@@ -132,8 +133,9 @@ def detail_page(
     accepted = row.status in (RfqStatus.ACCEPTED, RfqStatus.IN_PRODUCTION, RfqStatus.DELIVERED)
     allocations = (
         db.execute(
-            select(RfqAllocation, Workshop)
+            select(RfqAllocation, Workshop, ProductionBatch.batch_code)
             .join(Workshop, Workshop.id == RfqAllocation.workshop_id)
+            .outerjoin(ProductionBatch, ProductionBatch.id == RfqAllocation.production_batch_id)
             .where(RfqAllocation.rfq_id == row.id)
             .order_by(Workshop.name_vi, Workshop.id)
         ).all()
@@ -157,7 +159,7 @@ def detail_page(
             "accepted": accepted,
             "allocations": allocations,
             "accepted_cost": sum(
-                a.allocated_quantity * a.locked_unit_price_vnd for a, _ in allocations
+                a.allocated_quantity * a.locked_unit_price_vnd for a, _, _ in allocations
             ),
         },
     )

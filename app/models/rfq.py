@@ -128,6 +128,28 @@ class RfqBid(Base):
     )
 
 
+class RfqActivityLog(Base):
+    """Bilingual production event on an RFQ timeline."""
+
+    __tablename__ = "rfq_activity_logs"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    rfq_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("rfqs.id", ondelete="CASCADE"), index=True)
+    workshop_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("workshops.id", ondelete="SET NULL")
+    )
+    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    message_vi: Mapped[str] = mapped_column(String(255))
+    message_en: Mapped[str] = mapped_column(String(255))
+    media_asset_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("media_assets.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+
+
 class RfqAllocation(Base):
     """Workshop commitment at the price and lead time accepted by the buyer."""
 

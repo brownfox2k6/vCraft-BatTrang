@@ -4,11 +4,12 @@ import re
 import uuid
 from collections.abc import Sequence
 
-from sqlalchemy import case, delete, select
+from sqlalchemy import case, delete, select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.batch import BatchMilestone, BatchProduct, BatchType, ProductionBatch
 from app.models.product import Category, Product
+from app.models.rfq import RfqAllocation
 from app.models.workshop import Workshop
 
 _BATCH_CODE_NUM_RE = re.compile(r"^BT-(\d+)$", re.IGNORECASE)
@@ -129,6 +130,20 @@ class BatchRepository:
         if exclude_batch_id is not None:
             stmt = stmt.where(ProductionBatch.id != exclude_batch_id)
         return self._session.scalar(stmt) is not None
+
+    def lock_batch_codes(self) -> None:
+        """Serialize assignment of automatic and explicitly requested batch codes."""
+        self._session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext('production_batches.batch_code'))")
+        )
+
+    def has_allocation(self, batch_id: uuid.UUID) -> bool:
+        return (
+            self._session.scalar(
+                select(RfqAllocation.id).where(RfqAllocation.production_batch_id == batch_id)
+            )
+            is not None
+        )
 
     def next_batch_code(self) -> str:
         """Generate the next sequential unique BT-xxx batch code (e.g. BT-001, BT-026)."""

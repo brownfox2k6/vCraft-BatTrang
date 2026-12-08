@@ -29,6 +29,8 @@ class AuditAction(StrEnum):
     NEWS_CREATED = "news.created"
     RFQ_CANCELLED = "rfq.cancelled"
     RFQ_ACCEPTED = "rfq.accepted"
+    RFQ_PRODUCTION_STARTED = "rfq.production_started"
+    RFQ_DELIVERED = "rfq.delivered"
     RFQ_BID_SUBMITTED = "rfq.bid_submitted"
     RFQ_BID_UPDATED = "rfq.bid_updated"
     RFQ_BID_WITHDRAWN = "rfq.bid_withdrawn"

@@ -25,6 +25,7 @@
     </dl>
     {% if item.custom_logo_required %}<p class="text-sm text-ink-muted">{{ t("rfq.custom_logo") }}</p>{% endif %}
     {% if item.attachment_filename %}<a class="inline-block max-w-full text-cobalt underline" href="/api/rfqs/{{ item.rfq_code }}/attachment">{{ t("artisan_bids.logo") }} · <span class="inline-block max-w-full break-all align-bottom">{{ item.attachment_filename }}</span></a>{% endif %}
+    {% if item.rfq_code in awards %}{% set award = awards[item.rfq_code] %}{% include "artisan/rfq_production.html" %}{% endif %}
     <div class="border-t border-clay-border pt-4">
       <div class="flex flex-wrap items-center gap-3">
         <h3 class="font-display text-xl font-semibold text-cobalt">{{ t("artisan_bids.mine") }}</h3>
@@ -67,4 +68,5 @@
 {% endfor %}
 </div>
 {% endblock %}
-{% block scripts_extra %}<script type="module" src="{{ static_url('/static/js/artisan_rfq_bids.js') }}"></script>{% endblock %}
+{% block scripts_extra %}<script type="module" src="{{ static_url('/static/js/artisan_rfq_bids.js') }}"></script>
+<script type="module" src="{{ static_url('/static/js/rfq_production.js') }}"></script>{% endblock %}

@@ -1,6 +1,7 @@
 """Artisan RFQ inbox and sealed bid endpoints."""
 
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
@@ -10,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.responses import ApiResponse
 from app.i18n.catalog import translate
 from app.models.auth import UserRole
-from app.routers.api.rfqs import private_response
+from app.routers.api.rfqs import local_today, private_response
 from app.routers.dependencies import get_audit_service, get_db, get_request_lang, get_templates
 from app.routers.guards import WebForbiddenError, require_roles_api, require_roles_web
 from app.routers.web.portals import build_artisan_sidebar
@@ -24,6 +25,12 @@ from app.services.artisan_rfq_service import (
 )
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthenticatedUser
+from app.services.rfq_production import (
+    AllocationView,
+    Progress,
+    list_allocations,
+    update_production,
+)
 from app.services.rfq_service import rfq_error
 
 router = APIRouter(tags=["artisan-rfqs"], dependencies=[Depends(private_response)])
@@ -61,8 +68,35 @@ def workspace(
             "workspace_role_label": translate("portals.artisan.role_label", lang),
             "sidebar_items": build_artisan_sidebar(lang, active_href=PAGE),
             "items": list_invitations(db, shop),
+            "awards": {item.rfq_code: item for item in list_allocations(db, shop)},
         },
         headers={"Cache-Control": "private, no-store"},
+    )
+
+
+@router.get("/api/artisan/rfq-allocations")
+def awards(db: Db, artisan: Artisan) -> ApiResponse[list[AllocationView]]:
+    shop = eligible_workshop(db, artisan.id)
+    if shop is None:
+        raise rfq_error(403, "forbidden")
+    return ApiResponse(data=list_allocations(db, shop))
+
+
+@router.post("/api/artisan/rfq-allocations/{allocation_id}/start-production")
+def start_production(
+    allocation_id: UUID, request: Request, db: Db, artisan: Artisan, audit: Audit
+) -> ApiResponse[AllocationView]:
+    return ApiResponse(
+        data=update_production(db, artisan, allocation_id, None, local_today(request), audit)
+    )
+
+
+@router.patch("/api/artisan/rfq-allocations/{allocation_id}/progress")
+def progress(
+    allocation_id: UUID, payload: Progress, request: Request, db: Db, artisan: Artisan, audit: Audit
+) -> ApiResponse[AllocationView]:
+    return ApiResponse(
+        data=update_production(db, artisan, allocation_id, payload, local_today(request), audit)
     )
 
 

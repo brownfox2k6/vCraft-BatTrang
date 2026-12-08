@@ -1,4 +1,24 @@
 {
+  "production": {
+    "workshop": "Xưởng",
+    "terms": "Điều kiện đã chốt",
+    "progress": "Tiến độ sản xuất",
+    "batch": "Truy xuất lô",
+    "no_batch": "Chưa có mã lô",
+    "pending": "Chờ khởi công",
+    "shaping": "Đang tạo dáng",
+    "glazing": "Đang vẽ men",
+    "firing": "Đang nung",
+    "completed": "Hoàn thành",
+    "delivered": "Đã giao",
+    "start": "Khởi công & Tạo lô QR",
+    "done": "Số lượng hoàn thành",
+    "stage": "Công đoạn",
+    "milestone": "Thêm mốc nhật ký (tùy chọn)",
+    "save": "Cập nhật tiến độ",
+    "saved": "Đã cập nhật tiến độ.",
+    "linked": "Hãy cập nhật lô đã phân bổ tại trang yêu cầu báo giá của xưởng."
+  },
   "artisan_bids": {
     "page_title": "Yêu cầu báo giá",
     "privacy": "Mỗi xưởng chỉ xem được chào giá của mình.",
@@ -87,6 +107,8 @@
       "cancelled": "Đã hủy"
     },
     "errors": {
+      "production_quantity": "Số lượng hoàn thành không được vượt phần phân bổ. Khi giao hàng, phải hoàn thành đủ số lượng.",
+      "milestone_photo": "Hãy chọn ảnh mốc nhật ký hợp lệ.",
       "version_conflict": "Yêu cầu đã thay đổi hoặc đã được chấp nhận. Hãy tải lại để xem trạng thái mới nhất.",
       "bid_changed": "Chào giá đã thay đổi hoặc không còn khả dụng. Hãy tải lại để xem điều kiện mới nhất.",
       "allocation": "Phân bổ phải nằm trong năng lực từng xưởng và đủ số lượng yêu cầu.",

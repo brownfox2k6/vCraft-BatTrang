@@ -569,6 +569,7 @@ class ArtisanBatchService:
                 field_errors=field_errors,
             )
 
+        self._batches.lock_batch_codes()
         if normalized_code is not None and self._batches.batch_code_exists(normalized_code):
             raise ArtisanBatchError(
                 status_code=409,
@@ -726,6 +727,16 @@ class ArtisanBatchService:
                 field_errors=field_errors,
             )
 
+        if (
+            batch.batch_type == BatchType.RFQ_ORDER
+            and (next_quantity, next_completed, next_status, next_completed_at)
+            != (batch.quantity, batch.completed_quantity, batch.status, batch.completed_at)
+            and self._batches.has_allocation(batch.id)
+        ):
+            raise ArtisanBatchError(
+                status_code=409, code="RFQ_BATCH_LINKED", message_key="production.linked"
+            )
+
         next_product_ids: list[uuid.UUID] | None = None
         if "product_ids" in provided and payload.product_ids is not None:
             next_product_ids = self._validate_owned_products(
@@ -779,6 +790,10 @@ class ArtisanBatchService:
         """Delete an owned ProductionBatch and cascade its product links & milestones."""
         batch, _workshop = self._require_batch_access(batch_id, actor)
         batch_code = batch.batch_code
+        if batch.batch_type == BatchType.RFQ_ORDER and self._batches.has_allocation(batch.id):
+            raise ArtisanBatchError(
+                status_code=409, code="RFQ_BATCH_LINKED", message_key="production.linked"
+            )
         self._batches.delete_batch(batch)
         self._audit.record(
             action=AuditAction.BATCH_DELETED,
