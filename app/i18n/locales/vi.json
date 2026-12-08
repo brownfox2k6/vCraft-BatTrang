@@ -20,6 +20,33 @@
     "withdraw": "Rút chào giá",
     "empty": "Xưởng chưa nhận được yêu cầu báo giá nào."
   },
+  "rfq_compare": {
+    "lead": "Thời gian giao dự kiến",
+    "heading": "So sánh chào giá",
+    "progress": "Tiến độ yêu cầu",
+    "empty": "Chưa có chào giá đang hoạt động.",
+    "pieces": "chiếc",
+    "days": "ngày",
+    "capacity": "Tối đa",
+    "assign": "Số lượng phân bổ",
+    "details": "Xem chi tiết",
+    "plan": "Phương án phối hợp {count} xưởng",
+    "quantity": "Tổng số lượng",
+    "cost": "Tổng chi phí dự kiến",
+    "short": "Còn thiếu {count} chiếc.",
+    "excess": "Vượt số lượng yêu cầu {count} chiếc.",
+    "lowest_cost": "Chi phí thấp nhất",
+    "fastest": "Giao nhanh nhất",
+    "accept": "Chấp nhận phương án",
+    "preview": "Xem lại phân bổ",
+    "preview_note": "Đây là bản xem trước. Việc xác nhận đặt hàng sẽ có ở bước tiếp theo.",
+    "close": "Đóng",
+    "edit": "Chỉnh sửa bản nháp",
+    "verified": "Xưởng đã xác minh",
+    "logo": "Mẫu logo đính kèm",
+    "no_logo": "Chưa có tệp đính kèm.",
+    "mode": "Ưu tiên phân bổ"
+  },
   "rfq": {
     "list_title": "Yêu cầu báo giá của tôi",
     "create_title": "Tạo yêu cầu báo giá",
@@ -56,6 +83,7 @@
       "cancelled": "Đã hủy"
     },
     "errors": {
+      "allocation": "Phân bổ phải nằm trong năng lực từng xưởng và đủ số lượng yêu cầu.",
       "invalid": "Hãy kiểm tra lại các trường đã nhập.",
       "missing": "Không tìm thấy yêu cầu hoặc tệp đính kèm.",
       "forbidden": "Bạn không có quyền truy cập yêu cầu này.",

@@ -20,6 +20,33 @@
     "withdraw": "Withdraw bid",
     "empty": "Your workshop has not received any quote requests yet."
   },
+  "rfq_compare": {
+    "lead": "Estimated lead time",
+    "heading": "Compare workshop bids",
+    "progress": "Request progress",
+    "empty": "There are no active bids yet.",
+    "pieces": "pcs",
+    "days": "days",
+    "capacity": "Capacity",
+    "assign": "Allocated quantity",
+    "details": "View workshop",
+    "plan": "Allocation plan · {count} workshops",
+    "quantity": "Total quantity",
+    "cost": "Estimated total cost",
+    "short": "Short by {count} pieces.",
+    "excess": "Exceeds the request by {count} pieces.",
+    "lowest_cost": "Lowest cost",
+    "fastest": "Fastest delivery",
+    "accept": "Accept plan",
+    "preview": "Review allocation",
+    "preview_note": "This is a preview. Order confirmation will be available in the next step.",
+    "close": "Close",
+    "edit": "Edit draft",
+    "verified": "Verified workshop",
+    "logo": "Attached logo sample",
+    "no_logo": "No file attached.",
+    "mode": "Allocation priority"
+  },
   "rfq": {
     "list_title": "My quote requests",
     "create_title": "Create a quote request",
@@ -56,6 +83,7 @@
       "cancelled": "Cancelled"
     },
     "errors": {
+      "allocation": "Allocate exactly the requested quantity within each workshop’s capacity.",
       "invalid": "Check the values you entered.",
       "missing": "Request or attachment not found.",
       "forbidden": "You do not have access to this request.",

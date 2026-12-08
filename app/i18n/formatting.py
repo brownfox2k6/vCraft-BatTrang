@@ -42,7 +42,7 @@ def format_currency(amount: int | float | Decimal, lang: str = DEFAULT_LANG) -> 
     """Format a VND amount according to VI (`48.000 đ`) or EN (`48,000 VND`) conventions."""
     resolved = normalize_lang(lang)
     decimal_amount = amount if isinstance(amount, Decimal) else Decimal(str(amount))
-    whole = int(decimal_amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    whole = int(decimal_amount.to_integral_value(rounding=ROUND_HALF_UP))
     grouped = f"{whole:,}"
     if resolved == "en":
         return f"{grouped} VND"
