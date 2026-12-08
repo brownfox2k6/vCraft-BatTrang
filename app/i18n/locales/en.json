@@ -1,4 +1,25 @@
 {
+  "artisan_bids": {
+    "page_title": "Quote requests",
+    "privacy": "Each workshop can only see its own bid.",
+    "logo": "Download logo sample",
+    "mine": "Your workshop’s bid",
+    "none": "No bid yet",
+    "active": "Bid submitted",
+    "withdrawn": "Bid withdrawn",
+    "accepted": "Bid accepted",
+    "rejected": "Bid rejected",
+    "unit_price_vnd": "Unit price (VND)",
+    "max_quantity": "Maximum quantity",
+    "lead_time_days": "Lead time (days)",
+    "notes_vi": "Notes in Vietnamese",
+    "notes_en": "Notes in English",
+    "total": "Estimated maximum total",
+    "submit": "Submit bid",
+    "revise": "Save changes",
+    "withdraw": "Withdraw bid",
+    "empty": "Your workshop has not received any quote requests yet."
+  },
   "rfq": {
     "list_title": "My quote requests",
     "create_title": "Create a quote request",

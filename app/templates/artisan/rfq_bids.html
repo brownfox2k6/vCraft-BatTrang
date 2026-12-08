@@ -1,0 +1,70 @@
+{% extends "layouts/workspace.html" %}
+{% block workspace_content %}
+<header class="mb-6">
+  <h1 class="text-balance font-display text-3xl font-bold text-ink">{{ page_title }}</h1>
+  <p class="mt-2 text-ink-muted">{{ t("artisan_bids.privacy") }}</p>
+</header>
+<div id="bid-inbox" class="space-y-6"
+     data-active="{{ t('artisan_bids.active') }}" data-withdrawn="{{ t('artisan_bids.withdrawn') }}"
+     data-bidding="{{ t('rfq.status.bidding') }}" data-submit="{{ t('artisan_bids.submit') }}"
+     data-revise="{{ t('artisan_bids.revise') }}" data-error="{{ t('rfq.errors.invalid') }}">
+{% for item in items %}
+  {% set bid = item.my_bid %}
+  {% set open = item.status in ("sent","bidding") %}
+  <article class="surface-card min-w-0 space-y-4 p-4 sm:p-6" data-code="{{ item.rfq_code }}">
+    <header>
+      <div class="flex flex-wrap items-center gap-3 text-sm"><span class="font-semibold text-ink-muted">{{ item.rfq_code }}</span>
+        <span data-request-status class="rounded-full bg-cobalt-soft px-3 py-1 text-cobalt">{{ t("rfq.status." ~ item.status) }}</span></div>
+      <h2 class="mt-3 break-words font-display text-2xl font-semibold text-ink">{{ localize(item,"title") }}</h2>
+      <p class="mt-2 whitespace-pre-line break-words text-ink-muted">{{ localize(item,"description") }}</p>
+    </header>
+    <dl class="grid gap-3 sm:grid-cols-2">
+      <div><dt class="form-label">{{ t("rfq.quantity") }}</dt><dd>{{ item.quantity }}</dd></div>
+      <div><dt class="form-label">{{ t("rfq.deadline") }}</dt><dd>{{ item.deadline | format_date }}</dd></div>
+      {% if item.glaze_requirement %}<div><dt class="form-label">{{ t("rfq.glaze_requirement") }}</dt><dd class="break-words">{{ item.glaze_requirement }}</dd></div>{% endif %}
+    </dl>
+    {% if item.custom_logo_required %}<p class="text-sm text-ink-muted">{{ t("rfq.custom_logo") }}</p>{% endif %}
+    {% if item.attachment_filename %}<a class="inline-block max-w-full text-cobalt underline" href="/api/rfqs/{{ item.rfq_code }}/attachment">{{ t("artisan_bids.logo") }} · <span class="inline-block max-w-full break-all align-bottom">{{ item.attachment_filename }}</span></a>{% endif %}
+    <div class="border-t border-clay-border pt-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <h3 class="font-display text-xl font-semibold text-cobalt">{{ t("artisan_bids.mine") }}</h3>
+        <span data-bid-status class="text-sm text-ink-muted">{{ t("artisan_bids." ~ (bid.status if bid else "none")) }}</span>
+      </div>
+      {% if open or bid %}
+      <form method="post" class="mt-4 space-y-4" data-bid-form data-state="{{ bid.status if bid else '' }}">
+        <fieldset class="min-w-0 space-y-4" {% if not open %}disabled{% endif %}>
+          <div class="grid gap-4 sm:grid-cols-3">
+            {% for field, maximum in [("unit_price_vnd","9223372036854775807"),("max_quantity","2147483647"),("lead_time_days","2147483647")] %}
+            <label class="block min-w-0"><span class="form-label">{{ t("artisan_bids." ~ field) }}</span>
+              <input class="form-input w-full" type="number" min="1" step="1" max="{{ maximum }}" name="{{ field }}" value="{{ bid[field] if bid else '' }}" required></label>
+            {% endfor %}
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {% for field in ("notes_vi","notes_en") %}
+            <label class="block min-w-0"><span class="form-label">{{ t("artisan_bids." ~ field) }}</span>
+              <textarea class="form-input w-full" rows="2" name="{{ field }}">{{ (bid[field] or '') if bid else '' }}</textarea></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <div class="rounded-lg bg-cream-deep px-4 py-3">
+          <span class="text-sm text-ink-muted">{{ t("artisan_bids.total") }}</span>
+          <output class="block break-all font-semibold text-cobalt" data-total>—</output>
+        </div>
+        {% if open %}
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" class="btn-primary">{{ t("artisan_bids.revise" if bid and bid.status=="active" else "artisan_bids.submit") }}</button>
+          <button type="button" data-withdraw class="btn-secondary" {% if not bid or bid.status!="active" %}hidden{% endif %}>{{ t("artisan_bids.withdraw") }}</button>
+        </div>
+        <p role="status" aria-live="polite" data-feedback class="text-pretty text-sm text-cobalt"></p>
+        <p role="alert" hidden class="alert-error text-pretty"></p>
+        {% endif %}
+      </form>
+      {% endif %}
+    </div>
+  </article>
+{% else %}
+  <p class="surface-card p-6 text-ink-muted">{{ t("artisan_bids.empty") }}</p>
+{% endfor %}
+</div>
+{% endblock %}
+{% block scripts_extra %}<script type="module" src="{{ static_url('/static/js/artisan_rfq_bids.js') }}"></script>{% endblock %}

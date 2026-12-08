@@ -1,4 +1,25 @@
 {
+  "artisan_bids": {
+    "page_title": "Yêu cầu báo giá",
+    "privacy": "Mỗi xưởng chỉ xem được chào giá của mình.",
+    "logo": "Tải mẫu logo",
+    "mine": "Chào giá của xưởng",
+    "none": "Chưa chào giá",
+    "active": "Đã chào giá",
+    "withdrawn": "Đã rút chào giá",
+    "accepted": "Đã được chọn",
+    "rejected": "Không được chọn",
+    "unit_price_vnd": "Đơn giá (VND)",
+    "max_quantity": "Số lượng tối đa",
+    "lead_time_days": "Thời gian giao (ngày)",
+    "notes_vi": "Ghi chú tiếng Việt",
+    "notes_en": "Ghi chú tiếng Anh",
+    "total": "Tổng tiền tối đa ước tính",
+    "submit": "Gửi chào giá",
+    "revise": "Lưu thay đổi",
+    "withdraw": "Rút chào giá",
+    "empty": "Xưởng chưa nhận được yêu cầu báo giá nào."
+  },
   "rfq": {
     "list_title": "Yêu cầu báo giá của tôi",
     "create_title": "Tạo yêu cầu báo giá",

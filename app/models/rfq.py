@@ -6,6 +6,7 @@ from enum import StrEnum
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
@@ -92,4 +93,36 @@ class RfqTarget(Base):
     rfq_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("rfqs.id", ondelete="CASCADE"), index=True)
     workshop_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("workshops.id", ondelete="CASCADE"), index=True
+    )
+
+
+class RfqBid(Base):
+    """One sealed quotation per invited workshop and request."""
+
+    __tablename__ = "rfq_bids"
+    __table_args__ = (
+        UniqueConstraint("rfq_id", "workshop_id", name="uq_rfq_bids_rfq_workshop"),
+        CheckConstraint("unit_price_vnd > 0", name="ck_rfq_bids_unit_price"),
+        CheckConstraint("max_quantity > 0", name="ck_rfq_bids_quantity"),
+        CheckConstraint("lead_time_days > 0", name="ck_rfq_bids_lead_time"),
+        CheckConstraint(
+            "status IN ('active','withdrawn','accepted','rejected')", name="ck_rfq_bids_status"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    rfq_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("rfqs.id", ondelete="CASCADE"), index=True)
+    workshop_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workshops.id", ondelete="CASCADE"), index=True
+    )
+    unit_price_vnd: Mapped[int] = mapped_column(BigInteger)
+    max_quantity: Mapped[int] = mapped_column(Integer)
+    lead_time_days: Mapped[int] = mapped_column(Integer)
+    notes_vi: Mapped[str | None] = mapped_column(Text)
+    notes_en: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(24), default="active", server_default="active")
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
