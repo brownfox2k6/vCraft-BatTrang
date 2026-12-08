@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     csrf_header_name: str = "X-CSRF-Token"
     csrf_form_field: str = "_csrf_token"
     media_root: str = "storage/media"
+    rfq_attachment_root: str = "storage/rfq_attachments"
     media_max_bytes: int = 10 * 1024 * 1024
     media_max_files_per_request: int = 10
     public_media_rate_limit_max_uploads: int = 20

@@ -13,6 +13,7 @@ from app.models.batch import (
 from app.models.community import CommunityPost, CommunityPostCategory, CommunityPostVisibility
 from app.models.media import MediaAsset, MediaCategory
 from app.models.product import Category, GlazeType, Product, ProductMedia
+from app.models.rfq import Rfq, RfqStatus, RfqTarget
 from app.models.workshop import (
     Workshop,
     WorkshopApplication,
@@ -39,6 +40,9 @@ __all__ = [
     "Product",
     "ProductMedia",
     "ProductionBatch",
+    "Rfq",
+    "RfqStatus",
+    "RfqTarget",
     "User",
     "UserRole",
     "UserSession",

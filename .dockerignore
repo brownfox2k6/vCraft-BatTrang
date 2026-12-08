@@ -12,4 +12,5 @@ __pycache__
 !.env.example
 .DS_Store
 storage/media
+storage/rfq_attachments
 tests

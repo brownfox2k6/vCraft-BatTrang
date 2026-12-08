@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="mx-auto w-full max-w-4xl space-y-6 px-4 py-10 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-balance font-display text-3xl font-bold text-ink">{{ page_title }}</h1>
+    <a href="/yeu-cau-bao-gia/tao" class="btn-primary">{{ t("rfq.create_title") }}</a>
+  </div>
+  {% for item in items %}
+  <article class="surface-card p-5">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm text-ink-muted">
+      <span>{{ item.rfq_code }}</span><span>{{ t("rfq.status." ~ item.status) }}</span>
+    </div>
+    <h2 class="my-2 break-words font-display text-xl font-semibold text-cobalt"><a href="/yeu-cau-bao-gia/{{ item.rfq_code }}" class="underline">{{ localize(item,"title") }}</a></h2>
+    <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-muted">
+      <span>{{ t("rfq.quantity") }} · {{ item.quantity }}</span><span>{{ t("rfq.deadline") }} · {{ item.deadline | format_date }}</span>
+    </div>
+  </article>
+  {% else %}<p class="surface-card p-5 text-ink-muted">{{ t("rfq.empty") }}</p>{% endfor %}
+</section>
+{% endblock %}

@@ -27,6 +27,7 @@ class AuditAction(StrEnum):
     WORKSHOP_UNLOCKED = "workshop.unlocked"
     WORKSHOP_PROFILE_UPDATED = "workshop.profile_updated"
     NEWS_CREATED = "news.created"
+    RFQ_CANCELLED = "rfq.cancelled"
     NEWS_UPDATED = "news.updated"
     NEWS_DELETED = "news.deleted"
     PRODUCT_CREATED = "product.created"
