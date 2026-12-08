@@ -26,6 +26,7 @@ from app.routers.api.categories import router as categories_api_router
 from app.routers.api.health import router as health_router
 from app.routers.api.media import router as media_api_router
 from app.routers.api.products import router as products_api_router
+from app.routers.api.rfqs import router as rfqs_api_router
 from app.routers.api.search import router as search_api_router
 from app.routers.api.workshop_applications import router as workshop_applications_api_router
 from app.routers.api.workshops import router as workshops_api_router
@@ -40,6 +41,7 @@ from app.routers.web.lang import router as lang_router
 from app.routers.web.media import router as media_web_router
 from app.routers.web.portals import router as portals_web_router
 from app.routers.web.products import router as products_web_router
+from app.routers.web.rfqs import router as rfqs_web_router
 from app.routers.web.workshops import router as workshops_web_router
 from app.services.auth_service import default_utc_clock
 
@@ -261,6 +263,8 @@ def create_app(
 
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     app.include_router(health_router)
+    app.include_router(rfqs_api_router)
+    app.include_router(rfqs_web_router)
     app.include_router(news_router)
     app.include_router(auth_api_router)
     app.include_router(admin_api_router)

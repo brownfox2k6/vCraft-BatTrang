@@ -38,7 +38,7 @@ COPY scripts/__init__.py scripts/bootstrap_admin.py ./scripts/
 ENV PYTHONPATH=/app
 
 RUN useradd --system --uid 10001 --create-home appuser \
-    && mkdir -p /app/storage/media \
+    && mkdir -p /app/storage/media /app/storage/rfq_attachments \
     && chown -R appuser:appuser /app/storage /app/app
 
 USER appuser
