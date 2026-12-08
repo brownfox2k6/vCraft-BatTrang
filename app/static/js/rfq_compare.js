@@ -9,6 +9,10 @@ const required = Number(page.dataset.required);
 const en = document.documentElement.lang === "en";
 const number = new Intl.NumberFormat(en ? "en-US" : "vi-VN");
 const warning = page.querySelector("[data-warning]");
+const dialog = page.querySelector("dialog");
+const confirmPlan = dialog?.querySelector("[data-confirm-plan]");
+const reload = page.querySelector("[data-reload]");
+let reviewedAllocations = [];
 let revision = 0;
 
 function message(text) {
@@ -74,15 +78,53 @@ for (const input of inputs) input.addEventListener("input", () => simulate(true)
 accept?.addEventListener("click", () => {
   const list = page.querySelector("[data-review]");
   list.replaceChildren();
+  reviewedAllocations = [];
   for (const input of inputs) {
     if (!input.valueAsNumber) continue;
+    const card = input.closest("[data-workshop]");
+    reviewedAllocations.push({
+      bid_id: card.dataset.bid,
+      expected_bid_version: Number(card.dataset.version),
+      quantity: input.valueAsNumber,
+    });
     const item = document.createElement("li");
-    const name = input.closest("[data-workshop]").querySelector("[data-shop-name]").textContent.trim();
-    item.textContent = name + " · " + number.format(input.valueAsNumber);
+    const name = card.querySelector("[data-shop-name]").textContent.trim();
+    const price = number.format(BigInt(card.dataset.price)) + (en ? "\u00a0VND" : "\u00a0đ");
+    const lead = card.dataset.days + "\u00a0" + page.dataset.daysLabel;
+    item.textContent = [name, number.format(input.valueAsNumber) + " × " + price, lead].join(" · ");
     list.append(item);
   }
-  page.querySelector("dialog").showModal();
+  dialog.showModal();
 });
+
+confirmPlan?.addEventListener("click", async () => {
+  if (confirmPlan.disabled) return;
+  confirmPlan.disabled = true;
+  const close = dialog.querySelector("button:not([data-confirm-plan])");
+  close.disabled = true;
+  try {
+    await apiFetch(`/api/rfqs/${page.dataset.code}/accept`, {
+      method: "POST",
+      body: { expected_version: Number(page.dataset.version), allocations: reviewedAllocations },
+    });
+    location.reload();
+  } catch (error) {
+    dialog.close();
+    message(error.message || page.dataset.invalid);
+    if (error.status === 409) {
+      accept.disabled = true;
+      for (const input of inputs) input.disabled = true;
+      mode.disabled = true;
+      reload.hidden = false;
+      reload.focus();
+    }
+    confirmPlan.disabled = close.disabled = false;
+  }
+});
+dialog?.addEventListener("cancel", event => {
+  if (confirmPlan.disabled) event.preventDefault();
+});
+reload?.addEventListener("click", () => location.reload());
 
 const cancel = page.querySelector("[data-cancel]");
 cancel?.addEventListener("click", async () => {

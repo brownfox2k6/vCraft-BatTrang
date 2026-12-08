@@ -17,6 +17,7 @@ from app.routers.dependencies import get_audit_service, get_db, get_request_lang
 from app.routers.guards import require_authenticated_api, require_owner_or_admin, require_roles_api
 from app.services.audit_service import AuditAction, AuditService
 from app.services.auth_service import AuthenticatedUser
+from app.services.rfq_acceptance import AcceptPlan, accept_plan
 from app.services.rfq_attachment import download_logo, save_logo
 from app.services.rfq_comparison import Simulation, current_offers
 from app.services.rfq_optimizer import OptimizationPlan
@@ -98,6 +99,17 @@ def cancel(
     )
     db.commit()
     return ApiResponse(data=view(row))
+
+
+@router.post("/{code}/accept")
+def accept(
+    code: str,
+    payload: AcceptPlan,
+    db: Database,
+    buyer: Buyer,
+    audit: Annotated[AuditService, Depends(get_audit_service)],
+) -> ApiResponse[RfqView]:
+    return ApiResponse(data=accept_plan(db, buyer, code, payload, audit))
 
 
 @router.get("/{code}/attachment")

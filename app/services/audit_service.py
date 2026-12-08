@@ -28,6 +28,7 @@ class AuditAction(StrEnum):
     WORKSHOP_PROFILE_UPDATED = "workshop.profile_updated"
     NEWS_CREATED = "news.created"
     RFQ_CANCELLED = "rfq.cancelled"
+    RFQ_ACCEPTED = "rfq.accepted"
     RFQ_BID_SUBMITTED = "rfq.bid_submitted"
     RFQ_BID_UPDATED = "rfq.bid_updated"
     RFQ_BID_WITHDRAWN = "rfq.bid_withdrawn"

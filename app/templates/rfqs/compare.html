@@ -3,7 +3,8 @@
 {% set interactive = rfq.status == 'bidding' %}
 {% block content %}
 <section id="rfq-compare" class="mx-auto max-w-screen-2xl px-4 py-5 sm:px-6 lg:px-10"
-  data-code="{{ rfq.rfq_code }}" data-required="{{ rfq.quantity }}"
+  data-code="{{ rfq.rfq_code }}" data-required="{{ rfq.quantity }}" data-version="{{ rfq.version }}"
+  data-days-label="{{ t('rfq_compare.days') }}"
   data-plan="{{ t('rfq_compare.plan') }}" data-short="{{ t('rfq_compare.short') }}"
   data-excess="{{ t('rfq_compare.excess') }}" data-invalid="{{ t('rfq.errors.allocation') }}">
   <header class="rfq-compare-hero">
@@ -26,11 +27,23 @@
       <span aria-hidden="true">{{ '✓' if loop.index0 < step_index else loop.index }}</span>{{ t('rfq.status.' ~ state) }}</li>{% endfor %}
   </ol>
   <section class="surface-card space-y-5 p-4 sm:p-6">
+    {% if accepted %}
+    <div data-accepted-plan class="space-y-4">
+      <h2 class="font-display text-2xl font-bold">{{ t("rfq_compare.accepted_plan") }}</h2>
+      {% for allocation, shop in allocations %}
+      <article class="space-y-2 rounded-xl border border-clay-border p-4">
+        <h3 class="break-words font-display text-lg font-bold">{{ localize(shop, "name") }}</h3>
+        <p>{{ grouped(allocation.allocated_quantity) }} {{ t("rfq_compare.pieces") }} · {{ allocation.locked_unit_price_vnd | format_currency }} / {{ t("rfq_compare.pieces") }} · {{ allocation.promised_lead_time_days }} {{ t("rfq_compare.days") }}</p>
+      </article>
+      {% endfor %}
+      {% if allocations %}<p class="font-semibold">{{ t("rfq_compare.accepted_cost") }} · {{ accepted_cost | format_currency }}</p>{% endif %}
+    </div>
+    {% else %}
     <h2 class="font-display text-2xl font-bold">{{ t("rfq_compare.heading") }}</h2>
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {% for offer in offers %}
       {% set shop = offer.workshop %}{% set bid = offer.bid %}
-      <article data-workshop="{{ shop.id }}" data-price="{{ bid.unit_price_vnd }}" data-days="{{ bid.lead_time_days }}" class="rfq-offer min-w-0 rounded-xl border border-clay-border p-3">
+      <article data-workshop="{{ shop.id }}" data-bid="{{ bid.id }}" data-version="{{ bid.version }}" data-price="{{ bid.unit_price_vnd }}" data-days="{{ bid.lead_time_days }}" class="rfq-offer min-w-0 rounded-xl border border-clay-border p-3">
         <img class="rfq-shop-photo" src="{{ '/media/' ~ offer.cover_path if offer.cover_path else static_url('/static/img/hero-kiln.webp') }}" alt="">
         <div class="min-w-0 space-y-2">
           <h3 class="break-words font-display text-lg font-bold" data-shop-name>{{ localize(shop, "name") }} {% if shop.is_verified %}<span class="text-cobalt" aria-label="{{ t('rfq_compare.verified') }}" title="{{ t('rfq_compare.verified') }}">✓</span>{% endif %}</h3>
@@ -57,7 +70,9 @@
         {% if owner %}<button type="button" class="btn-primary" data-accept {% if not interactive or not plan.is_sufficient %}disabled{% endif %}>{{ t("rfq_compare.accept") }}</button>{% endif %}
       </div>
       <p data-warning role="status" class="text-pretty font-semibold text-terracotta" {% if plan.is_sufficient %}hidden{% endif %}>{{ t("rfq_compare.short", count=grouped(plan.shortfall_quantity)) }}</p>
+      <button type="button" class="btn-secondary" data-reload hidden>{{ t("rfq_compare.reload") }}</button>
     </div>
+    {% endif %}
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-clay-border p-4">
       <h3 class="font-display text-lg font-bold">{{ t("rfq_compare.logo") }}</h3>
       {% if rfq.attachment_filename %}<a class="break-all font-semibold text-cobalt underline" href="/api/rfqs/{{ rfq.rfq_code }}/attachment" download>{{ rfq.attachment_filename }} ↓</a>{% else %}<span class="text-sm text-ink-muted">{{ t("rfq_compare.no_logo") }}</span>{% endif %}
@@ -67,12 +82,15 @@
     {% if rfq.status == 'draft' %}<a class="btn-primary" href="?edit=true">{{ t('rfq_compare.edit') }}</a>{% endif %}
     <button type="button" data-cancel data-confirm="{{ t('rfq.confirm') }}" class="btn-secondary">{{ t('rfq.cancel') }}</button>
   </div>{% endif %}
-  <dialog class="surface-card m-auto max-w-sm p-5" aria-labelledby="review-title">
+  {% if interactive and owner %}<dialog class="surface-card m-auto max-w-sm p-5" aria-labelledby="review-title">
     <h2 id="review-title" class="font-display text-xl font-bold">{{ t("rfq_compare.preview") }}</h2>
     <ul data-review class="my-3 space-y-1"></ul>
-    <p class="text-sm text-ink-muted">{{ t("rfq_compare.preview_note") }}</p>
-    <form method="dialog" class="mt-4"><button class="btn-secondary">{{ t("rfq_compare.close") }}</button></form>
-  </dialog>
+    <p class="text-sm text-ink-muted">{{ t("rfq_compare.confirm_terms") }}</p>
+    <form method="dialog" class="mt-4 flex flex-wrap gap-2">
+      <button type="button" class="btn-primary" data-confirm-plan>{{ t("rfq_compare.confirm") }}</button>
+      <button class="btn-secondary">{{ t("rfq_compare.close") }}</button>
+    </form>
+  </dialog>{% endif %}
 </section>
 {% endblock %}
 {% block scripts_extra %}<script type="module" src="{{ static_url('/static/js/rfq_compare.js') }}"></script>{% endblock %}
