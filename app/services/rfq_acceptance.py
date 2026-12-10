@@ -4,7 +4,7 @@ from typing import Annotated
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models.rfq import RfqAllocation, RfqBid, RfqStatus
@@ -82,6 +82,8 @@ def accept_plan(
             )
         )
 
+    # The buyer's final choices replace any provisional Management Board plan.
+    db.execute(delete(RfqAllocation).where(RfqAllocation.rfq_id == rfq.id))
     db.add_all(allocations)
     for bid in bids:
         if bid.status == "active":

@@ -18,6 +18,7 @@ from app.core.security import Argon2PasswordHasher, generate_csrf_token, verify_
 from app.core.templating import STATIC_DIR, create_templates
 from app.i18n import LANG_COOKIE_NAME, normalize_lang
 from app.i18n.catalog import translate
+from app.routers.admin_rfqs import router as admin_rfqs_router
 from app.routers.api.admin import router as admin_api_router
 from app.routers.api.artisan import router as artisan_api_router
 from app.routers.api.auth import router as auth_api_router
@@ -270,6 +271,7 @@ def create_app(
     app.include_router(artisan_rfqs_router)
     app.include_router(auth_api_router)
     app.include_router(admin_api_router)
+    app.include_router(admin_rfqs_router)
     app.include_router(artisan_api_router)
     app.include_router(batches_api_router)
     app.include_router(categories_api_router)

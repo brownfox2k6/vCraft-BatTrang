@@ -1,4 +1,28 @@
 {
+  "coordination": {
+    "nav": "Điều phối đơn",
+    "page_title": "Điều phối đơn {code}",
+    "no_orders": "Chưa có đơn cần điều phối.",
+    "participants": "Xưởng tham gia",
+    "due": "Hạn giao",
+    "allocation": "Phân bổ sản xuất",
+    "allocated": "Đã phân bổ",
+    "activity": "Hoạt động gần đây",
+    "no_activity": "Chưa có hoạt động nào.",
+    "no_allocations": "Chưa có phân bổ.",
+    "trace": "Xem nhật ký lô",
+    "edit": "Điều chỉnh phân bổ",
+    "hint": "Nhập số lượng cho từng xưởng. Nhập 0 để bỏ xưởng khỏi phương án.",
+    "save": "Lưu phân bổ",
+    "saved": "Đã cập nhật phân bổ.",
+    "locked": "Phân bổ đã khóa vì đơn đã khởi công.",
+    "pending": "Hồ sơ chờ duyệt",
+    "applications": "Xem hồ sơ",
+    "news": "Xem tin",
+    "no_news": "Chưa có tin cộng đồng.",
+    "refresh": "Tải lại dữ liệu",
+    "refresh_saved": "Đã lưu. Hãy tải lại dữ liệu để xem phân bổ mới."
+  },
   "production": {
     "workshop": "Xưởng",
     "terms": "Điều kiện đã chốt",

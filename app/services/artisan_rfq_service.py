@@ -5,10 +5,10 @@ from datetime import date
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import and_, select
+from sqlalchemy import and_, delete, select
 from sqlalchemy.orm import Session, raiseload
 
-from app.models.rfq import Rfq, RfqBid, RfqStatus, RfqTarget
+from app.models.rfq import Rfq, RfqAllocation, RfqBid, RfqStatus, RfqTarget
 from app.models.workshop import Workshop
 from app.repositories.workshop_repository import WorkshopRepository
 from app.services.audit_service import AuditAction, AuditService
@@ -155,6 +155,14 @@ def change_bid(
         bid.status = "active"
         bid.version += 1
 
+    # Keep a provisional plan only while the selected offers can still fulfil it.
+    allocation = db.scalar(select(RfqAllocation).where(RfqAllocation.bid_id == bid.id))
+    if allocation is not None:
+        if bid.status == "withdrawn" or bid.max_quantity < allocation.allocated_quantity:
+            db.execute(delete(RfqAllocation).where(RfqAllocation.rfq_id == rfq.id))
+        else:
+            allocation.locked_unit_price_vnd = bid.unit_price_vnd
+            allocation.promised_lead_time_days = bid.lead_time_days
     rfq.status = RfqStatus.BIDDING
     rfq.version += 1
     db.flush()

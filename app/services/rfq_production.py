@@ -60,7 +60,10 @@ def list_allocations(db: Session, workshop_id: UUID) -> list[AllocationView]:
         select(RfqAllocation, Rfq, ProductionBatch.batch_code)
         .join(Rfq, Rfq.id == RfqAllocation.rfq_id)
         .outerjoin(ProductionBatch, ProductionBatch.id == RfqAllocation.production_batch_id)
-        .where(RfqAllocation.workshop_id == workshop_id)
+        .where(
+            RfqAllocation.workshop_id == workshop_id,
+            Rfq.status.in_((RfqStatus.ACCEPTED, RfqStatus.IN_PRODUCTION, RfqStatus.DELIVERED)),
+        )
         .order_by(Rfq.created_at.desc(), Rfq.rfq_code)
     )
     return [allocation_view(row, rfq, code) for row, rfq, code in rows]
