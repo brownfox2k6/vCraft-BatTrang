@@ -706,6 +706,10 @@
 .coord-table thead { background: var(--color-cream-deep); }
 .coord-meter { display: flex; align-items: center; gap: .5rem; font-size: .8rem; }
 .coord-meter span { flex: none; white-space: nowrap; }
+.audit-mobile-label { display: none; }
+@media (max-width: 47.99rem) {
+  .audit-mobile-label { display: block; font-size: .75rem; color: var(--color-ink-muted); }
+}
 .coord-meter progress { appearance: none; border: 0; height: .55rem; width: 100%; min-width: 2.5rem; max-width: 14rem; overflow: hidden; border-radius: 1rem; background: var(--color-clay-border); }
 .coord-meter progress::-webkit-progress-bar { background: var(--color-clay-border); }
 .coord-meter progress::-webkit-progress-value { background: var(--color-cobalt-action); }

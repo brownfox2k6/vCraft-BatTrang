@@ -1,61 +1,42 @@
 {% extends "layouts/workspace.html" %}
-
-{% block workspace_header %}
-  <p class="truncate text-sm font-medium text-ink-muted">
-    {{ t("portals.admin.role_label") }} · {{ t("portals.admin.nav_overview") }}
-  </p>
-{% endblock %}
-
+{% macro grouped(n) %}{{ "{:,}".format(n).replace(",", "." if lang == "vi" else ",") }}{% endmacro %}
 {% block workspace_content %}
 <div class="space-y-6">
-  <section class="surface-card space-y-3 p-5 sm:p-7">
-    <p class="eyebrow">{{ t("portals.admin.role_label") }}</p>
-    <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">{{ t("portals.admin.heading") }}</h1>
-    <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">{{ t("portals.admin.lead") }}</p>
-    <div class="flex flex-wrap gap-3 pt-2">
-      <a href="/quan-tri/ho-so-cho-duyet" class="btn-primary whitespace-normal text-center sm:whitespace-nowrap">
-        {{ t("portals.admin.open_approvals_cta") }}
-      </a>
-      <a href="/quan-tri/ho-gia-dinh" class="btn-secondary whitespace-normal text-center sm:whitespace-nowrap">
-        {{ t("portals.admin.open_workshops_cta") }}
-      </a>
-    </div>
-  </section>
-
-  <dl class="grid gap-4 sm:grid-cols-3">
-    <a
-      href="/quan-tri/ho-so-cho-duyet?status=pending"
-      class="surface-card block space-y-1 p-5 transition-colors hover:border-cobalt/40 hover:bg-cream-deep/40"
-    >
-      <dt class="text-xs font-semibold uppercase tracking-wide text-terracotta">
-        {{ t("portals.admin.summary_pending") }}
-      </dt>
-      <dd class="font-display text-3xl font-bold text-cobalt">{{ counts.pending if counts else 0 }}</dd>
-    </a>
-    <a
-      href="/quan-tri/ho-so-cho-duyet?status=approved"
-      class="surface-card block space-y-1 p-5 transition-colors hover:border-cobalt/40 hover:bg-cream-deep/40"
-    >
-      <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-        {{ t("portals.admin.summary_approved") }}
-      </dt>
-      <dd class="font-display text-3xl font-bold text-cobalt">{{ counts.approved if counts else 0 }}</dd>
-    </a>
-    <a
-      href="/quan-tri/ho-so-cho-duyet?status=rejected"
-      class="surface-card block space-y-1 p-5 transition-colors hover:border-cobalt/40 hover:bg-cream-deep/40"
-    >
-      <dt class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-        {{ t("portals.admin.summary_rejected") }}
-      </dt>
-      <dd class="font-display text-3xl font-bold text-cobalt">{{ counts.rejected if counts else 0 }}</dd>
-    </a>
+  <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">{{ t("coordination.nav" if queue else "portals.admin.nav_overview") }}</h1>
+  {% if not queue %}
+  <dl class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    {% for key,value in totals.items() %}
+    <div class="surface-card border-t-2 border-t-cobalt p-4"><dt class="text-sm font-semibold text-ink-muted">{{ t("board." ~ key) }}</dt>
+      <dd class="mt-2 font-display text-3xl font-bold text-cobalt" data-kpi="{{ key }}">{{ grouped(value) }}</dd></div>
+    {% endfor %}
   </dl>
-  <section id="dieu-phoi" class="surface-card space-y-3 p-5">
-    <h2 class="font-display text-2xl font-bold">{{ t("coordination.nav") }}</h2>
-    <ul class="divide-y divide-clay-border">{% for order in orders %}
-      <li><a class="block break-words py-2 text-cobalt underline" href="/quan-tri/dieu-phoi/{{ order.rfq_code }}">{{ order.rfq_code }} · {{ localize(order,"title") }}</a></li>
-    {% else %}<li class="text-ink-muted">{{ t("coordination.no_orders") }}</li>{% endfor %}</ul>
+  {% endif %}
+  <section class="surface-card space-y-4 p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-display text-2xl font-bold">{{ t("board.queue" if queue else "board.recent") }}</h2>
+      {% if not queue %}<a class="font-semibold text-cobalt underline" href="/quan-tri/dieu-phoi">{{ t("board.all_open") }} →</a>{% endif %}
+    </div>
+    {% if orders %}
+    <table class="rfq-production-table coord-table" aria-label="{{ t('coordination.nav') }}">
+      <thead><tr>{% for key in ('board.order','board.status','rfq_compare.quantity','production.progress') %}<th scope="col">{{ t(key) }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for order in orders %}
+        <tr><th scope="row"><a class="font-semibold text-cobalt underline" href="/quan-tri/dieu-phoi/{{ order.rfq_code }}">{{ order.rfq_code }}</a><span class="mt-1 block font-normal">{{ localize(order,'title') }}</span></th>
+          <td><span class="coord-badge">{{ t("rfq.status." ~ order.status) }}</span></td>
+          <td><span class="md:hidden">{{ t('rfq.quantity') }} · </span>{{ grouped(order.quantity) }}</td>
+          <td><span>{{ grouped(order.completed) }} / {{ grouped(order.quantity) }}</span>
+            <div class="coord-meter"><progress value="{{ order.completed }}" max="{{ order.quantity }}" aria-label="{{ t('production.progress') }}"></progress><span>{{ (order.completed * 100 / order.quantity) | round | int }}%</span></div></td></tr>
+      {% endfor %}</tbody>
+    </table>
+    {% else %}<p class="text-ink-muted">{{ t('coordination.no_orders') }}</p>{% endif %}
   </section>
+  {% if not queue %}
+  <div class="grid gap-4 md:grid-cols-2">
+    <section class="surface-card coord-quick"><div><h2>{{ t('coordination.pending') }}</h2><p class="font-display text-3xl font-bold">{{ grouped(totals.pending) }}</p>
+      <a href="/quan-tri/ho-so-cho-duyet">{{ t('coordination.applications') }} →</a></div><img src="{{ static_url('/static/img/hero-kiln.webp') }}" alt=""></section>
+    <section class="surface-card coord-quick"><div><h2>{{ t('admin_news.page_title') }}</h2>
+      <p class="text-sm leading-relaxed text-ink-muted sm:text-base">{{ localize(news,'title') if news else t('coordination.no_news') }}</p>
+      <a href="/quan-tri/tin-cong-dong">{{ t('coordination.news') }} →</a></div><img src="{{ static_url('/static/img/hero-battrang.webp') }}" alt=""></section>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

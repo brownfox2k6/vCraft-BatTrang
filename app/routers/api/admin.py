@@ -1,6 +1,7 @@
 """Management Board (Admin) REST API endpoints (/api/admin/*)."""
 
 import uuid
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, Query, Request
@@ -163,17 +164,35 @@ def _admin_error_response(exc: AdminReviewError | AdminWorkshopError, lang: str)
 
 @router.get("/audit-logs", response_model=ApiResponse[list[AuditLogEntry]])
 def list_audit_logs(
+    request: Request,
+    response: Response,
     _admin: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ADMIN))],
     audit_service: Annotated[AuditService, Depends(get_audit_service)],
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
     action: Annotated[str | None, Query()] = None,
+    actor_email: str | None = None,
+    target_type: str | None = None,
+    from_date: date | None = None,
+    to_date: date | None = None,
 ) -> ApiResponse[list[AuditLogEntry]]:
     """Return recent security and administrative audit log entries for Admin inspection."""
-    entries = audit_service.list_recent(limit=limit, offset=offset, action=action)
+    entries, total = audit_service.list_recent(
+        limit=limit,
+        offset=offset,
+        action=action,
+        actor_email=actor_email,
+        target_type=target_type,
+        from_date=from_date,
+        to_date=to_date,
+    )
+    lang = get_request_lang(request)
+    for entry in entries:
+        entry.created_at_display = format_datetime(entry.created_at, lang)
+    response.headers["Cache-Control"] = "private, no-store"
     return ApiResponse(
         data=entries,
-        meta={"limit": limit, "offset": offset, "count": len(entries)},
+        meta={"limit": limit, "offset": offset, "count": len(entries), "total": total},
     )
 
 

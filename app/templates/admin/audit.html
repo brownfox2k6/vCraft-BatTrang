@@ -1,0 +1,37 @@
+{% extends "layouts/workspace.html" %}
+{% macro cells(event=none) %}
+<td><span class="audit-mobile-label">{{ t('board.time') }}</span><time data-time {% if event %}datetime="{{ event.created_at.isoformat() }}"{% endif %}>{{ event.created_at | format_datetime if event else '' }}</time></td>
+<td><span class="audit-mobile-label">{{ t('board.action') }}</span><span class="font-semibold text-cobalt" data-action>{{ event.action if event else '' }}</span></td>
+<td><span class="audit-mobile-label">{{ t('board.actor') }}</span><span data-actor>{{ (event.actor_email or '—') if event else '' }}</span></td>
+<td><span class="audit-mobile-label">{{ t('board.target') }}</span><span data-type>{{ (event.target_type or '—') if event else '' }}</span><small class="block text-ink-muted" data-id>{{ (event.target_id or '') if event else '' }}</small></td>
+{% endmacro %}
+{% block workspace_content %}
+<section id="audit" class="space-y-5" data-limit="{{ limit }}" data-total="{{ total }}"
+  data-range="{{ t('board.range') }}" data-empty="{{ t('board.empty') }}" data-loading="{{ t('board.loading') }}" data-failed="{{ t('board.failed') }}">
+  <h1 class="font-display text-3xl font-bold sm:text-4xl">{{ page_title }}</h1>
+  <form class="surface-card grid gap-4 p-4 sm:grid-cols-2 sm:p-6 xl:grid-cols-3">
+    {% for name,kind in [('action','text'),('actor_email','email'),('target_type','text'),('from_date','date'),('to_date','date')] %}
+      <label class="min-w-0"><span class="form-label">{{ t('board.' ~ ('actor' if name == 'actor_email' else name)) }}</span>
+      <input class="form-input w-full min-w-0" type="{{ kind }}" name="{{ name }}" {% if name == 'action' %}list="audit-actions"{% endif %}></label>
+    {% endfor %}
+    <datalist id="audit-actions">{% for action in actions %}<option value="{{ action.value }}"></option>{% endfor %}</datalist>
+    <div class="flex flex-wrap items-end gap-2"><button class="btn-primary" type="submit">{{ t('board.filter') }}</button><button class="btn-secondary" type="reset">{{ t('board.reset') }}</button></div>
+  </form>
+  <div class="surface-card space-y-4 p-4 sm:p-6">
+    <p role="alert" class="alert-error text-pretty" hidden></p>
+    <table class="rfq-production-table coord-table" aria-label="{{ page_title }}" {% if not entries %}hidden{% endif %}>
+      <thead><tr>{% for key in ('time','action','actor','target') %}<th scope="col">{{ t('board.' ~ key) }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for event in entries %}<tr>{{ cells(event) }}</tr>{% endfor %}</tbody>
+    </table>
+    <template id="audit-row"><tr>{{ cells() }}</tr></template>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p role="status" class="text-sm text-ink-muted">{{ t('board.range',first=1,last=entries|length,total=total) if entries else t('board.empty') }}</p>
+      <div class="flex flex-wrap gap-2">
+        <button data-prev type="button" class="btn-secondary disabled:opacity-50" disabled>{{ t('news.prev') }}</button>
+        <button data-next type="button" class="btn-secondary disabled:opacity-50" {% if total <= limit %}disabled{% endif %}>{{ t('news.next') }}</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts_extra %}<script type="module" src="{{ static_url('/static/js/admin_audit.js') }}"></script>{% endblock %}

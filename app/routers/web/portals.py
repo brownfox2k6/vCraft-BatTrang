@@ -15,9 +15,8 @@ from app.i18n.fallback import localized_field
 from app.i18n.formatting import format_datetime
 from app.models.auth import UserRole
 from app.models.batch import BatchStatus
-from app.models.community import CommunityPostCategory, CommunityPostVisibility
+from app.models.community import CommunityPost, CommunityPostCategory, CommunityPostVisibility
 from app.models.product import GlazeType
-from app.models.rfq import Rfq
 from app.repositories.product_repository import ProductRepository
 from app.routers.dependencies import (
     get_admin_workshop_review_service,
@@ -25,6 +24,7 @@ from app.routers.dependencies import (
     get_artisan_batch_service,
     get_artisan_product_service,
     get_artisan_workshop_service,
+    get_audit_service,
     get_community_post_service,
     get_db,
     get_product_repository,
@@ -33,6 +33,7 @@ from app.routers.dependencies import (
     get_templates,
 )
 from app.routers.guards import WebForbiddenError, require_roles_web
+from app.services.admin_dashboard import dashboard_orders, dashboard_totals
 from app.services.admin_workshop_review_service import (
     AdminWorkshopApplicationItem,
     AdminWorkshopReviewService,
@@ -53,6 +54,7 @@ from app.services.artisan_workshop_service import (
     ArtisanWorkshopError,
     ArtisanWorkshopService,
 )
+from app.services.audit_service import AuditAction, AuditService
 from app.services.auth_service import AuthenticatedUser
 from app.services.community_post_service import CommunityPostItem, CommunityPostService
 
@@ -118,13 +120,18 @@ def build_admin_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, objec
         },
         {
             "label": translate("coordination.nav", lang),
-            "href": "/quan-tri#dieu-phoi",
-            "active": active_href == "/quan-tri#dieu-phoi",
+            "href": "/quan-tri/dieu-phoi",
+            "active": active_href == "/quan-tri/dieu-phoi",
         },
         {
             "label": translate("admin_news.page_title", lang),
             "href": "/quan-tri/tin-cong-dong",
             "active": active_href == "/quan-tri/tin-cong-dong",
+        },
+        {
+            "label": translate("board.audit", lang),
+            "href": "/quan-tri/nhat-ky",
+            "active": active_href == "/quan-tri/nhat-ky",
         },
     ]
 
@@ -565,33 +572,62 @@ def artisan_batches_page(
 
 
 @router.get("/quan-tri", response_class=HTMLResponse)
+@router.get("/quan-tri/dieu-phoi", response_class=HTMLResponse)
 def admin_portal(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
     admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
-    review_service: Annotated[
-        AdminWorkshopReviewService, Depends(get_admin_workshop_review_service)
-    ],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
 ) -> HTMLResponse:
-    """Render the Management Board workspace portal shell (strictly Admin role)."""
-    counts = review_service.get_counts()
+    path = request.url.path
+    queue = path == "/quan-tri/dieu-phoi"
     return templates.TemplateResponse(
         request=request,
         name="portals/admin.html",
+        headers={"Cache-Control": "private, no-store"},
         context={
-            "page_title": translate("portals.admin.page_title", lang),
+            "page_title": translate(
+                "coordination.nav" if queue else "portals.admin.page_title", lang
+            ),
             "workspace_role_label": translate("portals.admin.role_label", lang),
-            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri"),
-            "portal_user": admin,
-            "counts": counts,
-            "orders": db.execute(
-                select(Rfq.rfq_code, Rfq.title_vi, Rfq.title_en)
-                .where(Rfq.status.in_(("bidding", "accepted", "in_production", "delivered")))
-                .order_by(Rfq.updated_at.desc(), Rfq.id.desc())
-                .limit(20)
-            ).all(),
+            "sidebar_items": build_admin_sidebar(lang, active_href=path),
+            "queue": queue,
+            "orders": dashboard_orders(db, open_only=queue),
+            "totals": {} if queue else dashboard_totals(db),
+            "news": None
+            if queue
+            else db.scalar(
+                select(CommunityPost)
+                .order_by(CommunityPost.published_at.desc(), CommunityPost.id.desc())
+                .limit(1)
+            ),
+        },
+    )
+
+
+@router.get("/quan-tri/nhat-ky", response_class=HTMLResponse)
+def admin_audit_page(
+    request: Request,
+    admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
+    audit: Annotated[AuditService, Depends(get_audit_service)],
+    templates: Annotated[Jinja2Templates, Depends(get_templates)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+) -> HTMLResponse:
+    limit = 20
+    entries, total = audit.list_recent(limit=limit)
+    return templates.TemplateResponse(
+        request=request,
+        name="admin/audit.html",
+        headers={"Cache-Control": "private, no-store"},
+        context={
+            "page_title": translate("board.audit", lang),
+            "workspace_role_label": translate("portals.admin.role_label", lang),
+            "sidebar_items": build_admin_sidebar(lang, active_href=request.url.path),
+            "entries": entries,
+            "total": total,
+            "limit": limit,
+            "actions": list(AuditAction),
         },
     )
 
