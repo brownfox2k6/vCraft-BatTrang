@@ -1,12 +1,13 @@
 """Repository for persisting and querying security/administrative audit logs."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime, time
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.i18n.formatting import VIETNAM_TZ
 from app.models.audit import AuditLog
 
 
@@ -53,15 +54,36 @@ class AuditRepository:
         offset: int = 0,
         action: str | None = None,
         actor_user_id: uuid.UUID | None = None,
-    ) -> list[AuditLog]:
+        actor_email: str | None = None,
+        target_type: str | None = None,
+        from_date: date | None = None,
+        to_date: date | None = None,
+    ) -> tuple[list[AuditLog], int]:
         """Return recent audit logs ordered newest-first with optional filters."""
-        stmt = select(AuditLog).order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
+        stmt = select(AuditLog)
         if action:
             stmt = stmt.where(AuditLog.action == action)
         if actor_user_id is not None:
             stmt = stmt.where(AuditLog.actor_user_id == actor_user_id)
-        stmt = stmt.offset(offset).limit(limit)
-        return list(self._session.scalars(stmt).all())
+        if actor_email:
+            stmt = stmt.where(func.lower(AuditLog.actor_email) == actor_email.strip().lower())
+        if target_type:
+            stmt = stmt.where(AuditLog.target_type == target_type.strip())
+        if from_date:
+            stmt = stmt.where(
+                AuditLog.created_at >= datetime.combine(from_date, time.min, VIETNAM_TZ)
+            )
+        if to_date:
+            stmt = stmt.where(
+                AuditLog.created_at <= datetime.combine(to_date, time.max, VIETNAM_TZ)
+            )
+        total = self._session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+        page = (
+            stmt.order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(self._session.scalars(page)), total
 
     def commit(self) -> None:
         """Commit the current database transaction."""

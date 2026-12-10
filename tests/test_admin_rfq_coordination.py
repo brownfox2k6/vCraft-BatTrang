@@ -154,8 +154,8 @@ def test_coordination_workspace_shows_live_allocations(
     ):
         assert value in html
     assert "data-adjust-form" not in html
-    assert 'href="/quan-tri#dieu-phoi"' in html
-    assert 'href="/quan-tri#dieu-phoi"' not in rfq.a.get("/nghe-nhan/bao-gia").text
+    assert 'href="/quan-tri/dieu-phoi"' in html
+    assert 'href="/quan-tri/dieu-phoi"' not in rfq.a.get("/nghe-nhan/bao-gia").text
     assert "Lịch vận hành lò" in html
     assert page in admin.get("/quan-tri").text
     assert rfq.a.patch(

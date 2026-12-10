@@ -2,7 +2,7 @@
 
 import uuid
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -61,6 +61,7 @@ class AuditLogEntry(BaseModel):
     user_agent: str | None
     details: dict[str, Any]
     created_at: datetime
+    created_at_display: str = ""
 
 
 def _default_utc_clock() -> datetime:
@@ -129,14 +130,22 @@ class AuditService:
         offset: int = 0,
         action: str | None = None,
         actor_user_id: uuid.UUID | None = None,
-    ) -> list[AuditLogEntry]:
+        actor_email: str | None = None,
+        target_type: str | None = None,
+        from_date: date | None = None,
+        to_date: date | None = None,
+    ) -> tuple[list[AuditLogEntry], int]:
         """Return recent audit entries bounded to a safe page size."""
         clamped_limit = max(1, min(limit, 200))
         clamped_offset = max(0, offset)
-        rows = self._repository.list_recent(
+        rows, total = self._repository.list_recent(
             limit=clamped_limit,
             offset=clamped_offset,
             action=action,
             actor_user_id=actor_user_id,
+            actor_email=actor_email,
+            target_type=target_type,
+            from_date=from_date,
+            to_date=to_date,
         )
-        return [_to_entry(row) for row in rows]
+        return [_to_entry(row) for row in rows], total
