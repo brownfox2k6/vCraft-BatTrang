@@ -1,4 +1,28 @@
 {
+  "coordination": {
+    "nav": "Order coordination",
+    "page_title": "Coordinate order {code}",
+    "no_orders": "No orders to coordinate yet.",
+    "participants": "Participating workshops",
+    "due": "Due date",
+    "allocation": "Production allocation",
+    "allocated": "Allocated",
+    "activity": "Recent activity",
+    "no_activity": "No activity yet.",
+    "no_allocations": "No allocations yet.",
+    "trace": "View batch log",
+    "edit": "Adjust allocations",
+    "hint": "Enter a quantity for each workshop. Enter 0 to remove a workshop from the plan.",
+    "save": "Save allocations",
+    "saved": "Allocations updated.",
+    "locked": "Allocations are locked because production has started.",
+    "pending": "Pending applications",
+    "applications": "View applications",
+    "news": "View news",
+    "no_news": "No community news yet.",
+    "refresh": "Refresh data",
+    "refresh_saved": "Saved. Refresh the data to see the updated allocations."
+  },
   "production": {
     "workshop": "Workshop",
     "terms": "Agreed terms",

@@ -11,6 +11,7 @@
     <div class="relative z-10 min-w-0 space-y-3 p-5 sm:p-8">
       {% if owner %}<a href="/yeu-cau-bao-gia" class="text-sm font-semibold text-cobalt">← {{ t("rfq.list_title") }}</a>{% endif %}
       <h1 class="break-words font-display text-3xl font-bold text-ink sm:text-4xl">{{ page_title }}</h1>
+      {% if not owner %}<a class="font-semibold text-cobalt underline" href="/quan-tri/dieu-phoi/{{ rfq.rfq_code }}">{{ t("coordination.nav") }} →</a>{% endif %}
       <div class="flex flex-wrap items-center gap-3"><span>{{ rfq.rfq_code }}</span><span class="rounded-full bg-terracotta-soft px-3 py-1 text-sm font-semibold text-terracotta">{{ t("rfq.status." ~ rfq.status) }}</span></div>
       <p class="whitespace-pre-line break-words text-ink-muted">{{ localize(rfq, 'description') }}</p>
       <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">

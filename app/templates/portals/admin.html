@@ -51,5 +51,11 @@
       <dd class="font-display text-3xl font-bold text-cobalt">{{ counts.rejected if counts else 0 }}</dd>
     </a>
   </dl>
+  <section id="dieu-phoi" class="surface-card space-y-3 p-5">
+    <h2 class="font-display text-2xl font-bold">{{ t("coordination.nav") }}</h2>
+    <ul class="divide-y divide-clay-border">{% for order in orders %}
+      <li><a class="block break-words py-2 text-cobalt underline" href="/quan-tri/dieu-phoi/{{ order.rfq_code }}">{{ order.rfq_code }} · {{ localize(order,"title") }}</a></li>
+    {% else %}<li class="text-ink-muted">{{ t("coordination.no_orders") }}</li>{% endfor %}</ul>
+  </section>
 </div>
 {% endblock %}

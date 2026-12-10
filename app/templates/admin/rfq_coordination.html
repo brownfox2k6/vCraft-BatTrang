@@ -1,0 +1,87 @@
+{% extends "layouts/workspace.html" %}
+{% macro number(n) %}{{ "{:,}".format(n).replace(",", "." if lang == "vi" else ",") }}{% endmacro %}
+{% macro photo(path, fallback) %}{{ '/media/' ~ path if path else static_url('/static/img/' ~ fallback ~ '.webp') }}{% endmacro %}
+{% macro bar(value, maximum, label) %}
+  <div class="coord-meter"><progress aria-label="{{ label }}" value="{{ value }}" max="{{ maximum }}"></progress><span>{{ (value * 100 / maximum) | round | int }}%</span></div>
+{% endmacro %}
+{% block workspace_content %}
+<div id="coordination" class="space-y-5" data-version="{{ rfq.version }}" data-code="{{ rfq.rfq_code }}"
+  data-invalid="{{ t('rfq.errors.allocation') }}" data-saved="{{ t('coordination.saved') }}" data-refresh-saved="{{ t('coordination.refresh_saved') }}">
+  <div class="coord-columns">
+    <div class="min-w-0 space-y-5">
+      <header class="space-y-3">
+        <nav class="flex flex-wrap gap-2 text-sm text-cobalt"><a class="hover:underline" href="/quan-tri">{{ t("coordination.nav") }}</a><span aria-hidden="true">›</span>{{ rfq.rfq_code }}</nav>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h1 class="font-display text-3xl font-bold sm:text-4xl">{{ page_title }}</h1>
+          <span class="coord-badge">{{ t('rfq.status.' ~ rfq.status) }}</span>
+        </div>
+        <p class="break-words text-lg text-ink-muted">{{ localize(rfq, 'title') }}</p>
+      </header>
+      <dl class="grid gap-3 sm:grid-cols-3">
+        {% for label,value,path in [('rfq_compare.quantity',number(rfq.quantity),'M3 6h15l-1 9a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z M18 7h2a3 3 0 0 1 0 6h-3'),('coordination.participants',number(participants),'M15 21v-2a5 5 0 0 0-10 0v2 M10 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M17 6a3 3 0 0 1 0 6 M18 15a5 5 0 0 1 3 5'),('coordination.due',rfq.deadline | format_date,'M3 5h18v16H3z M3 10h18 M7 3v4 M17 3v4')] %}
+        <div class="coord-kpi surface-card"><span aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="{{ path }}"/></svg></span><div class="min-w-0"><dt>{{ t(label) }}</dt><dd>{{ value }}</dd></div></div>
+        {% endfor %}
+      </dl>
+      <section class="surface-card space-y-4 p-4">
+        <h2 class="font-display text-2xl font-bold">{{ t('coordination.allocation') }}</h2>
+        {% if assigned %}
+        <table class="rfq-production-table coord-table" aria-label="{{ t('coordination.allocation') }}">
+          <thead><tr>{% for key in ('production.workshop','rfq.quantity','production.done','production.stage') %}<th scope="col">{{ t(key) }}</th>{% endfor %}</tr></thead>
+          <tbody>{% for shop,bid,a,code,thumb in assigned %}
+            <tr>
+              <th scope="row"><div class="flex items-center gap-2"><img src="{{ photo(thumb,'hero-glazing') }}" alt="" width="56" height="56" class="size-12 shrink-0 rounded-lg object-cover"><span class="font-display">{{ localize(shop,'name') }}</span></div></th>
+              <td><span class="md:hidden">{{ t('rfq.quantity') }} · </span>{{ number(a.allocated_quantity) }}</td>
+              <td><span class="md:hidden">{{ t('production.done') }} · </span>{{ number(a.completed_quantity) }}{{ bar(a.completed_quantity,a.allocated_quantity,t('production.done')) }}</td>
+              <td><span class="coord-badge" data-stage="{{ a.stage }}">{{ t('production.' ~ a.stage) }}</span>
+                {% if code %}<a class="mt-1 block text-sm font-semibold text-cobalt underline" href="/lo-gom/{{ code }}">{{ t('coordination.trace') }} →</a>{% endif %}</td>
+            </tr>
+          {% endfor %}</tbody>
+        </table>
+        {% else %}<p class="text-ink-muted">{{ t('coordination.no_allocations') }}</p>{% endif %}
+        <div class="rounded-lg bg-cobalt-soft p-3 font-semibold text-cobalt">
+          {{ t('coordination.allocated') }} {{ number(allocated) }} / {{ number(rfq.quantity) }} {{ t('rfq_compare.pieces') }}
+          {{ bar(allocated,rfq.quantity,t('coordination.allocated')) }}
+        </div>
+        {% if editable %}
+        <details><summary class="cursor-pointer font-semibold text-cobalt">{{ t('coordination.edit') }}</summary>
+          <form data-adjust-form class="mt-3 space-y-3"><fieldset class="min-w-0 space-y-3"><p class="text-sm text-ink-muted">{{ t('coordination.hint') }}</p>
+            {% for shop,bid,a,code,thumb in rows %}
+            <label class="block"><span class="form-label">{{ localize(shop,'name') }} · {{ t('rfq_compare.capacity') }} {{ number(bid.max_quantity) }}</span>
+              <input class="form-input w-full" type="number" name="{{ bid.id }}" value="{{ a.allocated_quantity if a else 0 }}" min="0" max="{{ bid.max_quantity }}" step="1" required></label>
+            {% endfor %}
+            <button class="btn-primary" type="submit">{{ t('coordination.save') }}</button>
+          </fieldset></form>
+        </details>
+        {% elif locked %}<p class="text-sm text-ink-muted">{{ t('coordination.locked') }}</p>{% endif %}
+        <p role="status" aria-live="polite" data-feedback class="empty:hidden"></p>
+        <p role="alert" class="alert-error text-pretty" hidden></p>
+        <a href="/quan-tri/dieu-phoi/{{ rfq.rfq_code }}" hidden data-refresh class="text-cobalt underline">{{ t('coordination.refresh') }}</a>
+      </section>
+    </div>
+    <aside class="surface-card flex min-w-0 flex-col gap-4 p-4">
+      <h2 class="font-display text-2xl font-bold">{{ t('coordination.activity') }}</h2>
+      <ol class="coord-timeline">
+        {% for event in events %}<li><p>{{ localize(event,'message') }}</p><time datetime="{{ event.created_at.isoformat() }}" class="text-xs text-ink-muted">{{ event.created_at | format_datetime }}</time></li>
+        {% else %}<li>{{ t('coordination.no_activity') }}</li>{% endfor %}
+      </ol>
+      <img src="{{ photo(cover,'hero-gallery') }}" alt="" class="mt-auto aspect-[3/2] w-full rounded-lg object-cover">
+      {% if trace %}<a href="/lo-gom/{{ trace }}" class="btn-primary justify-center whitespace-normal">{{ t('coordination.trace') }} →</a>{% endif %}
+    </aside>
+  </div>
+  <div class="grid gap-4 md:grid-cols-2">
+    <section class="coord-quick surface-card">
+      <div><h2>{{ t('coordination.pending') }}</h2><p class="font-display text-3xl font-bold">{{ number(pending) }}</p>
+        <a href="/quan-tri/ho-so-cho-duyet">{{ t('coordination.applications') }} →</a></div>
+      <img src="{{ photo(none,'hero-kiln') }}" alt="">
+    </section>
+    <section class="coord-quick surface-card">
+      <div><h2>{{ t('admin_news.page_title') }}</h2>
+        {% if latest %}<p class="font-semibold">{{ localize(latest[0],'title') }}</p><p class="line-clamp-2 text-sm text-ink-muted">{{ localize(latest[0],'summary') }}</p>
+        {% else %}<p class="text-ink-muted">{{ t('coordination.no_news') }}</p>{% endif %}
+        <a href="/quan-tri/tin-cong-dong">{{ t('coordination.news') }} →</a></div>
+      <img src="{{ photo(latest[1] if latest else none,'hero-battrang') }}" alt="">
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts_extra %}<script type="module" src="{{ static_url('/static/js/rfq_coordination.js') }}"></script>{% endblock %}

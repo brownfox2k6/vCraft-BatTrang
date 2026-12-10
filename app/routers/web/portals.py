@@ -5,6 +5,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import HTMLResponse, Response
 from fastapi.templating import Jinja2Templates
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.i18n import Lang
@@ -15,6 +17,7 @@ from app.models.auth import UserRole
 from app.models.batch import BatchStatus
 from app.models.community import CommunityPostCategory, CommunityPostVisibility
 from app.models.product import GlazeType
+from app.models.rfq import Rfq
 from app.repositories.product_repository import ProductRepository
 from app.routers.dependencies import (
     get_admin_workshop_review_service,
@@ -23,6 +26,7 @@ from app.routers.dependencies import (
     get_artisan_product_service,
     get_artisan_workshop_service,
     get_community_post_service,
+    get_db,
     get_product_repository,
     get_request_lang,
     get_settings,
@@ -111,6 +115,11 @@ def build_admin_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, objec
             "label": translate("portals.admin.nav_workshops", lang),
             "href": "/quan-tri/ho-gia-dinh",
             "active": active_href == "/quan-tri/ho-gia-dinh",
+        },
+        {
+            "label": translate("coordination.nav", lang),
+            "href": "/quan-tri#dieu-phoi",
+            "active": active_href == "/quan-tri#dieu-phoi",
         },
         {
             "label": translate("admin_news.page_title", lang),
@@ -558,6 +567,7 @@ def artisan_batches_page(
 @router.get("/quan-tri", response_class=HTMLResponse)
 def admin_portal(
     request: Request,
+    db: Annotated[Session, Depends(get_db)],
     admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
     review_service: Annotated[
         AdminWorkshopReviewService, Depends(get_admin_workshop_review_service)
@@ -576,6 +586,12 @@ def admin_portal(
             "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri"),
             "portal_user": admin,
             "counts": counts,
+            "orders": db.execute(
+                select(Rfq.rfq_code, Rfq.title_vi, Rfq.title_en)
+                .where(Rfq.status.in_(("bidding", "accepted", "in_production", "delivered")))
+                .order_by(Rfq.updated_at.desc(), Rfq.id.desc())
+                .limit(20)
+            ).all(),
         },
     )
 
