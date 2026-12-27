@@ -51,8 +51,8 @@ jobs:
             docker network inspect vcraft_edge >/dev/null 2>&1 || docker network create vcraft_edge
             docker compose -f docker-compose.prod.yml build server
             docker compose -f docker-compose.prod.yml up -d db
-            docker compose -f docker-compose.prod.yml run --rm server alembic upgrade head
-            docker compose -f docker-compose.prod.yml run --rm server python scripts/bootstrap_admin.py
+            docker compose -f docker-compose.prod.yml run --rm -T server alembic upgrade head </dev/null
+            docker compose -f docker-compose.prod.yml run --rm -T server python scripts/bootstrap_admin.py </dev/null
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
             docker compose -f docker-compose.prod.yml exec -T caddy caddy reload --config /etc/caddy/Caddyfile || true
             docker image prune -f
