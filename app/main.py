@@ -43,6 +43,7 @@ from app.routers.web.lang import router as lang_router
 from app.routers.web.media import router as media_web_router
 from app.routers.web.portals import router as portals_web_router
 from app.routers.web.products import router as products_web_router
+from app.routers.web.pwa import router as pwa_web_router
 from app.routers.web.rfqs import router as rfqs_web_router
 from app.routers.web.workshops import router as workshops_web_router
 from app.services.auth_service import default_utc_clock
@@ -194,7 +195,7 @@ def create_app(
 
         path = request.url.path
         if (
-            path == "/api/health"
+            path in {"/api/health", "/manifest.webmanifest", "/sw.js"}
             or path.startswith("/static/")
             or (path.startswith("/media/") and not path.startswith("/media/news/"))
             or (
@@ -287,5 +288,6 @@ def create_app(
     app.include_router(products_web_router)
     app.include_router(workshops_web_router)
     app.include_router(portals_web_router)
+    app.include_router(pwa_web_router)
     app.include_router(home_router)
     return app

@@ -139,6 +139,23 @@ function initLogoutForms() {
   });
 }
 
+function initServiceWorker() {
+  if (!("serviceWorker" in navigator)) {
+    return;
+  }
+  const register = () => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
+      // Ignore registration failures in unsupported or restricted browsing contexts.
+    });
+  };
+  if (document.readyState === "complete") {
+    register();
+  } else {
+    window.addEventListener("load", register, { once: true });
+  }
+}
+
 initDrawers();
 initDropdownMenus();
 initLogoutForms();
+initServiceWorker();
