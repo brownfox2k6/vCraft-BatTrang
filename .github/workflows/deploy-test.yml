@@ -91,10 +91,11 @@ jobs:
             ENV_FILE="${PROD_DIR}/.env"
           fi
 
-          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml build server-test
-          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml up -d db-test
-          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml run --rm server-test alembic upgrade head
-          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml run --rm server-test python scripts/bootstrap_admin.py
-          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml up -d --remove-orphans
-          docker image prune -f
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml build server-test </dev/null
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml up -d db-test </dev/null
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml run --rm -T server-test alembic upgrade head </dev/null
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml run --rm -T server-test python scripts/bootstrap_admin.py </dev/null
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml up -d --remove-orphans </dev/null
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml ps --status running --services | grep -qx server-test
+          docker image prune -f </dev/null
           REMOTE_EOF
