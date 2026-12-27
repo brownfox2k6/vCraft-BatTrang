@@ -30,8 +30,10 @@ services:
     environment:
       APP_NAME: ${APP_NAME:-vCraft Bat Trang}
       DEBUG: "false"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-https://${DOMAIN:?DOMAIN must be set}}"
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
       MEDIA_ROOT: /app/storage/media
+      RFQ_ATTACHMENT_ROOT: /app/storage/rfq_attachments
       WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
       DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-vcraft}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-vcraft}"
     volumes:
@@ -57,6 +59,7 @@ services:
         condition: service_healthy
     environment:
       DOMAIN: "${DOMAIN:?DOMAIN must be set}"
+      TEST_DOMAIN: "${TEST_DOMAIN:-test.${DOMAIN:?DOMAIN must be set}}"
     ports:
       - "80:80"
       - "443:443"
@@ -65,6 +68,14 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    networks:
+      - default
+      - vcraft_edge
+
+networks:
+  vcraft_edge:
+    name: vcraft_edge
+    external: true
 
 volumes:
   pgdata: {}
