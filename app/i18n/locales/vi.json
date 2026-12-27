@@ -1253,5 +1253,25 @@
       "media_invalid": "Ảnh đính kèm không hợp lệ.",
       "media_forbidden": "Bạn không có quyền sử dụng ảnh thuộc tài khoản khác."
     }
+  },
+  "pwa": {
+    "offline": {
+      "page_title": "Đang ngoại tuyến",
+      "eyebrow": "Mất kết nối mạng",
+      "heading": "Tạm thời không có sóng trong khu vực lò nung",
+      "message": "Thiết bị của bạn hiện chưa kết nối Internet. Trang này chưa được lưu sẵn, nhưng bạn vẫn có thể mở lại các trang truy xuất lô gốm QR đã xem trước đó.",
+      "retry": "Thử lại",
+      "back_home": "Về trang chủ",
+      "saved_heading": "Lô gốm đã lưu ngoại tuyến",
+      "saved_hint": "Các trang hành trình lô gốm đã mở gần đây vẫn xem đầy đủ nội dung và ảnh khi mất mạng.",
+      "saved_empty": "Chưa có trang lô gốm nào được lưu trên thiết bị này. Khi có mạng, hãy mở một trang /lo-gom/... để lưu tự động.",
+      "batch_fallback_title": "Hành trình lô gốm {batch_code}",
+      "open_batch_aria": "Mở lại bản lưu ngoại tuyến của lô {batch_code}"
+    },
+    "batch_banner": {
+      "badge": "Bản lưu ngoại tuyến",
+      "message": "Bạn đang xem bản lưu ngoại tuyến của hành trình lô gốm này do thiết bị mất kết nối mạng.",
+      "reload": "Tải lại"
+    }
   }
 }

@@ -1253,5 +1253,25 @@
       "media_invalid": "Invalid media attachment.",
       "media_forbidden": "You cannot attach media uploaded by another account."
     }
+  },
+  "pwa": {
+    "offline": {
+      "page_title": "Offline",
+      "eyebrow": "No connection",
+      "heading": "Temporarily offline near the kilns",
+      "message": "Your device is not connected to the Internet. This page is not saved yet, but you can still reopen any QR batch provenance pages you visited earlier.",
+      "retry": "Try again",
+      "back_home": "Back to home",
+      "saved_heading": "Saved offline ceramic batches",
+      "saved_hint": "Recently opened batch journeys remain available with their photos and QR details without a signal.",
+      "saved_empty": "No ceramic batch pages are saved on this device yet. When online, open any /lo-gom/... page to cache it automatically.",
+      "batch_fallback_title": "Batch {batch_code} provenance",
+      "open_batch_aria": "Reopen saved offline page for batch {batch_code}"
+    },
+    "batch_banner": {
+      "badge": "Offline copy",
+      "message": "You are viewing a saved offline copy of this batch journey because your device has lost connectivity.",
+      "reload": "Reload"
+    }
   }
 }
