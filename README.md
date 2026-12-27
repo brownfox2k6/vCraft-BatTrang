@@ -55,3 +55,17 @@ Hoặc chạy bằng `.venv` ở máy local:
 .venv/bin/mypy
 .venv/bin/pytest
 ```
+
+## 5. Triển khai Production & Bản Test (`test.<domain>`)
+
+Hai môi trường dùng chung Caddy reverse proxy (qua mạng Docker ngoài `vcraft_edge`) nhưng tách riêng hoàn toàn CSDL PostgreSQL 19, container app và volume lưu trữ ảnh/tệp:
+
+- **Production (`{$DOMAIN}`)**: chạy từ `docker-compose.prod.yml`, tự động deploy qua `.github/workflows/deploy.yml` sau khi CI trên `main` pass.
+- **Bản Test (`{$TEST_DOMAIN}`, mặc định `test.<domain>`)**: chạy từ `docker-compose.test.yml` (project `-p vcraft-test`), tự động deploy theo `main` sau khi CI pass qua `.github/workflows/deploy-test.yml`.
+
+Cần làm **1 lần** trước khi dùng bản test:
+
+1. Trỏ bản ghi DNS (`A` hoặc `CNAME`) của `test.<domain>` về IP VPS để Caddy tự cấp TLS.
+2. *(Tùy chọn)* Thêm biến ghi đè `TEST_*` trong `.env` trên VPS (xem `.env.example`) hoặc tạo file `.env` riêng tại `${VPS_TEST_APP_DIR:-${VPS_APP_DIR}-test}/.env`.
+
+Để deploy thử một nhánh/PR bất kỳ lên `test.<domain>` trước khi merge, mở tab **Actions → Deploy Test to VPS → Run workflow** và nhập tên nhánh, tag hoặc commit SHA vào ô `ref`.

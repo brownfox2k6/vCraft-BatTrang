@@ -1,0 +1,100 @@
+name: Deploy Test to VPS
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag, or commit SHA to deploy to test.<domain>"
+        required: false
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy-test:
+    name: Deploy vCraft Bat Trang Test Stack to VPS
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Validate deployment ref
+        id: ref
+        env:
+          INPUT_REF: ${{ github.event_name == 'workflow_dispatch' && (inputs.ref || 'main') || 'main' }}
+        run: |
+          if [[ ! "$INPUT_REF" =~ ^[A-Za-z0-9._/-]+$ ]] || [[ "$INPUT_REF" == -* ]] || [[ "$INPUT_REF" == *..* ]]; then
+            echo "Invalid deployment ref: $INPUT_REF" >&2
+            exit 1
+          fi
+          echo "value=$INPUT_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Configure SSH key
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Pull ref, build, migrate, bootstrap admin, and restart test stack
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+          VPS_TEST_APP_DIR: ${{ secrets.VPS_TEST_APP_DIR }}
+          DEPLOY_REF: ${{ steps.ref.outputs.value }}
+        run: |
+          TEST_DIR="${VPS_TEST_APP_DIR:-${VPS_APP_DIR%/}-test}"
+          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "${VPS_USER}@${VPS_HOST}" \
+            bash -s -- "$VPS_APP_DIR" "$TEST_DIR" "$DEPLOY_REF" <<'REMOTE_EOF'
+          set -euo pipefail
+          PROD_DIR="$1"
+          TEST_DIR="$2"
+          TARGET_REF="$3"
+
+          docker network inspect vcraft_edge >/dev/null 2>&1 || docker network create vcraft_edge
+
+          if [ ! -d "${TEST_DIR}/.git" ]; then
+            ORIGIN_URL="$(git -C "$PROD_DIR" remote get-url origin)"
+            git clone "$ORIGIN_URL" "$TEST_DIR"
+          fi
+
+          cd "$TEST_DIR"
+          git fetch origin --prune --tags
+          if git show-ref --verify --quiet "refs/remotes/origin/${TARGET_REF}"; then
+            git checkout -B "$TARGET_REF" "origin/${TARGET_REF}"
+            git reset --hard "origin/${TARGET_REF}"
+          else
+            git checkout --detach "$TARGET_REF"
+          fi
+
+          if [ -f "${TEST_DIR}/.env" ]; then
+            ENV_FILE="${TEST_DIR}/.env"
+          else
+            ENV_FILE="${PROD_DIR}/.env"
+          fi
+
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml build server-test
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml up -d db-test
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml run --rm server-test alembic upgrade head
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml run --rm server-test python scripts/bootstrap_admin.py
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml up -d --remove-orphans
+          docker image prune -f
+          REMOTE_EOF

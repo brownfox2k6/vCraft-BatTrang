@@ -59,6 +59,7 @@ jobs:
         run: |
           docker compose config -q
           DOMAIN=example.com POSTGRES_PASSWORD=TestPassword1 docker compose -f docker-compose.prod.yml config -q
+          DOMAIN=example.com POSTGRES_PASSWORD=TestPassword1 docker compose -f docker-compose.test.yml config -q
 
       - name: Lint and format check (Ruff)
         run: |

@@ -1,0 +1,66 @@
+services:
+  db-test:
+    image: postgres:19
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30"]
+    environment:
+      POSTGRES_USER: ${TEST_POSTGRES_USER:-vcraft_test}
+      POSTGRES_PASSWORD: "${TEST_POSTGRES_PASSWORD:-${POSTGRES_PASSWORD:?POSTGRES_PASSWORD or TEST_POSTGRES_PASSWORD must be set}}"
+      POSTGRES_DB: ${TEST_POSTGRES_DB:-vcraft_test}
+    volumes:
+      # PostgreSQL 18+ stores cluster data under /var/lib/postgresql/<major>/docker.
+      - pgdata_test:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-vcraft_test} -d $${POSTGRES_DB:-vcraft_test}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: prod
+    restart: unless-stopped
+    depends_on:
+      db-test:
+        condition: service_healthy
+    environment:
+      APP_NAME: ${APP_NAME:-vCraft Bat Trang}
+      DEBUG: "false"
+      PUBLIC_BASE_URL: "https://${TEST_DOMAIN:-test.${DOMAIN:?DOMAIN must be set}}"
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      MEDIA_ROOT: /app/storage/media
+      RFQ_ATTACHMENT_ROOT: /app/storage/rfq_attachments
+      WEB_CONCURRENCY: ${TEST_WEB_CONCURRENCY:-1}
+      DATABASE_URL: "postgresql+psycopg://${TEST_POSTGRES_USER:-vcraft_test}:${TEST_POSTGRES_PASSWORD:-${POSTGRES_PASSWORD:?POSTGRES_PASSWORD or TEST_POSTGRES_PASSWORD must be set}}@db-test:5432/${TEST_POSTGRES_DB:-vcraft_test}"
+      BOOTSTRAP_ADMIN_EMAIL: "${TEST_BOOTSTRAP_ADMIN_EMAIL:-${BOOTSTRAP_ADMIN_EMAIL:-}}"
+      BOOTSTRAP_ADMIN_PASSWORD: "${TEST_BOOTSTRAP_ADMIN_PASSWORD:-${BOOTSTRAP_ADMIN_PASSWORD:-}}"
+      BOOTSTRAP_ADMIN_NAME: "${TEST_BOOTSTRAP_ADMIN_NAME:-${BOOTSTRAP_ADMIN_NAME:-Ban Quản lý vCraft Bát Tràng}}"
+    volumes:
+      - media_data_test:/app/storage/media
+      - rfq_attachments_test:/app/storage/rfq_attachments
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - default
+      - vcraft_edge
+
+networks:
+  vcraft_edge:
+    name: vcraft_edge
+    external: true
+
+volumes:
+  pgdata_test: {}
+  media_data_test: {}
+  rfq_attachments_test: {}

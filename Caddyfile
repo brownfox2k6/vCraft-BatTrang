@@ -1,4 +1,4 @@
-{$DOMAIN} {
+(vcraft_common) {
 	encode zstd gzip
 
 	request_body {
@@ -11,6 +11,14 @@
 		Referrer-Policy "strict-origin-when-cross-origin"
 		-Server
 	}
+}
 
+{$DOMAIN} {
+	import vcraft_common
 	reverse_proxy server:8000
+}
+
+{$TEST_DOMAIN} {
+	import vcraft_common
+	reverse_proxy server-test:8000
 }
