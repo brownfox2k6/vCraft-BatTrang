@@ -34,6 +34,7 @@ COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
 COPY scripts/__init__.py scripts/bootstrap_admin.py ./scripts/
+COPY scripts/seed_assets ./scripts/seed_assets
 
 ENV PYTHONPATH=/app
 

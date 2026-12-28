@@ -69,3 +69,33 @@ Cần làm **1 lần** trước khi dùng bản test:
 2. *(Tùy chọn)* Thêm biến ghi đè `TEST_*` trong `.env` trên VPS (xem `.env.example`) hoặc tạo file `.env` riêng tại `${VPS_TEST_APP_DIR:-${VPS_APP_DIR}-test}/.env`.
 
 Để deploy thử một nhánh/PR bất kỳ lên `test.<domain>` trước khi merge, mở tab **Actions → Deploy Test to VPS → Run workflow** và nhập tên nhánh, tag hoặc commit SHA vào ô `ref`.
+
+## 6. Nạp dữ liệu mẫu Bát Tràng (`python -m app.seed`)
+
+Lệnh seed chạy **idempotent** (chạy lặp lại nhiều lần không sinh trùng bản ghi), xử lý ảnh mẫu từ `scripts/seed_assets/` qua Pillow WebP pipeline (`MediaService`), nạp 7 xưởng xác minh (`Xưởng An Gốm`, `Gốm Mộc`, `Nhà Gốm Lam`, ...), 4 hồ sơ chờ duyệt, 24 tác phẩm song ngữ, 9 lô sản xuất (gồm `BT-026` 4 mốc ảnh), 4 đơn RFQ (gồm `RFQ-026` tổng `238.000.000 đ` kèm logo PNG mẫu) và 6 tin làng nghề.
+
+```bash
+# Local (.venv)
+.venv/bin/python -m app.seed
+
+# Docker dev
+docker compose exec -T server python -m app.seed
+
+# VPS bản test
+docker compose -p vcraft-test -f docker-compose.test.yml exec -T server-test python -m app.seed
+```
+
+### Tài khoản mẫu (chỉ dùng cho môi trường dev / bản test)
+
+| Vai trò | Email | Mật khẩu | Ghi chú |
+| --- | --- | --- | --- |
+| Ban Quản lý (`Admin`) | `admin@vcraft.vn` | `AdminPass2026!` | Duyệt hồ sơ, điều phối RFQ, đăng tin |
+| Khách mua (`Buyer`) | `buyer@vcraft.vn` | `BuyerPass2026!` | Nguyễn Mai Anh — chủ đơn `RFQ-026`, `RFQ-028` |
+| Khách mua (`Buyer`) | `corp.buyer@vcraft.vn` | `BuyerPass2026!` | Trần Quốc Bảo — chủ đơn `RFQ-027`, `RFQ-025` |
+| Nghệ nhân (`Artisan`) | `angom@vcraft.vn` | `ArtisanPass2026!` | Chủ **Xưởng An Gốm** (`BT-026`) |
+| Nghệ nhân (`Artisan`) | `gommoc@vcraft.vn` | `ArtisanPass2026!` | Chủ **Gốm Mộc** |
+| Nghệ nhân (`Artisan`) | `nhagomlam@vcraft.vn` | `ArtisanPass2026!` | Chủ **Nhà Gốm Lam** |
+| Nghệ nhân (`Artisan`) | `menran@vcraft.vn` | `ArtisanPass2026!` | Chủ **Xưởng Men Rạn Cổ** |
+| Nghệ nhân (`Artisan`) | `thanhngoc@vcraft.vn` | `ArtisanPass2026!` | Chủ **Gốm Thanh Ngọc** |
+| Nghệ nhân (`Artisan`) | `hoanggiang@vcraft.vn` | `ArtisanPass2026!` | Chủ **Lò Gốm Hoàng Giang** |
+| Nghệ nhân (`Artisan`) | `minhkhai@vcraft.vn` | `ArtisanPass2026!` | Chủ **Gốm Sứ Minh Khải** |
