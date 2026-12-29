@@ -1,40 +1,67 @@
 {% extends "news/layout.html" %}
 {% macro card(item=none) %}
-<article class="surface-card min-w-0 space-y-3 break-words p-5">
-  <img data-cover {% if item and item.cover %}src="{{ item.cover }}"{% else %}hidden{% endif %} alt="" class="max-h-64 w-full rounded-lg object-cover" loading="lazy">
-  <div class="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-    <span data-pinned {% if not item or not item.is_pinned %}hidden{% endif %} class="rounded-full bg-terracotta-soft px-2 py-1 text-terracotta">{{ t("admin_news.pinned") }}</span>
-    <span data-category>{{ t("admin_news." ~ item.category) if item else "" }}</span>
-    {% if workspace and item %}<span>{{ t("news.internal" if item.visibility == "internal" else "admin_news.public") }}</span>{% endif %}
-    <span data-date>{{ item.date if item else "" }}</span>
+<article class="group surface-card-interactive flex min-w-0 flex-col overflow-hidden break-words">
+  <div data-cover-wrap {% if not item or not item.cover %}hidden{% endif %} class="aspect-[16/10] w-full overflow-hidden bg-cream-deep">
+    <img
+      data-cover
+      {% if item and item.cover %}src="{{ item.cover }}"{% else %}hidden{% endif %}
+      width="1280"
+      height="800"
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+    >
   </div>
-  <h2 class="font-display text-xl font-bold text-cobalt"><a data-title {% if item %}href="{{ base_path }}/{{ item.slug }}"{% endif %}>{{ item.title if item else "" }}</a></h2>
-  <p data-summary class="text-sm text-ink-muted">{{ item.summary if item else "" }}</p>
+  <div class="flex flex-1 flex-col gap-3 p-5">
+    <div class="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+      <span data-pinned {% if not item or not item.is_pinned %}hidden{% endif %} class="rounded-full bg-terracotta-soft px-2 py-1 text-terracotta">{{ t("admin_news.pinned") }}</span>
+      <span data-category>{{ t("admin_news." ~ item.category) if item else "" }}</span>
+      {% if workspace and item %}<span>{{ t("news.internal" if item.visibility == "internal" else "admin_news.public") }}</span>{% endif %}
+      <span data-date>{{ item.date if item else "" }}</span>
+    </div>
+    <h2 class="font-display text-xl font-bold text-cobalt"><a data-title {% if item %}href="{{ base_path }}/{{ item.slug }}"{% endif %}>{{ item.title if item else "" }}</a></h2>
+    <p data-summary class="text-sm text-ink-muted">{{ item.summary if item else "" }}</p>
+  </div>
 </article>
 {% endmacro %}
+{% macro filter_form(extra_class="") %}
+<form action="{{ base_path }}" class="surface-card {% if extra_class %}{{ extra_class }} {% endif %}flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5" method="get">
+  <label for="news-category" class="form-label shrink-0">{{ t("admin_news.fields.category") }}</label>
+  <select id="news-category" name="category" class="form-input mt-0 sm:w-64">
+    <option value="">{{ t("admin_news.filter_category") }}</option>
+    {% for value in categories %}<option value="{{ value.value }}" {% if value == category %}selected{% endif %}>{{ t("admin_news." ~ value.value) }}</option>{% endfor %}
+  </select>
+  {% if not workspace %}<input type="hidden" name="page_size" value="{{ result.page_size }}">{% endif %}
+  <button class="btn-secondary shrink-0 self-start sm:self-auto" type="submit">{{ t("news.filter") }}</button>
+</form>
+{% endmacro %}
 {% block reader %}
-<section class="space-y-6" data-news-feed>
-  <h1 class="font-display text-3xl font-bold text-cobalt">{{ page_title }}</h1>
-  <form action="{{ base_path }}" class="flex flex-wrap items-center gap-2" method="get">
-    <label for="news-category">{{ t("admin_news.fields.category") }}</label>
-    <select id="news-category" name="category" class="form-input max-w-full">
-      <option value="">{{ t("admin_news.filter_category") }}</option>
-      {% for value in categories %}<option value="{{ value.value }}" {% if value == category %}selected{% endif %}>{{ t("admin_news." ~ value.value) }}</option>{% endfor %}
-    </select>
-    {% if not workspace %}<input type="hidden" name="page_size" value="{{ result.page_size }}">{% endif %}
-    <button class="btn-secondary" type="submit">{{ t("news.filter") }}</button>
-  </form>
-  <div aria-live="polite">
-    <div data-items class="grid gap-4 sm:grid-cols-2">{% for item in result.items %}{{ card(item) }}{% endfor %}</div>
-    <p data-empty {% if result.items %}hidden{% endif %}>{{ t("admin_news.empty") }}</p>
-  </div>
+<section {% if workspace %}class="space-y-6" {% endif %}data-news-feed>
   {% if not workspace %}
-  <div class="flex flex-wrap gap-3">
-    {% for direction, delta in [("prev",-1),("next",1)] %}
-    <a class="text-cobalt underline" data-step="{{ delta }}"
-       {% if (delta == -1 and result.page <= 1) or (delta == 1 and result.page * result.page_size >= result.total) %}hidden{% endif %}
-       href="?category={{ category|urlencode }}&amp;page={{ result.page + delta }}&amp;page_size={{ result.page_size }}">{{ t("news." ~ direction) }}</a>
-    {% endfor %}
+  <div class="border-b border-clay-border/80 bg-gradient-to-br from-cream via-cream to-cream-deep/85 py-8 sm:py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h1 class="font-display text-[length:var(--text-fluid-h1)] font-bold leading-tight tracking-tight text-cobalt">{{ page_title }}</h1>
+      {{ filter_form("mt-6") }}
+    </div>
+  </div>
+  <div class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+  {% else %}
+  <h1 class="font-display text-3xl font-bold text-cobalt">{{ page_title }}</h1>
+  {{ filter_form() }}
+  {% endif %}
+    <div aria-live="polite">
+      <div data-items class="grid items-start gap-6 sm:grid-cols-2">{% for item in result.items %}{{ card(item) }}{% endfor %}</div>
+      <p data-empty {% if result.items %}hidden{% endif %} class="surface-card p-8 text-center text-sm leading-relaxed text-ink-muted">{{ t("admin_news.empty") }}</p>
+    </div>
+    {% if not workspace %}
+    <div class="flex flex-wrap gap-3">
+      {% for direction, delta in [("prev",-1),("next",1)] %}
+      <a class="btn-secondary" data-step="{{ delta }}"
+         {% if (delta == -1 and result.page <= 1) or (delta == 1 and result.page * result.page_size >= result.total) %}hidden{% endif %}
+         href="?category={{ category|urlencode }}&amp;page={{ result.page + delta }}&amp;page_size={{ result.page_size }}">{{ t("news." ~ direction) }}</a>
+      {% endfor %}
+    </div>
   </div>
   <template>{{ card() }}</template>
   <script type="module" src="{{ static_url('/static/js/news_feed.js') }}"></script>

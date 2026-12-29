@@ -22,6 +22,8 @@ async function show(url, push) {
       card.querySelector("[data-summary]").textContent = item.summary;
       card.querySelector("[data-date]").textContent = item.date;
       card.querySelector("[data-pinned]").hidden = !item.is_pinned;
+      const wrap = card.querySelector("[data-cover-wrap]");
+      if (wrap) wrap.hidden = !item.cover;
       if (item.cover) {
         const image = card.querySelector("[data-cover]");
         image.src = item.cover;
