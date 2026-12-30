@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from app.i18n import LANG_COOKIE_NAME
 from app.models.auth import UserRole
 from tests.conftest import ClientFactory
 from tests.test_admin_news import _news_image, _seed_user
@@ -56,6 +57,26 @@ def post(admin: TestClient, title: str, visibility: str, **fields: object) -> di
     )
     assert result.status_code == 201, result.text
     return dict(result.json()["data"])
+
+
+def test_artisan_workspace_headers_show_section_or_article_title(
+    readers: dict[str, TestClient],
+) -> None:
+    article = post(readers["admin"], "Lịch nung tháng này", "internal", title_en="Kiln schedule")
+    artisan = readers["verified"]
+    for lang, role, bids, news, title in (
+        ("vi", "Nghệ nhân", "Yêu cầu báo giá", "Tin cộng đồng", "Lịch nung tháng này"),
+        ("en", "Artisan", "Quote requests", "Community News", "Kiln schedule"),
+    ):
+        artisan.cookies.set(LANG_COOKIE_NAME, lang)
+        for path, section in (
+            ("/nghe-nhan/bao-gia", bids),
+            ("/nghe-nhan/tin-tuc", news),
+            ("/nghe-nhan/tin-tuc/" + article["slug"], title),
+        ):
+            html = artisan.get(path).text
+            header = html.split("<header", 1)[1].split("</header>", 1)[0]
+            assert f"{role} · {section}" in " ".join(header.split())
 
 
 def test_news_cover_permissions_follow_current_posts_at_original_urls(
