@@ -1,8 +1,12 @@
 """Integration tests for Admin community news management (Issue #15)."""
 
+from __future__ import annotations
+
 import io
 import uuid
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from html.parser import HTMLParser
 from pathlib import Path
 
 from PIL import Image
@@ -410,3 +414,292 @@ def test_admin_can_update_remove_cover_and_delete_news_with_audit(
             audit = admin.get(f"/api/admin/audit-logs?action={action}")
             assert audit.status_code == 200
             assert {row["target_id"] for row in audit.json()["data"]} == {original["id"]}
+
+
+_VOID_TAGS = frozenset(
+    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source"}
+)
+
+
+@dataclass
+class _HtmlNode:
+    tag: str
+    attrs: dict[str, str | None]
+    children: list[_HtmlNode] = field(default_factory=list)
+    text_parts: list[str] = field(default_factory=list)
+
+    @property
+    def classes(self) -> set[str]:
+        raw = self.attrs.get("class") or ""
+        return set(raw.split())
+
+    def text_content(self) -> str:
+        parts = list(self.text_parts)
+        for child in self.children:
+            parts.append(child.text_content())
+        return "".join(parts)
+
+    def iter_descendants(self) -> list[_HtmlNode]:
+        found: list[_HtmlNode] = []
+        for child in self.children:
+            found.append(child)
+            found.extend(child.iter_descendants())
+        return found
+
+
+class _SimpleHtmlTree(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.root = _HtmlNode("document", {})
+        self._stack: list[_HtmlNode] = [self.root]
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        node = _HtmlNode(tag, dict(attrs))
+        self._stack[-1].children.append(node)
+        if tag not in _VOID_TAGS:
+            self._stack.append(node)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._stack[-1].children.append(_HtmlNode(tag, dict(attrs)))
+
+    def handle_endtag(self, tag: str) -> None:
+        for index in range(len(self._stack) - 1, 0, -1):
+            if self._stack[index].tag == tag:
+                del self._stack[index:]
+                break
+
+    def handle_data(self, data: str) -> None:
+        self._stack[-1].text_parts.append(data)
+
+
+def _parse_html(html: str) -> _HtmlNode:
+    parser = _SimpleHtmlTree()
+    parser.feed(html)
+    parser.close()
+    return parser.root
+
+
+def test_admin_news_page_uses_standard_ui_primitives_and_ssr_badge_parity(
+    make_client: ClientFactory,
+    clean_auth_db: str,
+) -> None:
+    _seed_user(
+        clean_auth_db,
+        email="news-ui-admin@battrang.vn",
+        full_name="News UI Admin",
+        role=UserRole.ADMIN,
+        password="AdminPassword1",
+    )
+    with make_client() as admin:
+        _login(admin, email="news-ui-admin@battrang.vn", password="AdminPassword1")
+        created = admin.post(
+            "/api/admin/news",
+            json={
+                "title_vi": "Thông báo chuẩn hóa UI",
+                "summary_vi": "Tóm tắt thử nghiệm.",
+                "content_vi": "Nội dung thử nghiệm.",
+                "category": "policy",
+                "visibility": "public",
+                "is_pinned": True,
+            },
+        )
+        assert created.status_code == 201, created.text
+        post_id = created.json()["data"]["id"]
+
+        unpinned = admin.post(
+            "/api/admin/news",
+            json={
+                "title_vi": "Thông báo thường không ghim",
+                "content_vi": "Nội dung không ghim.",
+                "category": "event",
+                "visibility": "internal",
+                "is_pinned": False,
+            },
+        )
+        assert unpinned.status_code == 201, unpinned.text
+        unpinned_id = unpinned.json()["data"]["id"]
+
+        page = admin.get("/quan-tri/tin-cong-dong")
+        assert page.status_code == 200
+        doc = _parse_html(page.text)
+        all_nodes = doc.iter_descendants()
+
+        news_status = next(node for node in all_nodes if node.attrs.get("id") == "news-status")
+        assert news_status.tag == "div"
+        assert news_status.classes == {"alert-success", "text-pretty"}
+        assert news_status.attrs.get("role") == "status"
+        assert news_status.attrs.get("aria-live") == "polite"
+        assert "hidden" in news_status.attrs
+
+        media_error = next(node for node in all_nodes if "data-media-error" in node.attrs)
+        assert media_error.tag == "div"
+        assert media_error.classes == {"alert-error", "text-pretty"}
+        assert media_error.attrs.get("role") == "alert"
+        assert "hidden" in media_error.attrs
+
+        form_error = next(node for node in all_nodes if "data-news-form-error" in node.attrs)
+        assert form_error.tag == "div"
+        assert form_error.classes == {"sm:col-span-2", "alert-error", "text-pretty"}
+        assert form_error.attrs.get("role") == "alert"
+        assert "hidden" in form_error.attrs
+
+        editor_form = next(node for node in all_nodes if node.attrs.get("id") == "news-editor-form")
+        editor_nodes = editor_form.iter_descendants()
+
+        required_fields = {"title_vi", "content_vi", "category", "visibility"}
+        optional_fields = {"title_en", "summary_vi", "summary_en", "content_en"}
+        col_span_fields = {"content_vi", "content_en"}
+
+        for field_name in required_fields | optional_fields:
+            label = next(
+                node
+                for node in editor_nodes
+                if node.tag == "label"
+                and any(child.attrs.get("name") == field_name for child in node.iter_descendants())
+            )
+            assert {"block", "min-w-0"}.issubset(label.classes), field_name
+            if field_name in col_span_fields:
+                assert "sm:col-span-2" in label.classes, field_name
+
+            label_span = next(
+                child
+                for child in label.children
+                if child.tag == "span" and "form-label" in child.classes
+            )
+            control = next(
+                child for child in label.children if child.attrs.get("name") == field_name
+            )
+            assert "form-input" in control.classes, field_name
+            assert "mt-0" not in control.classes, field_name
+
+            marks = [
+                span
+                for span in label_span.iter_descendants()
+                if span.tag == "span" and "form-required" in span.classes
+            ]
+            if field_name in required_fields:
+                assert len(marks) == 1, field_name
+                assert marks[0].attrs.get("aria-hidden") == "true"
+                assert marks[0].text_content() == "*"
+            else:
+                assert marks == [], field_name
+                assert "*" not in label_span.text_content(), field_name
+
+        is_pinned_label = next(
+            node
+            for node in editor_nodes
+            if node.tag == "label"
+            and any(child.attrs.get("name") == "is_pinned" for child in node.iter_descendants())
+        )
+        assert "*" not in is_pinned_label.text_content()
+
+        uploader = next(node for node in editor_nodes if "data-media-uploader" in node.attrs)
+        assert not any("form-required" in node.classes for node in uploader.iter_descendants())
+        cover_heading = next(child for child in uploader.children if child.tag == "span")
+        assert "*" not in cover_heading.text_content()
+
+        all_required_marks = [
+            node for node in editor_nodes if node.tag == "span" and "form-required" in node.classes
+        ]
+        assert len(all_required_marks) == 4
+
+        card = next(node for node in all_nodes if node.attrs.get("data-news-card") == post_id)
+        badge_row = next(
+            node
+            for node in card.children
+            if node.tag == "div" and any(child.tag == "time" for child in node.children)
+        )
+        assert [child.tag for child in badge_row.children] == ["span", "span", "span", "time"]
+        category_pill, visibility_pill, pinned_pill, timestamp = badge_row.children
+        assert category_pill.classes == {
+            "rounded-full",
+            "bg-cobalt-soft",
+            "px-2.5",
+            "py-1",
+            "text-cobalt",
+        }
+        assert visibility_pill.classes == {
+            "rounded-full",
+            "bg-cream-deep",
+            "px-2.5",
+            "py-1",
+            "text-ink",
+        }
+        assert pinned_pill.classes == {
+            "rounded-full",
+            "bg-terracotta-soft",
+            "px-2.5",
+            "py-1",
+            "text-terracotta",
+        }
+        assert " ".join(category_pill.text_content().split()) == "Chính sách hỗ trợ"
+        assert " ".join(visibility_pill.text_content().split()) == "Công khai"
+        assert " ".join(pinned_pill.text_content().split()) == "Đã ghim"
+        assert timestamp.classes == {"ml-auto"}
+        assert timestamp.attrs.get("datetime")
+
+        unpinned_card = next(
+            node for node in all_nodes if node.attrs.get("data-news-card") == unpinned_id
+        )
+        unpinned_badge_row = next(
+            node
+            for node in unpinned_card.children
+            if node.tag == "div" and any(child.tag == "time" for child in node.children)
+        )
+        assert [child.tag for child in unpinned_badge_row.children] == ["span", "span", "time"]
+        assert not any(
+            "bg-terracotta-soft" in child.classes for child in unpinned_badge_row.children
+        )
+
+        for hook in (
+            "data-admin-news-root",
+            "data-news-create",
+            "data-news-editor",
+            "data-news-editor-heading",
+            "data-news-current-cover",
+            "data-media-uploader",
+            "data-media-ids",
+            "data-media-dropzone",
+            "data-media-input",
+            "data-media-previews",
+            "data-media-status",
+            "data-media-error",
+            "data-news-remove-cover",
+            "data-news-form-error",
+            "data-news-save",
+            "data-news-cancel",
+            "data-news-list",
+            "data-news-card",
+            "data-news-actions",
+        ):
+            assert any(hook in node.attrs for node in all_nodes), hook
+        assert any(node.attrs.get("id") == "admin-news-bootstrap" for node in all_nodes)
+
+        empty_page = admin.get("/quan-tri/tin-cong-dong?q=khong-ton-tai-84")
+        assert empty_page.status_code == 200
+        empty_nodes = _parse_html(empty_page.text).iter_descendants()
+        assert any("data-news-empty" in node.attrs for node in empty_nodes)
+
+
+def test_admin_news_js_uses_alert_banners_and_danger_outline_delete_button() -> None:
+    script_path = Path(__file__).resolve().parents[1] / "app" / "static" / "js" / "admin_news.js"
+    source = script_path.read_text(encoding="utf-8")
+
+    assert (
+        'status.className = isError ? "alert-error text-pretty" : "alert-success text-pretty";'
+        in source
+    )
+    assert 'status.classList.toggle("text-terracotta"' not in source
+    assert 'status.classList.toggle("text-ink-muted"' not in source
+
+    assert 'makeElement("button", "btn-danger-outline", i18n.actions.delete)' in source
+    assert "btn-secondary text-terracotta" not in source
+
+    for hook in (
+        "apiFetch",
+        "window.confirm",
+        "textContent",
+        "/api/admin/news",
+        "admin-news-bootstrap",
+    ):
+        assert hook in source, hook

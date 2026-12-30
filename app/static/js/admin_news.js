@@ -53,8 +53,7 @@ function initAdminNews(root) {
   function setStatus(message, isError = false) {
     status.textContent = message || "";
     status.hidden = !message;
-    status.classList.toggle("text-terracotta", isError);
-    status.classList.toggle("text-ink-muted", !isError);
+    status.className = isError ? "alert-error text-pretty" : "alert-success text-pretty";
   }
 
   function setFormError(message) {
@@ -133,7 +132,7 @@ function initAdminNews(root) {
       visibility.addEventListener("click", () => runPostAction(post.id, { visibility: nextVisibility }));
       actions.appendChild(visibility);
 
-      const remove = makeElement("button", "btn-secondary text-terracotta", i18n.actions.delete);
+      const remove = makeElement("button", "btn-danger-outline", i18n.actions.delete);
       remove.type = "button";
       remove.addEventListener("click", () => deletePost(post));
       actions.appendChild(remove);

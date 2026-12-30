@@ -7,6 +7,7 @@
 {% endblock %}
 
 {% block workspace_content %}
+{% macro required_mark() %}<span class="form-required" aria-hidden="true">*</span>{% endmacro %}
 <div class="space-y-6" data-admin-news-root>
   <section class="surface-card space-y-4 p-5 sm:p-7">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -39,47 +40,47 @@
     </form>
   </section>
 
-  <p id="news-status" class="text-sm text-ink-muted" role="status" aria-live="polite" hidden></p>
+  <div id="news-status" class="alert-success text-pretty" role="status" aria-live="polite" hidden></div>
 
   <section id="news-editor" class="surface-card space-y-5 p-5 sm:p-7" data-news-editor hidden>
     <h2 class="font-display text-xl font-bold text-cobalt" data-news-editor-heading>{{ t("admin_news.actions.create") }}</h2>
     <form id="news-editor-form" class="grid gap-4 sm:grid-cols-2" novalidate>
-      <label class="space-y-1 text-sm font-medium text-ink">
-        <span>{{ t("admin_news.fields.title_vi") }}</span>
-        <input class="form-input mt-0" name="title_vi" maxlength="200" required>
+      <label class="block min-w-0">
+        <span class="form-label">{{ t("admin_news.fields.title_vi") }}{{ required_mark() }}</span>
+        <input class="form-input" name="title_vi" maxlength="200" required>
       </label>
-      <label class="space-y-1 text-sm font-medium text-ink">
-        <span>{{ t("admin_news.fields.title_en") }}</span>
-        <input class="form-input mt-0" name="title_en" maxlength="200">
+      <label class="block min-w-0">
+        <span class="form-label">{{ t("admin_news.fields.title_en") }}</span>
+        <input class="form-input" name="title_en" maxlength="200">
       </label>
-      <label class="space-y-1 text-sm font-medium text-ink">
-        <span>{{ t("admin_news.fields.summary_vi") }}</span>
-        <textarea class="form-input mt-0" name="summary_vi" maxlength="400" rows="2"></textarea>
+      <label class="block min-w-0">
+        <span class="form-label">{{ t("admin_news.fields.summary_vi") }}</span>
+        <textarea class="form-input" name="summary_vi" maxlength="400" rows="2"></textarea>
       </label>
-      <label class="space-y-1 text-sm font-medium text-ink">
-        <span>{{ t("admin_news.fields.summary_en") }}</span>
-        <textarea class="form-input mt-0" name="summary_en" maxlength="400" rows="2"></textarea>
+      <label class="block min-w-0">
+        <span class="form-label">{{ t("admin_news.fields.summary_en") }}</span>
+        <textarea class="form-input" name="summary_en" maxlength="400" rows="2"></textarea>
       </label>
-      <label class="space-y-1 text-sm font-medium text-ink sm:col-span-2">
-        <span>{{ t("admin_news.fields.content_vi") }}</span>
-        <textarea class="form-input mt-0" name="content_vi" rows="6" required></textarea>
+      <label class="block min-w-0 sm:col-span-2">
+        <span class="form-label">{{ t("admin_news.fields.content_vi") }}{{ required_mark() }}</span>
+        <textarea class="form-input" name="content_vi" rows="6" required></textarea>
       </label>
-      <label class="space-y-1 text-sm font-medium text-ink sm:col-span-2">
-        <span>{{ t("admin_news.fields.content_en") }}</span>
-        <textarea class="form-input mt-0" name="content_en" rows="6"></textarea>
+      <label class="block min-w-0 sm:col-span-2">
+        <span class="form-label">{{ t("admin_news.fields.content_en") }}</span>
+        <textarea class="form-input" name="content_en" rows="6"></textarea>
       </label>
-      <label class="space-y-1 text-sm font-medium text-ink">
-        <span>{{ t("admin_news.fields.category") }}</span>
-        <select class="form-input mt-0" name="category" required>
+      <label class="block min-w-0">
+        <span class="form-label">{{ t("admin_news.fields.category") }}{{ required_mark() }}</span>
+        <select class="form-input" name="category" required>
           <option value="">{{ t("admin_news.filter_category") }}</option>
           {% for value in ["material_price", "power_schedule", "policy", "event"] %}
             <option value="{{ value }}">{{ t("admin_news." ~ value) }}</option>
           {% endfor %}
         </select>
       </label>
-      <label class="space-y-1 text-sm font-medium text-ink">
-        <span>{{ t("admin_news.fields.visibility") }}</span>
-        <select class="form-input mt-0" name="visibility" required>
+      <label class="block min-w-0">
+        <span class="form-label">{{ t("admin_news.fields.visibility") }}{{ required_mark() }}</span>
+        <select class="form-input" name="visibility" required>
           <option value="public">{{ t("admin_news.public") }}</option>
           <option value="internal">{{ t("admin_news.internal") }}</option>
         </select>
@@ -116,10 +117,10 @@
         <div class="grid max-w-sm grid-cols-2 gap-3" data-media-previews></div>
         <button type="button" class="btn-secondary" data-news-remove-cover>{{ t("admin_news.actions.remove_cover") }}</button>
         <p data-media-status hidden class="text-sm text-ink-muted" role="status"></p>
-        <p data-media-error hidden class="text-pretty text-sm text-terracotta" role="alert"></p>
+        <div data-media-error hidden class="alert-error text-pretty" role="alert"></div>
       </div>
 
-      <p class="sm:col-span-2 text-pretty text-sm text-terracotta" data-news-form-error role="alert" hidden></p>
+      <div class="sm:col-span-2 alert-error text-pretty" data-news-form-error role="alert" hidden></div>
       <div class="flex flex-wrap gap-2 sm:col-span-2">
         <button type="submit" class="btn-primary" data-news-save>{{ t("admin_news.actions.save") }}</button>
         <button type="button" class="btn-secondary" data-news-cancel>{{ t("admin_news.actions.cancel") }}</button>
@@ -132,10 +133,10 @@
       <article class="surface-card space-y-3 p-5 sm:p-6" data-news-card="{{ post.id }}">
         {% if post.cover_media_id %}<img src="{{ post.cover_image_url }}" alt="" class="max-h-64 w-full rounded-lg object-cover">{% endif %}
         <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-          <span>{{ t("admin_news." ~ post.category.value) }}</span>
-          <span>{{ t("admin_news." ~ post.visibility.value) }}</span>
-          {% if post.is_pinned %}<span>{{ t("admin_news.pinned") }}</span>{% endif %}
-          <time datetime="{{ post.published_at.isoformat() }}">{{ post.published_at | format_datetime }}</time>
+          <span class="rounded-full bg-cobalt-soft px-2.5 py-1 text-cobalt">{{ t("admin_news." ~ post.category.value) }}</span>
+          <span class="rounded-full bg-cream-deep px-2.5 py-1 text-ink">{{ t("admin_news." ~ post.visibility.value) }}</span>
+          {% if post.is_pinned %}<span class="rounded-full bg-terracotta-soft px-2.5 py-1 text-terracotta">{{ t("admin_news.pinned") }}</span>{% endif %}
+          <time class="ml-auto" datetime="{{ post.published_at.isoformat() }}">{{ post.published_at | format_datetime }}</time>
         </div>
         <h2 class="font-display text-xl font-bold text-cobalt">{{ localize(post, "title") }}</h2>
         {% set summary = localize(post, "summary") %}
