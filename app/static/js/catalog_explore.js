@@ -134,6 +134,10 @@ function buildProductCard(product, labels) {
 
   workshopRow.append(workshopLink, verifiedBadge);
 
+  const topContent = document.createElement("div");
+  topContent.className = "pb-4 max-lg:pb-[16px]";
+  topContent.append(heading, workshopRow);
+
   const priceWrap = document.createElement("div");
   priceWrap.className = "mt-auto border-t border-clay-border/70 pt-3.5";
   const priceEl = document.createElement("p");
@@ -141,7 +145,7 @@ function buildProductCard(product, labels) {
   priceEl.textContent = product.price_formatted || "";
   priceWrap.appendChild(priceEl);
 
-  body.append(heading, workshopRow, priceWrap);
+  body.append(topContent, priceWrap);
   article.append(mediaLink, body);
   return article;
 }
