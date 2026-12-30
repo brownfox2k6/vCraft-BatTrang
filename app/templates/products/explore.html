@@ -184,28 +184,30 @@
             </a>
 
             <div class="flex flex-1 flex-col p-4 sm:p-5">
-              <h2 class="font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-cobalt">
-                <a href="{{ product.url }}" class="hover:underline">
-                  {{ product.name }}
-                </a>
-              </h2>
+              <div class="pb-4 max-lg:pb-[16px]">
+                <h2 class="font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-cobalt">
+                  <a href="{{ product.url }}" class="hover:underline">
+                    {{ product.name }}
+                  </a>
+                </h2>
 
-              <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-                <a
-                  href="/xuong/{{ product.workshop_slug }}"
-                  class="font-medium text-ink-muted transition-colors hover:text-cobalt hover:underline"
-                >
-                  {{ product.workshop_name }}
-                </a>
-                <span
-                  class="inline-flex shrink-0 items-center gap-1 rounded-full bg-cobalt-soft px-2 py-0.5 text-[11px] font-semibold text-cobalt"
-                  title="{{ t('explore.verified_badge') }}"
-                >
-                  <svg class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
-                  </svg>
-                  <span>{{ t("explore.verified_badge") }}</span>
-                </span>
+                <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+                  <a
+                    href="/xuong/{{ product.workshop_slug }}"
+                    class="font-medium text-ink-muted transition-colors hover:text-cobalt hover:underline"
+                  >
+                    {{ product.workshop_name }}
+                  </a>
+                  <span
+                    class="inline-flex shrink-0 items-center gap-1 rounded-full bg-cobalt-soft px-2 py-0.5 text-[11px] font-semibold text-cobalt"
+                    title="{{ t('explore.verified_badge') }}"
+                  >
+                    <svg class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
+                    </svg>
+                    <span>{{ t("explore.verified_badge") }}</span>
+                  </span>
+                </div>
               </div>
 
               <div class="mt-auto border-t border-clay-border/70 pt-3.5">

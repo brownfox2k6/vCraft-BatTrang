@@ -216,25 +216,27 @@
             </div>
 
             <div class="flex flex-1 flex-col p-5">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="font-display text-lg font-bold text-ink transition-colors group-hover:text-cobalt">
-                  <a href="/xuong/{{ workshop.slug }}" class="hover:underline">
-                    {{ workshop.name }}
-                  </a>
-                </h3>
-                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-cobalt-soft px-2 py-0.5 text-[11px] font-semibold text-cobalt">
-                  <svg class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
-                  </svg>
-                  <span>{{ t("workshops_public.list.verified_badge") }}</span>
-                </span>
-              </div>
+              <div class="pb-4 max-lg:pb-[16px]">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-display text-lg font-bold text-ink transition-colors group-hover:text-cobalt">
+                    <a href="/xuong/{{ workshop.slug }}" class="hover:underline">
+                      {{ workshop.name }}
+                    </a>
+                  </h3>
+                  <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-cobalt-soft px-2 py-0.5 text-[11px] font-semibold text-cobalt">
+                    <svg class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
+                    </svg>
+                    <span>{{ t("workshops_public.list.verified_badge") }}</span>
+                  </span>
+                </div>
 
-              {% if workshop.tagline %}
-                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
-                  {{ workshop.tagline }}
-                </p>
-              {% endif %}
+                {% if workshop.tagline %}
+                  <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+                    {{ workshop.tagline }}
+                  </p>
+                {% endif %}
+              </div>
 
               <div class="mt-auto flex items-end justify-between gap-3 border-t border-clay-border/70 pt-3.5 text-xs">
                 <p class="flex min-w-0 items-start gap-1.5 text-ink-muted">
