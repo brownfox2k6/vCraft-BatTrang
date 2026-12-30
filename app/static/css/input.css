@@ -685,6 +685,8 @@
 .rfq-production-table :is(th, td) { text-align: start; padding: .6rem; overflow-wrap: anywhere; }
 .rfq-production-table tr { border-bottom: 1px solid var(--color-clay-border); }
 @media (max-width: 47.99rem) {
+  .rfq-steps li:nth-child(3)::before { inset-inline-end: 50%; }
+  .rfq-steps li:nth-child(4)::before { inset-inline-start: 50%; }
   .rfq-production-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .rfq-production-table :is(tbody, tr, td, th[scope="row"]) { display: block; }
   .rfq-production-table tbody tr { padding-block: .65rem; }
@@ -692,7 +694,10 @@
 }
 #rfq-compare button:disabled { opacity: .5; cursor: not-allowed; }
 #rfq-compare dialog { width: calc(100% - 2rem); color: var(--color-ink); }
-#rfq-compare dialog::backdrop { background: var(--color-backdrop); }
+#rfq-compare dialog::backdrop {
+  background: color-mix(in srgb, var(--color-backdrop) 85%, transparent);
+  backdrop-filter: blur(4px);
+}
 .coord-columns { display: grid; gap: 1.25rem; }
 @media (min-width: 80rem) {
   .coord-columns { grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); }
