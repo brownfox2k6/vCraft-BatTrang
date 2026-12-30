@@ -284,8 +284,7 @@ function initArtisanProfileForm(root) {
       removeBtn.type = "button";
       removeBtn.textContent = mediaLabels.remove || "Remove";
       removeBtn.setAttribute("aria-label", mediaLabels.remove_aria || "Remove");
-      removeBtn.className =
-        "cursor-pointer rounded-md border border-terracotta/40 bg-terracotta-soft px-2 py-1 text-xs font-semibold text-terracotta transition-colors hover:bg-terracotta hover:text-on-cobalt";
+      removeBtn.className = "btn-danger-outline cursor-pointer px-2 py-1 text-xs";
       removeBtn.addEventListener("click", () => removeItem(group, index));
 
       actionGroup.append(removeBtn);

@@ -78,3 +78,13 @@ def test_compiled_stylesheet_defines_semantic_surface_and_dark_palette_tokens(
     # Avoid Safari/WebKit @property custom-property transitions that fall back to currentColor.
     assert "@property --color-" not in css
     assert "--color-on-cobalt" not in css.split(".theme-transition", 1)[1].split("}", 1)[0]
+
+
+def test_workshop_profile_media_remove_button_uses_dark_safe_danger_outline(
+    client: TestClient,
+) -> None:
+    response = client.get("/static/js/artisan_workshop_profile.js")
+
+    assert response.status_code == 200
+    assert "btn-danger-outline cursor-pointer px-2 py-1 text-xs" in response.text
+    assert "hover:bg-terracotta hover:text-on-cobalt" not in response.text
