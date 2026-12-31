@@ -88,8 +88,9 @@
           </button>
           <div class="min-w-0">
             {% block workspace_header %}
+              {% set role = workspace_role_label | default(t("workspace.role_default")) %}
               <p class="truncate text-sm font-medium text-ink-muted">
-                {{ workspace_role_label | default(t("workspace.role_default")) }}
+                {{ role }}{% if page_title and page_title != role %} · {{ page_title }}{% endif %}
               </p>
             {% endblock %}
           </div>

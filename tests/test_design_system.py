@@ -80,13 +80,22 @@ def test_workspace_layout_renders_reusable_sidebar_and_shared_design_system() ->
     assert "cdn.tailwindcss.com" not in html
     assert "vCraft" in html
     assert "Bát Tràng" in html
-    assert "Ban Quản lý" in html
+    header = html.split("<header", 1)[1].split("</header>", 1)[0]
+    assert "Ban Quản lý · Điều phối đơn" in header
     assert "<aside" in html
     assert "<main" in html
     assert 'href="/quan-tri"' in html
     assert 'href="/quan-tri/dieu-phoi"' in html
     assert "Điều phối đơn RFQ-026" in html
     assert 'data-drawer-toggle="workspace-sidebar"' in html
+
+
+def test_workspace_header_omits_separator_for_empty_or_repeated_title() -> None:
+    template = create_templates().get_template("layouts/workspace.html")
+    for title in ("", "Artisan"):
+        html = template.render(workspace_role_label="Artisan", page_title=title, lang="en")
+        header = html.split("<header", 1)[1].split("</header>", 1)[0]
+        assert "Artisan" in header and "Artisan ·" not in header
 
 
 def test_subpage_and_workspace_default_titles_follow_brand_suffix_convention() -> None:

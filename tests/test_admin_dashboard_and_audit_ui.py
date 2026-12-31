@@ -5,6 +5,7 @@ from datetime import datetime
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.i18n import LANG_COOKIE_NAME
 from app.models.audit import AuditLog
 from app.models.auth import UserRole
 from tests import test_artisan_rfq_bids, test_rfq_production_progress
@@ -100,6 +101,36 @@ def test_board_counts_and_aggregate_progress(
             ).is_success
         assert detail in check_counts(1, 0)
         assert detail not in admin.get("/quan-tri/dieu-phoi").text
+
+
+def test_admin_workspace_headers_show_the_localized_section(
+    clean_auth_db: str, make_client: ClientFactory
+) -> None:
+    email = "board85@example.com"
+    seed_user(clean_auth_db, email, UserRole.ADMIN)
+    with make_client() as admin:
+        login(admin, email)
+        for lang, role, overview, queue, audit in (
+            ("vi", "Ban Quản lý", "Tổng quan làng nghề", "Điều phối đơn", "Nhật ký hệ thống"),
+            (
+                "en",
+                "Management Board",
+                "Village Overview",
+                "Order coordination",
+                "System audit log",
+            ),
+        ):
+            admin.cookies.set(LANG_COOKIE_NAME, lang)
+            for path, section in (
+                ("/quan-tri", overview),
+                ("/quan-tri/dieu-phoi", queue),
+                ("/quan-tri/nhat-ky", audit),
+            ):
+                html = admin.get(path).text
+                header = html.split("<header", 1)[1].split("</header>", 1)[0]
+                normalized = " ".join(header.split())
+                assert f"{role} · {section}" in normalized
+                assert f"{role} · {role}" not in normalized
 
 
 def test_admin_pages_and_audit_api_require_admin(
