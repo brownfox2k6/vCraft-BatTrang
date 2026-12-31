@@ -276,20 +276,94 @@
       "empty_body": "Các tác phẩm gốm thủ công của từng xưởng xác minh sẽ sớm xuất hiện tại đây. Bạn vẫn có thể xem toàn bộ danh mục hoặc gửi yêu cầu báo giá.",
       "empty_cta": "Mở trang Khám phá"
     },
-    "craft_pillars": {
-      "heading": "Hành trình từ đất sét đến mã QR minh bạch",
-      "lead": "Mỗi lô gốm tại Xã Bát Tràng đều được nghệ nhân ghi lại nhật ký chế tác theo từng công đoạn, đi kèm bản đồ xưởng mở cửa và báo giá đa hộ gia đình.",
-      "qr_steps": {
-        "wheel": "Nhào đất & Chuốt dáng",
-        "glazing": "Vẽ men lam thủ công",
-        "kiln": "Nung lò truyền thống",
-        "qr_ready": "Thành phẩm & Cấp mã QR"
-      },
-      "qr_descs": {
-        "wheel": "Đất sét phù sa sông Hồng được ủ luyện kỹ và chuốt dáng trực tiếp trên bàn xoay của nghệ nhân.",
-        "glazing": "Từng nét hoa văn sen, rồng được vẽ tay tỉ mỉ bằng bút lông tre và phủ lớp men cổ truyền.",
-        "kiln": "Gốm mộc vào lò nung nhiệt độ cao dưới sự canh lửa nghiêm ngặt để đạt độ bền và sắc men chuẩn.",
-        "qr_ready": "Kiểm định chất lượng từng lô gốm hoàn thiện và gắn mã QR minh bạch toàn bộ nhật ký sản xuất."
+    "glazes_section": {
+      "eyebrow": "Di sản sắc men",
+      "heading": "Ngũ Men Cổ Bát Tràng",
+      "lead": "Năm dòng men và chất đất tạo nên dấu ấn hàng trăm năm của Xã Bát Tràng, Thành phố Hà Nội. Chọn từng ô sắc men để khám phá khoáng vật tự nhiên, nhiệt độ nung và tác phẩm tương ứng.",
+      "radiogroup_aria": "Chọn dòng men cổ Bát Tràng",
+      "mineral_label": "Nguồn khoáng vật",
+      "temp_label": "Nhiệt độ nung",
+      "cta_filter": "Xem các tác phẩm dòng men này",
+      "items": {
+        "men_lam": {
+          "name": "Men Lam",
+          "era": "Từ thế kỷ XIV",
+          "mineral": "Oxit coban tự nhiên vẽ dưới men trắng ngà",
+          "temp": "~1.250–1.280°C",
+          "story": "Sắc xanh lam trầm lắng thấm sâu dưới lớp men bóng mượt là biểu tượng vượt thời gian của gốm Bát Tràng. Từng nét sen, mây, rồng được nghệ nhân vẽ tay bằng bút lông tre trước khi phủ men và vào lò lửa lớn."
+        },
+        "men_ran": {
+          "name": "Men Rạn",
+          "era": "Từ thế kỷ XVI",
+          "mineral": "Tro trấu, vôi tôi và đất sét cao lanh tạo vân rạn tự nhiên",
+          "temp": "~1.200–1.250°C",
+          "story": "Khi xương gốm và lớp men co ngót khác nhau lúc nguội lò, mạng vân rạn li ti hiện lên như tranh thủy mặc. Sau khi quét mực tàu hoặc trà đặc, từng đường rạn càng tôn lên vẻ cổ kính cho bình hút lộc và đồ thờ."
+        },
+        "men_ngoc": {
+          "name": "Men Ngọc",
+          "era": "Truyền thống lâu đời",
+          "mineral": "Khoáng sắt vi lượng trong môi trường nung khử",
+          "temp": "~1.280°C",
+          "story": "Ánh xanh lục dịu sâu tựa ngọc bích chỉ lộ diện khi nghệ nhân kiểm soát chặt ngọn lửa khử oxy trong suốt nhiều giờ. Lớp men dày, trong trẻo giúp họa tiết khắc chìm trên thân bình nổi khối nhẹ nhàng dưới ánh sáng."
+        },
+        "men_nau": {
+          "name": "Men Nâu",
+          "era": "Đặc trưng dân gian",
+          "mineral": "Oxit sắt vùng đất đỏ phối cùng đá vôi nghiền mịn",
+          "temp": "~1.200–1.250°C",
+          "story": "Màu nâu trầm ấm của gốm men nâu gắn liền với đời sống người Việt qua nhiều thế kỷ, từ thạp gốm hoa nâu thời Lý – Trần đến những bình trà mộc mạc. Bề mặt đầm tay, giàu sắc độ đất nung và rất bền màu theo thời gian."
+        },
+        "gom_moc": {
+          "name": "Gốm Mộc",
+          "era": "Nguyên bản sông Hồng",
+          "mineral": "Đất sét phù sa sông Hồng không tráng men",
+          "temp": "~1.180–1.220°C",
+          "story": "Không phủ men bóng, gốm mộc giữ trọn hơi thở chân thật của đất sét đỏ và bàn tay người thợ. Độ xốp tự nhiên cùng sắc ấm dịu giúp cốc trà, chậu cây và bình trưng bày mang vẻ đẹp tối giản, gần gũi."
+        }
+      }
+    },
+    "craft_process": {
+      "eyebrow": "Quy trình chế tác truyền thống",
+      "heading": "5 bước Đất hóa Tinh hoa",
+      "lead": "Mỗi lô gốm tại Xã Bát Tràng, Thành phố Hà Nội đều trải qua năm công đoạn thủ công trước khi được gắn mã QR minh bạch toàn bộ nhật ký chế tác.",
+      "step_counter": "Bước {step}/{total} · {subtitle}",
+      "trace_cta": "Xem mẫu nhật ký lô gốm QR",
+      "steps": {
+        "clay_prep": {
+          "title": "Chọn & luyện đất sét trắng",
+          "subtitle": "Sơ chế nguyên liệu",
+          "desc": "Đất sét phù sa sông Hồng được chọn lọc, ngâm ủ và đánh kỹ để loại bỏ tạp chất, tạo nên thớ đất dẻo mịn chịu lửa cao.",
+          "alt": "Các sản phẩm gốm mộc bằng đất sét sông Hồng xếp trên bàn gỗ trong xưởng gốm Xã Bát Tràng",
+          "caption": "Ủ và tạo phôi đất sét sông Hồng trong xưởng gia truyền"
+        },
+        "wheel_shaping": {
+          "title": "Chuốt bàn xoay tạo dáng",
+          "subtitle": "Tạo hình thủ công",
+          "desc": "Bàn tay nghệ nhân xoay đều trên bàn xoay truyền thống để kéo dáng bình, ấm chén cân đối và giữ độ dày thành gốm đồng đều.",
+          "alt": "Đôi tay nghệ nhân Xã Bát Tràng đang vuốt bình gốm trên bàn xoay truyền thống",
+          "caption": "Kỹ thuật chuốt tay định hình từng đường cong tác phẩm"
+        },
+        "hand_painting": {
+          "title": "Phơi mộc & vẽ họa tiết tay",
+          "subtitle": "Trang trí bút lông",
+          "desc": "Xương gốm phơi ráo tự nhiên được họa công tỉ mỉ từng nét sen, mây, rồng bằng bút lông tre và oxit màu khoáng.",
+          "alt": "Nghệ nhân Xã Bát Tràng vẽ tay họa tiết hoa sen xanh coban lên bình gốm bằng bút lông tre",
+          "caption": "Từng nét vẽ tay độc bản trước khi phủ lớp men bóng"
+        },
+        "traditional_glazing": {
+          "title": "Tráng men cổ truyền",
+          "subtitle": "Phủ sắc men làng nghề",
+          "desc": "Tác phẩm được nhúng hoặc xịt đều men lam, men rạn, men ngọc hay men nâu pha chế từ tro trấu, vôi tôi và khoáng chất tự nhiên.",
+          "alt": "Bàn xưởng với các chén men lam, bút lông tre và bình gốm phơi khô sẵn sàng tráng men",
+          "caption": "Chuẩn bị bài men khoáng và bộ bình mộc chờ tráng men"
+        },
+        "kiln_firing": {
+          "title": "Nung lò 1.250°C & gắn mã QR truy xuất",
+          "subtitle": "Hoàn thiện & minh bạch",
+          "desc": "Gốm vào lò nung nhiệt độ cao dưới sự canh lửa nghiêm ngặt, kiểm định chất lượng và gắn mã QR liên kết thẳng tới nhật ký lô sản xuất.",
+          "alt": "Bên trong lò gạch truyền thống tại Xã Bát Tràng với ánh lửa ấm và các bình gốm đang xếp lò",
+          "caption": "Canh lửa lò truyền thống và cấp mã QR cho từng lô xuất xưởng"
+        }
       }
     },
     "closing_cta": {
