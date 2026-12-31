@@ -87,6 +87,12 @@ _NON_BREAKING_PHRASES: dict[Lang, tuple[str, ...]] = {
         "tải lên",
         "thẩm định",
         "kích hoạt",
+        "Ngũ Men Cổ",
+        "Men Lam",
+        "Men Rạn",
+        "Men Ngọc",
+        "Men Nâu",
+        "Gốm Mộc",
     ),
     "en": (
         "vCraft Bát Tràng",
@@ -116,6 +122,11 @@ _NON_BREAKING_PHRASES: dict[Lang, tuple[str, ...]] = {
         "View on Map",
         "Workshop Ceramics",
         "Confirm Password",
+        "Cobalt Glaze",
+        "Crackle Glaze",
+        "Celadon Glaze",
+        "Brown Glaze",
+        "Raw Stoneware",
     ),
 }
 

@@ -3,8 +3,9 @@
  * 1. Full-bleed Hero cross-fade slideshow with pause-on-hover & reduced-motion support
  * 2. Horizontal scroll-snap carousel navigation buttons (workshops & products)
  * 3. Instant AJAX category filtering on "Featured Ceramics" via apiFetch
- * 4. Interactive 4-step QR traceability stage switcher
- * 5. Subtle one-shot scroll reveal via IntersectionObserver
+ * 4. Interactive "Ngũ Men Cổ Bát Tràng" glaze palette switcher (mouse + roving keyboard)
+ * 5. Interactive "5 bước Đất hóa Tinh hoa" sticky craft process switcher
+ * 6. Subtle one-shot scroll reveal via IntersectionObserver
  */
 
 import { apiFetch } from "./api.js";
@@ -364,33 +365,109 @@ function initCategoryFilter() {
   });
 }
 
-function initQrJourney() {
-  const root = document.querySelector("[data-qr-journey]");
+function initGlazeShowcase() {
+  const root = document.querySelector("[data-glaze-showcase]");
   if (!(root instanceof HTMLElement)) {
     return;
   }
 
-  const buttons = Array.from(root.querySelectorAll("[data-qr-step-btn]"));
-  const images = Array.from(root.querySelectorAll("[data-qr-step-img]"));
+  const tabs = Array.from(root.querySelectorAll("[data-glaze-tab]"));
+  const panels = Array.from(root.querySelectorAll("[data-glaze-panel]"));
+
+  if (tabs.length === 0 || panels.length === 0) {
+    return;
+  }
+
+  function selectGlaze(targetIndex, { moveFocus = false } = {}) {
+    const normalized = ((targetIndex % tabs.length) + tabs.length) % tabs.length;
+    const activeTab = tabs[normalized];
+    if (!(activeTab instanceof HTMLButtonElement)) {
+      return;
+    }
+    const activeCode = activeTab.dataset.glazeTab || "";
+
+    tabs.forEach((tab, idx) => {
+      if (!(tab instanceof HTMLButtonElement)) {
+        return;
+      }
+      const isSelected = idx === normalized;
+      tab.setAttribute("aria-checked", isSelected ? "true" : "false");
+      tab.tabIndex = isSelected ? 0 : -1;
+    });
+
+    panels.forEach((panel) => {
+      if (!(panel instanceof HTMLElement)) {
+        return;
+      }
+      panel.hidden = panel.dataset.glazePanel !== activeCode;
+    });
+
+    if (moveFocus) {
+      activeTab.focus();
+    }
+  }
+
+  tabs.forEach((tab, idx) => {
+    if (!(tab instanceof HTMLButtonElement)) {
+      return;
+    }
+    tab.addEventListener("click", () => selectGlaze(idx));
+    tab.addEventListener("keydown", (event) => {
+      let nextIdx = null;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        nextIdx = idx + 1;
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        nextIdx = idx - 1;
+      } else if (event.key === "Home") {
+        nextIdx = 0;
+      } else if (event.key === "End") {
+        nextIdx = tabs.length - 1;
+      }
+
+      if (nextIdx !== null) {
+        event.preventDefault();
+        selectGlaze(nextIdx, { moveFocus: true });
+      }
+    });
+  });
+
+  selectGlaze(0);
+}
+
+function initCraftProcess() {
+  const root = document.querySelector("[data-craft-process]");
+  if (!(root instanceof HTMLElement)) {
+    return;
+  }
+
+  const buttons = Array.from(root.querySelectorAll("[data-craft-step]"));
+  const images = Array.from(root.querySelectorAll("[data-craft-step-img]"));
+  const kickerEl = root.querySelector("[data-craft-caption-kicker]");
+  const captionEl = root.querySelector("[data-craft-caption-text]");
+
+  if (buttons.length === 0) {
+    return;
+  }
 
   function activateStep(stepIndex) {
+    const activeBtn = buttons[stepIndex];
     buttons.forEach((btn, idx) => {
       if (!(btn instanceof HTMLButtonElement)) {
         return;
       }
       const active = idx === stepIndex;
-      btn.setAttribute("aria-pressed", active ? "true" : "false");
-      btn.classList.toggle("border-cobalt/50", active);
+      if (active) {
+        btn.setAttribute("aria-current", "step");
+      } else {
+        btn.removeAttribute("aria-current");
+      }
+      btn.classList.toggle("border-cobalt/55", active);
       btn.classList.toggle("bg-surface", active);
       btn.classList.toggle("shadow-xs", active);
-      btn.classList.toggle("border-transparent", !active);
-      btn.classList.toggle("bg-transparent", !active);
+      btn.classList.toggle("border-clay-border/70", !active);
+      btn.classList.toggle("bg-surface/40", !active);
 
-      const desc = btn.querySelector("[data-qr-step-desc]");
-      if (desc instanceof HTMLElement) {
-        desc.hidden = !active;
-      }
-      const badge = btn.querySelector("[data-qr-step-num]");
+      const badge = btn.querySelector("[data-craft-step-num]");
       if (badge instanceof HTMLElement) {
         badge.classList.toggle("bg-cobalt-action", active);
         badge.classList.toggle("text-on-cobalt", active);
@@ -409,6 +486,15 @@ function initQrJourney() {
       img.classList.toggle("z-10", active);
       img.setAttribute("aria-hidden", active ? "false" : "true");
     });
+
+    if (activeBtn instanceof HTMLButtonElement) {
+      if (kickerEl instanceof HTMLElement) {
+        kickerEl.textContent = activeBtn.dataset.stepKicker || "";
+      }
+      if (captionEl instanceof HTMLElement) {
+        captionEl.textContent = activeBtn.dataset.stepCaption || "";
+      }
+    }
   }
 
   buttons.forEach((btn, idx) => {
@@ -446,5 +532,6 @@ function initScrollReveal() {
 initHeroSlideshow();
 initCarousels();
 initCategoryFilter();
-initQrJourney();
+initGlazeShowcase();
+initCraftProcess();
 initScrollReveal();

@@ -276,20 +276,94 @@
       "empty_body": "Handcrafted pieces from verified family workshops will appear here as they are published. You can still browse the catalog or request a quote.",
       "empty_cta": "Open Ceramic Catalog"
     },
-    "craft_pillars": {
-      "heading": "From River Clay to Transparent QR Traceability",
-      "lead": "Every firing batch in Bát Tràng Commune is documented step by step by the artisan, paired with live workshop visiting status and multi-workshop wholesale quotes.",
-      "qr_steps": {
-        "wheel": "Clay Prep & Wheel Shaping",
-        "glazing": "Hand-Painted Cobalt Glaze",
-        "kiln": "Traditional Kiln Firing",
-        "qr_ready": "Finished Pieces & QR Code"
-      },
-      "qr_descs": {
-        "wheel": "Red River clay is carefully refined and shaped by hand on the artisan's pottery wheel.",
-        "glazing": "Lotus and dragon motifs are hand-brushed in cobalt oxide before traditional glazing.",
-        "kiln": "Greenware enters the brick kiln under careful temperature control for luminous glaze depth.",
-        "qr_ready": "Each firing batch is inspected and issued a QR code linking visitors to its complete craft log."
+    "glazes_section": {
+      "eyebrow": "Heritage Glaze Palette",
+      "heading": "Five Heritage Glazes of Bát Tràng",
+      "lead": "Five signature glazes and clay bodies define centuries of ceramic making in Bát Tràng Commune, Hanoi. Select a swatch to explore its natural minerals, firing temperature, and matching works.",
+      "radiogroup_aria": "Choose a heritage Bát Tràng glaze",
+      "mineral_label": "Mineral Origin",
+      "temp_label": "Firing Temp",
+      "cta_filter": "View ceramics with this glaze",
+      "items": {
+        "men_lam": {
+          "name": "Cobalt Glaze",
+          "era": "Since the 14th century",
+          "mineral": "Natural cobalt oxide painted beneath clear ivory glaze",
+          "temp": "~1,250–1,280°C",
+          "story": "Deep cobalt blue sealed under a luminous clear glaze is the enduring signature of Bát Tràng. Every lotus, cloud, and dragon motif is hand-brushed with bamboo brushes before entering the high-fire kiln."
+        },
+        "men_ran": {
+          "name": "Crackle Glaze",
+          "era": "Since the 16th century",
+          "mineral": "Rice-husk ash, slaked lime, and kaolin clay",
+          "temp": "~1,200–1,250°C",
+          "story": "Controlled thermal contraction between the clay body and glaze forms a delicate web of natural crackles as the kiln cools. Brushed with ink or tea patina, each network gives vases and altar vessels timeless character."
+        },
+        "men_ngoc": {
+          "name": "Celadon Glaze",
+          "era": "Centuries-old craft",
+          "mineral": "Trace iron minerals fired in a reduction atmosphere",
+          "temp": "~1,280°C",
+          "story": "This tranquil jade-green sheen emerges only through hours of precise oxygen-reduced firing. Its thick translucent layer pools into carved relief lines, revealing gentle tonal depth under natural light."
+        },
+        "men_nau": {
+          "name": "Brown Glaze",
+          "era": "Folk heritage glaze",
+          "mineral": "Red-earth iron oxide blended with ground limestone",
+          "temp": "~1,200–1,250°C",
+          "story": "Warm earthy brown connects centuries of Vietnamese daily life, echoing classic Lý–Trần iron-brown jars in modern tea sets and vessels. Dense, tactile, and richly toned, it ages gracefully in use."
+        },
+        "gom_moc": {
+          "name": "Raw Stoneware",
+          "era": "Red River original",
+          "mineral": "Unglazed Red River alluvial clay",
+          "temp": "~1,180–1,220°C",
+          "story": "Left intentionally unglazed, raw stoneware honors the pure texture of Red River clay and the artisan's wheel. Subtle warmth and organic breathability lend mugs, planters, and vessels a calm, tactile presence."
+        }
+      }
+    },
+    "craft_process": {
+      "eyebrow": "Traditional Craftsmanship",
+      "heading": "5 Steps from Clay to Masterpiece",
+      "lead": "Every firing batch in Bát Tràng Commune, Hanoi passes through five hands-on stages before receiving a QR code linking visitors to its complete craft log.",
+      "step_counter": "Step {step}/{total} · {subtitle}",
+      "trace_cta": "Inspect a sample QR batch log",
+      "steps": {
+        "clay_prep": {
+          "title": "Select & refine white clay",
+          "subtitle": "Raw clay preparation",
+          "desc": "Red River alluvial clay is carefully sorted, soaked, and wedged to remove impurities, yielding a supple body built for high-fire kilns.",
+          "alt": "Raw Red River clay vessels resting on wooden tables inside a heritage Bát Tràng Commune pottery workshop",
+          "caption": "Conditioning Red River clay inside a family workshop"
+        },
+        "wheel_shaping": {
+          "title": "Hand-throwing on the wheel",
+          "subtitle": "Form shaping",
+          "desc": "Master artisans pull and balance each vase or teapot on a spinning wheel to achieve crisp silhouettes and uniform wall thickness.",
+          "alt": "A Bát Tràng Commune artisan shaping raw clay into a vase on a traditional pottery wheel",
+          "caption": "Wheel throwing defines each vessel's balanced profile"
+        },
+        "hand_painting": {
+          "title": "Greenware drying & hand-painting",
+          "subtitle": "Brushwork decoration",
+          "desc": "Once air-dried to leather hardness, vessels receive hand-brushed lotus, cloud, and dragon motifs in natural mineral pigments.",
+          "alt": "A Bát Tràng Commune artisan hand-painting cobalt-blue lotus motifs with a bamboo brush",
+          "caption": "Freehand mineral brushwork before the clear glaze coat"
+        },
+        "traditional_glazing": {
+          "title": "Traditional glazing",
+          "subtitle": "Heritage glaze dip",
+          "desc": "Pieces are dipped or brushed with cobalt, crackle, celadon, or brown glazes blended from rice-husk ash, lime, and local earth minerals.",
+          "alt": "A workshop bench displaying cobalt glaze bowls, bamboo brushes, and dried white ceramic vessels ready for glazing",
+          "caption": "Natural mineral glaze bowls prepared beside dried greenware"
+        },
+        "kiln_firing": {
+          "title": "Kiln firing at 1,250°C & QR traceability",
+          "subtitle": "Firing & verification",
+          "desc": "Vessels enter the kiln under careful temperature control, pass quality inspection, and receive a batch QR code linking to their recorded provenance.",
+          "alt": "Inside a heritage brick kiln in Bát Tràng Commune glowing warmly beside stacked ceramic jars and vases",
+          "caption": "High-temperature firing followed by batch QR certification"
+        }
       }
     },
     "closing_cta": {

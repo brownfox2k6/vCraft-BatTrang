@@ -1,5 +1,7 @@
 """Integration tests for the public Bát Tràng exhibition homepage `/` (Issue #21)."""
 
+import html as html_lib
+import re
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -20,11 +22,26 @@ from tests.conftest import ClientFactory
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 HERO_IMG_DIR = PROJECT_ROOT / "app" / "static" / "img"
+CRAFT_IMG_DIR = HERO_IMG_DIR / "craft"
 HERO_WEBP_FILENAMES = (
     "hero-battrang.webp",
     "hero-glazing.webp",
     "hero-kiln.webp",
     "hero-gallery.webp",
+)
+CRAFT_WEBP_FILENAMES = (
+    "01-clay-prep.webp",
+    "02-wheel-shaping.webp",
+    "03-hand-painting.webp",
+    "04-traditional-glazing.webp",
+    "05-kiln-firing-qr.webp",
+)
+HERITAGE_GLAZE_CODES = (
+    GlazeType.MEN_LAM.value,
+    GlazeType.MEN_RAN.value,
+    GlazeType.MEN_NGOC.value,
+    GlazeType.MEN_NAU.value,
+    GlazeType.GOM_MOC.value,
 )
 
 
@@ -94,7 +111,8 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
         assert "Xã\u00a0Bát\u00a0Tràng" in html_vi
         assert "Gia Lâm" not in html_vi
         assert "Thôn Bát Tràng" not in html_vi
-        assert "data-qr-journey" in html_vi
+        assert 'id="quy-trinh"' in html_vi
+        assert "data-craft-process" in html_vi
         assert "/static/js/home_exhibition.js" in html_vi
         for path in (
             "/kham-pha",
@@ -103,13 +121,33 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
             "/ban-do",
             "/xuong",
             "/yeu-cau-bao-gia/tao",
+            "/lo-gom/BT-026",
         ):
             assert f'href="{path}"' in html_vi
-        # Always-visible craft pillars & QR batch lifecycle steps + empty-DB fallback copy
+        # Always-visible craft pillars & 5-step craft process + empty-DB fallback copy
         assert "Truy xuất lô\u00a0gốm\u00a0QR" in html_vi
         assert "Bình hoa" in html_vi
         assert "Danh bạ xưởng\u00a0gốm Bát\u00a0Tràng đang được cập\u00a0nhật" in html_vi
         assert "Bộ sưu tập tác\u00a0phẩm đang được trưng bày\xa0dần" in html_vi
+
+        craft_section_vi = _extract_section(html_vi, "quy-trinh")
+        craft_plain_vi = _normalize_ws(craft_section_vi)
+        assert "5 bước Đất hóa Tinh hoa" in craft_plain_vi
+        assert "01/05" in craft_plain_vi
+        assert "Gia Lâm" not in craft_plain_vi
+        assert "Thôn Bát Tràng" not in craft_plain_vi
+        for filename in CRAFT_WEBP_FILENAMES:
+            assert f"/static/img/craft/{filename}" in craft_section_vi
+        for step_idx in range(5):
+            step_match = re.search(
+                rf"<button\b[^>]*data-craft-step=\"{step_idx}\"[^>]*>",
+                craft_section_vi,
+            )
+            assert step_match is not None, f"Missing craft step button {step_idx}"
+            if step_idx == 0:
+                assert 'aria-current="step"' in step_match.group(0)
+            else:
+                assert "aria-current" not in step_match.group(0)
 
         anon.cookies.set(LANG_COOKIE_NAME, "en")
         en_resp = anon.get("/")
@@ -126,7 +164,13 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
         assert "Meet the\u00a0Artisans" in html_en
         assert "Tea Sets" in html_en
         assert "Vases" in html_en
-        assert "Traditional Kiln Firing" in html_en
+        craft_section_en = _extract_section(html_en, "quy-trinh")
+        craft_plain_en = _normalize_ws(craft_section_en)
+        assert "5 Steps from Clay to Masterpiece" in craft_plain_en
+        assert "01/05" in craft_plain_en
+        assert "Select & refine white clay" in craft_plain_en
+        assert "Kiln firing at 1,250°C & QR traceability" in craft_plain_en
+        assert 'href="/lo-gom/BT-026"' in craft_section_en
         assert "Verified\u00a0workshop directory is being\u00a0curated" in html_en
         assert "Featured ceramic works are arriving\u00a0soon" in html_en
 
@@ -455,3 +499,83 @@ def test_homepage_displays_verified_workshops_and_featured_products_without_leak
         cat_items = cat_api.json()["data"]
         assert len(cat_items) == 8
         assert all(item["category_slug"] == "binh-hoa" for item in cat_items)
+
+
+def _normalize_ws(text: str) -> str:
+    return re.sub(r"\s+", " ", html_lib.unescape(text).replace("\u00a0", " ")).strip()
+
+
+def _extract_section(html: str, section_id: str) -> str:
+    return html.split(f'id="{section_id}"', 1)[1].split("</section>", 1)[0]
+
+
+def test_homepage_glaze_showcase_and_craft_assets(make_client: ClientFactory) -> None:
+    for filename in CRAFT_WEBP_FILENAMES:
+        img_path = CRAFT_IMG_DIR / filename
+        assert img_path.is_file(), f"Expected craft WebP at {img_path}"
+        with Image.open(img_path) as craft_img:
+            assert craft_img.format == "WEBP"
+            assert craft_img.width >= 800
+            assert craft_img.height >= 500
+
+    with make_client() as anon:
+        for filename in CRAFT_WEBP_FILENAMES:
+            asset_resp = anon.get(f"/static/img/craft/{filename}")
+            assert asset_resp.status_code == 200
+
+        vi_resp = anon.get("/")
+        assert vi_resp.status_code == 200
+        vary_values = [v.strip().lower() for v in vi_resp.headers.get("vary", "").split(",") if v]
+        assert "cookie" in vary_values
+        html_vi = vi_resp.text
+
+        assert 'id="ngu-men"' in html_vi
+        assert "data-glaze-showcase" in html_vi
+        assert 'role="radiogroup"' in html_vi
+        glaze_section_vi = _extract_section(html_vi, "ngu-men")
+        glaze_plain_vi = _normalize_ws(glaze_section_vi)
+
+        assert "Ngũ Men Cổ Bát Tràng" in glaze_plain_vi
+        for label in ("Men Lam", "Men Rạn", "Men Ngọc", "Men Nâu", "Gốm Mộc"):
+            assert label in glaze_plain_vi
+        assert "Gia Lâm" not in glaze_plain_vi
+        assert "Thôn Bát Tràng" not in glaze_plain_vi
+
+        for idx, code in enumerate(HERITAGE_GLAZE_CODES):
+            tab_match = re.search(
+                rf"<button\b[^>]*data-glaze-tab=\"{code}\"[^>]*>", glaze_section_vi
+            )
+            assert tab_match is not None, f"Missing glaze tab for {code}"
+            tab_tag = tab_match.group(0)
+            assert 'role="radio"' in tab_tag
+            assert f'aria-checked="{"true" if idx == 0 else "false"}"' in tab_tag
+            assert f'tabindex="{"0" if idx == 0 else "-1"}"' in tab_tag
+
+            panel_match = re.search(
+                rf"<div\b[^>]*data-glaze-panel=\"{code}\"[^>]*>",
+                glaze_section_vi,
+            )
+            assert panel_match is not None, f"Missing glaze panel for {code}"
+            panel_tag = panel_match.group(0)
+            if idx == 0:
+                assert "hidden" not in panel_tag
+            else:
+                assert re.search(r"\bhidden\b", panel_tag) is not None
+            assert f'href="/kham-pha?glaze={code}"' in glaze_section_vi
+
+        anon.cookies.set(LANG_COOKIE_NAME, "en")
+        en_resp = anon.get("/")
+        assert en_resp.status_code == 200
+        glaze_section_en = _extract_section(en_resp.text, "ngu-men")
+        glaze_plain_en = _normalize_ws(glaze_section_en)
+        assert "Five Heritage Glazes" in glaze_plain_en
+        for label in (
+            "Cobalt Glaze",
+            "Crackle Glaze",
+            "Celadon Glaze",
+            "Brown Glaze",
+            "Raw Stoneware",
+        ):
+            assert label in glaze_plain_en
+        for code in HERITAGE_GLAZE_CODES:
+            assert f'href="/kham-pha?glaze={code}"' in glaze_section_en

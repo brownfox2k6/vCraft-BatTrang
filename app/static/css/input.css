@@ -26,6 +26,23 @@
   --color-clay-border: #E5D9C8;
   --color-qr-plate: #FFFFFF;
 
+  /* Heritage glaze swatch tokens (Light) */
+  --color-glaze-men-lam: #1B4973;
+  --color-glaze-men-lam-ink: #FFFFFF;
+  --color-glaze-men-lam-border: #143859;
+  --color-glaze-men-ran: #EFE6D5;
+  --color-glaze-men-ran-ink: #261E16;
+  --color-glaze-men-ran-border: #D2C3AA;
+  --color-glaze-men-ngoc: #2A5F50;
+  --color-glaze-men-ngoc-ink: #F7FBF9;
+  --color-glaze-men-ngoc-border: #1F4A3E;
+  --color-glaze-men-nau: #5C321A;
+  --color-glaze-men-nau-ink: #FDF8F3;
+  --color-glaze-men-nau-border: #442412;
+  --color-glaze-gom-moc: #944324;
+  --color-glaze-gom-moc-ink: #FFFDF9;
+  --color-glaze-gom-moc-border: #74331A;
+
   /* Vietnamese-ready display and body fonts */
   --font-display: "Lora", Georgia, "Times New Roman", serif;
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -62,6 +79,23 @@
     --color-ink: #F4EFE6;
     --color-ink-muted: #BFB4A6;
     --color-clay-border: #3B332A;
+
+    /* Heritage glaze swatch tokens (Dark) */
+    --color-glaze-men-lam: #1C4B78;
+    --color-glaze-men-lam-ink: #FFFFFF;
+    --color-glaze-men-lam-border: #3B73A8;
+    --color-glaze-men-ran: #D9CCB6;
+    --color-glaze-men-ran-ink: #1F1812;
+    --color-glaze-men-ran-border: #B9A78B;
+    --color-glaze-men-ngoc: #245446;
+    --color-glaze-men-ngoc-ink: #F7FBF9;
+    --color-glaze-men-ngoc-border: #428571;
+    --color-glaze-men-nau: #6A3B20;
+    --color-glaze-men-nau-ink: #FDF8F3;
+    --color-glaze-men-nau-border: #965936;
+    --color-glaze-gom-moc: #883D20;
+    --color-glaze-gom-moc-ink: #FFFDF9;
+    --color-glaze-gom-moc-border: #B55E3D;
   }
 
   body {
@@ -276,6 +310,141 @@
       opacity: 1;
       transform: none;
       transition: none;
+    }
+  }
+
+  /* Heritage glaze showcase ("Ngũ Men Cổ Bát Tràng") */
+  .vcraft-glaze-token {
+    --glaze-bg: var(--color-glaze-men-lam);
+    --glaze-ink: var(--color-glaze-men-lam-ink);
+    --glaze-border: var(--color-glaze-men-lam-border);
+    background-color: var(--glaze-bg);
+    color: var(--glaze-ink);
+    border: 1px solid var(--glaze-border);
+  }
+
+  .vcraft-glaze-token[data-glaze-code="men_ran"] {
+    --glaze-bg: var(--color-glaze-men-ran);
+    --glaze-ink: var(--color-glaze-men-ran-ink);
+    --glaze-border: var(--color-glaze-men-ran-border);
+  }
+
+  .vcraft-glaze-token[data-glaze-code="men_ngoc"] {
+    --glaze-bg: var(--color-glaze-men-ngoc);
+    --glaze-ink: var(--color-glaze-men-ngoc-ink);
+    --glaze-border: var(--color-glaze-men-ngoc-border);
+  }
+
+  .vcraft-glaze-token[data-glaze-code="men_nau"] {
+    --glaze-bg: var(--color-glaze-men-nau);
+    --glaze-ink: var(--color-glaze-men-nau-ink);
+    --glaze-border: var(--color-glaze-men-nau-border);
+  }
+
+  .vcraft-glaze-token[data-glaze-code="gom_moc"] {
+    --glaze-bg: var(--color-glaze-gom-moc);
+    --glaze-ink: var(--color-glaze-gom-moc-ink);
+    --glaze-border: var(--color-glaze-gom-moc-border);
+  }
+
+  .vcraft-glaze-token[data-glaze-code="men_ran"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: currentColor;
+    opacity: 0.14;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M0 24 22 30 40 12 68 20 96 8M22 30 30 58 10 82M40 12 52 44 82 54 96 42M30 58 58 66 74 96M52 44 58 66M0 64 30 58M68 20 82 54' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M0 24 22 30 40 12 68 20 96 8M22 30 30 58 10 82M40 12 52 44 82 54 96 42M30 58 58 66 74 96M52 44 58 66M0 64 30 58M68 20 82 54' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E");
+    -webkit-mask-size: 96px 96px;
+    mask-size: 96px 96px;
+  }
+
+  .vcraft-glaze-tile {
+    position: relative;
+    overflow: hidden;
+    background-image: radial-gradient(
+      115% 85% at 18% 8%,
+      color-mix(in srgb, var(--color-on-cobalt) 18%, transparent),
+      transparent 55%
+    );
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+  }
+
+  .vcraft-glaze-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--color-backdrop) 32%, transparent);
+  }
+
+  .vcraft-glaze-tile:focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
+  }
+
+  .vcraft-glaze-tile[aria-checked="true"] {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 2px var(--color-cream-deep),
+      0 0 0 4px var(--color-cobalt),
+      0 14px 28px -14px color-mix(in srgb, var(--color-backdrop) 38%, transparent);
+  }
+
+  .vcraft-glaze-tile-meta {
+    color: color-mix(in srgb, var(--glaze-ink) 86%, transparent);
+  }
+
+  .vcraft-glaze-check {
+    opacity: 0;
+    transform: scale(0.8);
+    background-color: color-mix(in srgb, var(--glaze-ink) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--glaze-ink) 40%, transparent);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .vcraft-glaze-tile[aria-checked="true"] .vcraft-glaze-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .vcraft-glaze-swatch-lg {
+    position: relative;
+    overflow: hidden;
+    background-image: radial-gradient(
+      110% 80% at 22% 12%,
+      color-mix(in srgb, var(--color-on-cobalt) 22%, transparent),
+      transparent 58%
+    );
+    box-shadow: inset 0 -18px 34px -22px color-mix(in srgb, var(--color-backdrop) 32%, transparent);
+  }
+
+  @keyframes vcraft-glaze-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-glaze-panel]:not([hidden]) {
+      animation: vcraft-glaze-panel-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vcraft-glaze-tile,
+    .vcraft-glaze-tile:hover,
+    .vcraft-glaze-tile[aria-checked="true"] {
+      transform: none;
+      transition: box-shadow 120ms ease, border-color 120ms ease;
+    }
+
+    .vcraft-glaze-check {
+      transform: none;
+      transition: opacity 120ms ease;
     }
   }
 }

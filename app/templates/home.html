@@ -418,72 +418,244 @@
   </div>
 </section>
 
+{% set heritage_glazes = [
+  "men_lam",
+  "men_ran",
+  "men_ngoc",
+  "men_nau",
+  "gom_moc",
+] %}
 <section
+  id="ngu-men"
   data-reveal
-  data-qr-journey
+  data-glaze-showcase
   class="border-t border-clay-border/80 bg-cream-deep/75 py-14 sm:py-18 lg:py-20"
 >
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-      <div class="lg:col-span-6">
-        <div class="relative aspect-[4/3] overflow-hidden rounded-2xl border border-clay-border/90 bg-backdrop shadow-xl shadow-cobalt/10 dark:shadow-backdrop/60">
-          {% for slide in hero_slides %}
+    <div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="space-y-2">
+        <p class="eyebrow">{{ t("home.glazes_section.eyebrow") }}</p>
+        <h2 class="font-display text-[length:var(--text-fluid-h2)] font-bold tracking-tight text-ink">
+          {{ t("home.glazes_section.heading") }}
+        </h2>
+      </div>
+      <p class="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        {{ t("home.glazes_section.lead") }}
+      </p>
+    </div>
+
+    <div
+      role="radiogroup"
+      aria-label="{{ t('home.glazes_section.radiogroup_aria') }}"
+      class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5"
+    >
+      {% for glaze_code in heritage_glazes %}
+        <button
+          type="button"
+          role="radio"
+          aria-checked="{{ 'true' if loop.first else 'false' }}"
+          data-glaze-tab="{{ glaze_code }}"
+          data-glaze-code="{{ glaze_code }}"
+          tabindex="{{ '0' if loop.first else '-1' }}"
+          class="vcraft-glaze-token vcraft-glaze-tile flex min-h-[124px] cursor-pointer flex-col justify-between rounded-2xl p-4 text-left sm:min-h-[138px] {{ 'col-span-2 sm:col-span-1' if loop.last else '' }}"
+        >
+          <span class="relative z-10 flex w-full items-center justify-between gap-2">
+            <span class="vcraft-glaze-tile-meta font-mono text-xs font-semibold tracking-wider">
+              {{ "%02d"|format(loop.index) }}
+            </span>
+            <span
+              class="vcraft-glaze-check inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+              aria-hidden="true"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42-.003L3.29 9.21a1 1 0 1 1 1.42-1.408l4.042 4.075 6.538-6.582a1 1 0 0 1 1.414-.005Z" clip-rule="evenodd" />
+              </svg>
+            </span>
+          </span>
+
+          <span class="relative z-10 mt-5 block space-y-1">
+            <span class="block font-display text-lg font-bold leading-tight">
+              {{ t("home.glazes_section.items." ~ glaze_code ~ ".name") }}
+            </span>
+            <span class="vcraft-glaze-tile-meta block text-xs font-medium">
+              {{ t("home.glazes_section.items." ~ glaze_code ~ ".temp") }}
+            </span>
+          </span>
+        </button>
+      {% endfor %}
+    </div>
+
+    <div class="surface-card mt-5 p-4 sm:p-7" aria-live="polite">
+      {% for glaze_code in heritage_glazes %}
+        <div
+          data-glaze-panel="{{ glaze_code }}"
+          {% if not loop.first %}hidden{% endif %}
+          class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
+        >
+          <div
+            data-glaze-code="{{ glaze_code }}"
+            aria-hidden="true"
+            class="vcraft-glaze-token vcraft-glaze-swatch-lg flex h-28 w-full shrink-0 flex-col justify-between rounded-2xl p-4 sm:h-36 sm:w-36 lg:h-40 lg:w-40"
+          >
+            <span class="vcraft-glaze-tile-meta relative z-10 font-mono text-xs font-semibold tracking-wider">
+              {{ "%02d"|format(loop.index) }} / {{ "%02d"|format(heritage_glazes|length) }}
+            </span>
+            <span class="relative z-10 space-y-0.5">
+              <span class="block font-display text-base font-bold leading-tight sm:text-lg">
+                {{ t("home.glazes_section.items." ~ glaze_code ~ ".name") }}
+              </span>
+              <span class="vcraft-glaze-tile-meta block text-xs font-medium">
+                {{ t("home.glazes_section.items." ~ glaze_code ~ ".temp") }}
+              </span>
+            </span>
+          </div>
+
+          <div class="min-w-0 flex-1 space-y-3.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h3 class="font-display text-xl font-bold text-ink sm:text-2xl">
+                {{ t("home.glazes_section.items." ~ glaze_code ~ ".name") }}
+              </h3>
+              <span class="inline-flex shrink-0 items-center rounded-full bg-cobalt-soft px-3 py-1 text-xs font-semibold text-cobalt">
+                {{ t("home.glazes_section.items." ~ glaze_code ~ ".era") }}
+              </span>
+            </div>
+
+            <dl class="grid grid-cols-1 gap-3 border-y border-clay-border/75 py-3 text-xs sm:grid-cols-2 sm:text-sm">
+              <div class="space-y-0.5">
+                <dt class="font-semibold uppercase tracking-[0.14em] text-terracotta text-[11px]">
+                  {{ t("home.glazes_section.mineral_label") }}
+                </dt>
+                <dd class="font-medium text-ink">
+                  {{ t("home.glazes_section.items." ~ glaze_code ~ ".mineral") }}
+                </dd>
+              </div>
+              <div class="space-y-0.5">
+                <dt class="font-semibold uppercase tracking-[0.14em] text-terracotta text-[11px]">
+                  {{ t("home.glazes_section.temp_label") }}
+                </dt>
+                <dd class="font-medium text-ink">
+                  {{ t("home.glazes_section.items." ~ glaze_code ~ ".temp") }}
+                </dd>
+              </div>
+            </dl>
+
+            <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
+              {{ t("home.glazes_section.items." ~ glaze_code ~ ".story") }}
+            </p>
+
+            <div class="pt-1">
+              <a
+                href="/kham-pha?glaze={{ glaze_code }}"
+                class="btn-secondary max-w-full justify-center whitespace-normal text-center sm:whitespace-nowrap"
+              >
+                <span>{{ t("home.glazes_section.cta_filter") }}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% set craft_steps = [
+  ("clay_prep", "/static/img/craft/01-clay-prep.webp", 1200, 900),
+  ("wheel_shaping", "/static/img/craft/02-wheel-shaping.webp", 1400, 939),
+  ("hand_painting", "/static/img/craft/03-hand-painting.webp", 1400, 939),
+  ("traditional_glazing", "/static/img/craft/04-traditional-glazing.webp", 1280, 800),
+  ("kiln_firing", "/static/img/craft/05-kiln-firing-qr.webp", 1400, 939),
+] %}
+{% set craft_total = "%02d"|format(craft_steps|length) %}
+<section
+  id="quy-trinh"
+  data-reveal
+  data-craft-process
+  class="border-t border-clay-border/80 bg-cream py-14 sm:py-18 lg:py-20"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="space-y-2">
+        <p class="eyebrow">{{ t("home.craft_process.eyebrow") }}</p>
+        <h2 class="font-display text-[length:var(--text-fluid-h2)] font-bold tracking-tight text-ink">
+          {{ t("home.craft_process.heading") }}
+        </h2>
+      </div>
+      <p class="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        {{ t("home.craft_process.lead") }}
+      </p>
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">
+      <div class="lg:sticky lg:top-24">
+        <figure class="relative aspect-[4/3] overflow-hidden rounded-2xl border border-clay-border bg-cream-deep shadow-xl shadow-cobalt/10 dark:shadow-backdrop/60">
+          {% for step_key, step_img, step_w, step_h in craft_steps %}
             <img
-              data-qr-step-img="{{ loop.index0 }}"
-              src="{{ slide.src }}"
-              alt="{{ slide.alt }}"
-              width="1400"
-              height="939"
+              data-craft-step-img="{{ loop.index0 }}"
+              src="{{ static_url(step_img) }}"
+              alt="{{ t('home.craft_process.steps.' ~ step_key ~ '.alt') }}"
+              width="{{ step_w }}"
+              height="{{ step_h }}"
               loading="lazy"
               decoding="async"
-              aria-hidden="{{ 'false' if slide.is_first else 'true' }}"
-              class="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 {{ 'opacity-100 z-10' if slide.is_first else 'opacity-0' }}"
+              aria-hidden="{{ 'false' if loop.first else 'true' }}"
+              class="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 motion-reduce:transition-none {{ 'opacity-100 z-10' if loop.first else 'opacity-0' }}"
             >
           {% endfor %}
-        </div>
+          {% set first_step_key = craft_steps[0][0] %}
+          <figcaption class="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-backdrop/95 via-backdrop/70 to-transparent px-4 pb-4 pt-14 text-on-cobalt sm:px-6 sm:pb-5">
+            <p data-craft-caption-kicker class="font-mono text-xs font-semibold tracking-wider text-on-cobalt/90">
+              {{ t("home.craft_process.step_counter", step="01", total=craft_total, subtitle=t('home.craft_process.steps.' ~ first_step_key ~ '.subtitle')) }}
+            </p>
+            <p data-craft-caption-text class="mt-1 text-sm font-medium leading-snug text-on-cobalt sm:text-base">
+              {{ t('home.craft_process.steps.' ~ first_step_key ~ '.caption') }}
+            </p>
+          </figcaption>
+        </figure>
       </div>
 
-      <div class="space-y-6 lg:col-span-6">
-        <div class="space-y-2.5">
-          <h2 class="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            {{ t("home.craft_pillars.heading") }}
-          </h2>
-          <p class="text-sm leading-relaxed text-ink-muted sm:text-base">
-            {{ t("home.craft_pillars.lead") }}
-          </p>
-        </div>
-
-        <ol class="space-y-2">
-          {% set qr_steps = [
-            ("01", t("home.craft_pillars.qr_steps.wheel"), t("home.craft_pillars.qr_descs.wheel")),
-            ("02", t("home.craft_pillars.qr_steps.glazing"), t("home.craft_pillars.qr_descs.glazing")),
-            ("03", t("home.craft_pillars.qr_steps.kiln"), t("home.craft_pillars.qr_descs.kiln")),
-            ("04", t("home.craft_pillars.qr_steps.qr_ready"), t("home.craft_pillars.qr_descs.qr_ready")),
-          ] %}
-          {% for step_num, step_label, step_desc in qr_steps %}
+      <div class="space-y-5">
+        <ol class="space-y-2.5">
+          {% for step_key, _step_img, _step_w, _step_h in craft_steps %}
+            {% set step_num = "%02d"|format(loop.index) %}
             <li>
               <button
                 type="button"
-                data-qr-step-btn="{{ loop.index0 }}"
-                aria-pressed="{{ 'true' if loop.first else 'false' }}"
-                class="flex w-full cursor-pointer items-start gap-3.5 rounded-xl border p-3.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt {{ 'border-cobalt/50 bg-surface shadow-xs' if loop.first else 'border-transparent bg-transparent hover:bg-surface/60' }}"
+                data-craft-step="{{ loop.index0 }}"
+                data-step-kicker="{{ t('home.craft_process.step_counter', step=step_num, total=craft_total, subtitle=t('home.craft_process.steps.' ~ step_key ~ '.subtitle')) }}"
+                data-step-caption="{{ t('home.craft_process.steps.' ~ step_key ~ '.caption') }}"
+                {% if loop.first %}aria-current="step"{% endif %}
+                class="flex w-full cursor-pointer items-start gap-3.5 rounded-xl border p-3.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt sm:p-4 {{ 'border-cobalt/55 bg-surface shadow-xs' if loop.first else 'border-clay-border/70 bg-surface/40 hover:border-cobalt/35 hover:bg-surface/85' }}"
               >
                 <span
-                  data-qr-step-num
-                  class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold transition-colors {{ 'bg-cobalt-action text-on-cobalt' if loop.first else 'bg-cobalt-soft text-cobalt' }}"
+                  data-craft-step-num
+                  class="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors {{ 'bg-cobalt-action text-on-cobalt' if loop.first else 'bg-cobalt-soft text-cobalt' }}"
                 >
                   {{ step_num }}
                 </span>
                 <span class="min-w-0 flex-1 space-y-1">
-                  <span class="block font-display text-sm font-bold text-ink sm:text-base">{{ step_label }}</span>
-                  <span data-qr-step-desc {% if not loop.first %}hidden{% endif %} class="block text-xs leading-relaxed text-ink-muted sm:text-sm">
-                    {{ step_desc }}
+                  <span class="block font-display text-sm font-bold leading-snug text-ink sm:text-base">
+                    {{ t('home.craft_process.steps.' ~ step_key ~ '.title') }}
+                  </span>
+                  <span class="block text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {{ t('home.craft_process.steps.' ~ step_key ~ '.desc') }}
                   </span>
                 </span>
               </button>
             </li>
           {% endfor %}
         </ol>
+
+        <div class="pt-1">
+          {# Once issue #96 (/truy-xuat) merges, point this link to /truy-xuat #}
+          <a
+            href="/lo-gom/BT-026"
+            class="btn-secondary max-w-full justify-center whitespace-normal text-center sm:whitespace-nowrap"
+          >
+            <span>{{ t("home.craft_process.trace_cta") }}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
       </div>
     </div>
 
