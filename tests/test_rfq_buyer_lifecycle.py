@@ -1,5 +1,6 @@
 """Buyer RFQ lifecycle through the public HTTP interfaces."""
 
+import re
 from io import BytesIO
 from pathlib import Path
 
@@ -249,3 +250,46 @@ def test_cancel_state_boundaries_and_audit(make_client: ClientFactory, clean_aut
         logs = buyer.get("/api/admin/audit-logs?action=rfq.cancelled").json()["data"]
         assert {entry["details"]["rfq_code"] for entry in logs} == set(cancelled_codes)
     engine.dispose()
+
+
+def test_rfq_create_and_draft_edit_forms_standardize_required_marks_and_cancel_button(
+    make_client: ClientFactory, clean_auth_db: str
+) -> None:
+    seed_user(clean_auth_db, "formstyle@example.com")
+    with make_client() as buyer:
+        login(buyer, "formstyle@example.com")
+
+        create_page = buyer.get("/yeu-cau-bao-gia/tao")
+        assert create_page.status_code == 200
+        create_html = create_page.text
+        assert create_html.count('class="form-required"') == 4
+
+        labels = re.findall(r"<label\b[^>]*>.*?</label>", create_html, flags=re.DOTALL)
+        for required_field in ("title_vi", "description_vi", "quantity", "deadline"):
+            matches = [label for label in labels if f'name="{required_field}"' in label]
+            assert len(matches) == 1
+            assert "form-required" in matches[0]
+        for optional_field in (
+            "title_en",
+            "description_en",
+            "category_id",
+            "glaze_requirement",
+            "file",
+        ):
+            matches = [label for label in labels if f'name="{optional_field}"' in label]
+            assert len(matches) == 1
+            assert "form-required" not in matches[0]
+
+        code = buyer.post("/api/rfqs", json=DRAFT).json()["data"]["rfq_code"]
+        edit_page = buyer.get(f"/yeu-cau-bao-gia/{code}?edit=true")
+        assert edit_page.status_code == 200
+        buttons = re.findall(r"<button\b[^>]*>", edit_page.text, flags=re.DOTALL)
+
+        cancel_buttons = [btn for btn in buttons if "data-cancel" in btn]
+        save_buttons = [btn for btn in buttons if 'value="save"' in btn]
+        send_buttons = [btn for btn in buttons if 'value="send"' in btn]
+        assert len(cancel_buttons) == 1
+        assert "btn-danger-outline" in cancel_buttons[0]
+        assert "btn-secondary" not in cancel_buttons[0]
+        assert len(save_buttons) == 1 and "btn-secondary" in save_buttons[0]
+        assert len(send_buttons) == 1 and "btn-primary" in send_buttons[0]

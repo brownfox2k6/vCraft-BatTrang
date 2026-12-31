@@ -2,7 +2,7 @@
 {% macro grouped(n) %}{{ "{:,}".format(n).replace(",", "." if lang == "vi" else ",") }}{% endmacro %}
 {% set interactive = rfq.status == 'bidding' %}
 {% block content %}
-<section id="rfq-compare" class="mx-auto max-w-screen-2xl px-4 py-5 sm:px-6 lg:px-10"
+<section id="rfq-compare" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
   data-code="{{ rfq.rfq_code }}" data-required="{{ rfq.quantity }}" data-version="{{ rfq.version }}"
   data-days-label="{{ t('rfq_compare.days') }}"
   data-plan="{{ t('rfq_compare.plan') }}" data-short="{{ t('rfq_compare.short') }}"
@@ -84,7 +84,7 @@
   </section>
   {% if owner and rfq.status in ('draft','sent','bidding') %}<div class="mt-4 flex flex-wrap items-center gap-4">
     {% if rfq.status == 'draft' %}<a class="btn-primary" href="?edit=true">{{ t('rfq_compare.edit') }}</a>{% endif %}
-    <button type="button" data-cancel data-confirm="{{ t('rfq.confirm') }}" class="btn-secondary">{{ t('rfq.cancel') }}</button>
+    <button type="button" data-cancel data-confirm="{{ t('rfq.confirm') }}" class="btn-danger-outline">{{ t('rfq.cancel') }}</button>
   </div>{% endif %}
   {% if interactive and owner %}<dialog class="surface-card m-auto max-w-sm p-5" aria-labelledby="review-title">
     <h2 id="review-title" class="font-display text-xl font-bold">{{ t("rfq_compare.preview") }}</h2>
