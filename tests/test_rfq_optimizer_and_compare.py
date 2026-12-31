@@ -1,5 +1,6 @@
 """Allocation examples and buyer comparison HTTP contracts."""
 
+import re
 from uuid import UUID
 
 import pytest
@@ -108,3 +109,24 @@ def test_compare_simulation_is_private_and_uses_current_bids(
     engine.dispose()
     assert "Private kiln schedule A" not in comparison.buyer.get(page).text
     assert comparison.buyer.post(url, json={}).json()["data"]["shortfall_quantity"] == 80
+
+
+def test_compare_page_uses_standard_container_and_danger_cancel_button(
+    comparison: Inbox,
+) -> None:
+    response = comparison.buyer.get(f"/yeu-cau-bao-gia/{comparison.code}")
+    assert response.status_code == 200
+    html = response.text
+
+    section_match = re.search(r'<section\b[^>]*id="rfq-compare"[^>]*>', html, flags=re.DOTALL)
+    assert section_match is not None
+    section_tag = section_match.group(0)
+    assert "max-w-7xl" in section_tag
+    assert ("max-w-screen-" + "2xl") not in section_tag
+
+    cancel_buttons = [
+        btn for btn in re.findall(r"<button\b[^>]*>", html, flags=re.DOTALL) if "data-cancel" in btn
+    ]
+    assert len(cancel_buttons) == 1
+    assert "btn-danger-outline" in cancel_buttons[0]
+    assert "btn-secondary" not in cancel_buttons[0]

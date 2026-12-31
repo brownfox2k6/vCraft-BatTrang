@@ -244,3 +244,21 @@ def test_auth_pages_expose_bilingual_password_visibility_toggles(client: TestCli
     en_login = client.get("/dang-nhap")
     assert en_login.status_code == 200
     assert 'aria-label="Show password"' in en_login.text
+
+
+def test_workshop_application_page_exposes_bilingual_password_visibility_toggles(
+    client: TestClient,
+) -> None:
+    vi_apply = client.get("/dang-ky-xuong")
+    assert vi_apply.status_code == 200
+    assert 'data-password-toggle="apply-password"' in vi_apply.text
+    assert 'data-password-toggle="apply-confirm-password"' in vi_apply.text
+    assert 'aria-pressed="false"' in vi_apply.text
+    assert 'aria-label="Hiện mật khẩu"' in vi_apply.text
+
+    client.cookies.set("vcraft_lang", "en")
+    en_apply = client.get("/dang-ky-xuong")
+    assert en_apply.status_code == 200
+    assert 'data-password-toggle="apply-password"' in en_apply.text
+    assert 'data-password-toggle="apply-confirm-password"' in en_apply.text
+    assert 'aria-label="Show password"' in en_apply.text

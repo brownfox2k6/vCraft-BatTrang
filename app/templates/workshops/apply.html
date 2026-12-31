@@ -111,14 +111,22 @@
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label for="apply-password" class="form-label">{{ t("workshop_apply.password_label") }}{{ required_mark() }}</label>
-              <input id="apply-password" name="password" type="password" required autocomplete="new-password" class="form-input">
+              <div class="relative mt-1.5">
+                <input id="apply-password" name="password" type="password" required autocomplete="new-password" class="form-input mt-0 pr-11">
+                {% set password_input_id = "apply-password" %}
+                {% include "partials/password_toggle_btn.html" %}
+              </div>
               <p class="mt-1 text-xs text-ink-muted">{{ t("auth.register.password_hint") }}</p>
               <p data-field-error="password" hidden class="form-error"></p>
             </div>
 
             <div>
               <label for="apply-confirm-password" class="form-label">{{ t("workshop_apply.confirm_password_label") }}{{ required_mark() }}</label>
-              <input id="apply-confirm-password" name="confirm_password" type="password" required autocomplete="new-password" class="form-input">
+              <div class="relative mt-1.5">
+                <input id="apply-confirm-password" name="confirm_password" type="password" required autocomplete="new-password" class="form-input mt-0 pr-11">
+                {% set password_input_id = "apply-confirm-password" %}
+                {% include "partials/password_toggle_btn.html" %}
+              </div>
               <p data-field-error="confirm_password" hidden class="form-error"></p>
             </div>
           </div>
