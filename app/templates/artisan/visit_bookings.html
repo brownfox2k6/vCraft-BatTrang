@@ -1,0 +1,54 @@
+{% extends "layouts/workspace.html" %}
+{% block workspace_content %}
+<h1 class="font-display text-2xl font-bold text-cobalt">{{ page_title }}</h1>
+<nav class="my-5 flex flex-wrap gap-2" aria-label="{{ page_title }}">
+  {% for status in filters %}
+    <a href="?status={{ status }}" class="rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap {% if selected == status %}bg-cobalt-action text-on-cobalt{% else %}border border-clay-border bg-surface text-ink hover:text-cobalt{% endif %}"
+       {% if selected == status %}aria-current="page"{% endif %}>{{ t("visits.status." ~ status) }}</a>
+  {% endfor %}
+</nav>
+<div class="grid items-start gap-5 xl:grid-cols-2">
+  {% for booking in bookings %}
+    <article class="surface-card min-w-0 space-y-4 p-4 wrap-anywhere sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <a class="font-mono font-semibold text-cobalt hover:underline" href="/dat-lich/{{ booking.booking_code }}">{{ booking.booking_code }}</a>
+        {% include "bookings/status.html" %}
+      </div>
+      <div>
+        <h2 class="text-lg font-semibold">{{ booking.visitor_name }}</h2>
+        <a class="text-sm text-cobalt hover:underline" href="tel:{{ booking.visitor_phone }}">{{ booking.visitor_phone }}</a>
+      </div>
+      <div class="surface-subtle flex flex-wrap gap-x-4 gap-y-2 p-3 text-sm font-medium">
+        <span>{{ booking.visit_date | format_date }}</span>
+        <span>{{ t("visits." ~ booking.time_slot) }}</span>
+        <span>{{ t("visits.count") }} · {{ booking.guest_count }}</span>
+      </div>
+      {% if booking.notes %}<p class="text-sm whitespace-pre-line">{{ booking.notes }}</p>{% endif %}
+      {% if booking.status in ("pending", "confirmed") %}
+        <form method="post" class="space-y-4" data-visit="{{ booking.id }}" data-cancel="{{ t('visits.cancel_prompt') }}" data-error="{{ t('visits.errors.retry') }}">
+          <label class="form-label">{{ t("visits.note") }}
+            <textarea class="form-input" name="artisan_note" rows="2" maxlength="500">{{ booking.artisan_note or "" }}</textarea>
+            <span class="mt-1 block text-xs font-normal text-ink-muted">{{ t("visits.note_hint") }}</span>
+          </label>
+          <p role="alert" class="alert-error text-pretty" hidden></p>
+          <div class="flex flex-wrap gap-2">
+            {% if booking.status == "pending" %}
+              <button class="btn-primary" value="confirmed">{{ t("visits.confirm") }}</button>
+            {% else %}
+              <button class="btn-primary" value="completed">{{ t("visits.complete") }}</button>
+            {% endif %}
+            <button class="btn-danger-outline" value="cancelled">{{ t("visits.cancel") }}</button>
+          </div>
+        </form>
+      {% elif booking.artisan_note %}
+        <p class="text-sm whitespace-pre-line text-ink-muted">{{ t("visits.note") }} · {{ booking.artisan_note }}</p>
+      {% endif %}
+    </article>
+  {% else %}
+    <p class="surface-card col-span-full p-8 text-center text-ink-muted">{{ t("visits.empty") }}</p>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts_extra %}
+  <script type="module" src="{{ static_url('/static/js/artisan_visit_bookings.js') }}"></script>
+{% endblock %}

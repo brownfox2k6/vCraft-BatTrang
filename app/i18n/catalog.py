@@ -242,6 +242,7 @@ def _is_plain_text_key(key: str) -> bool:
         or key.startswith(
             (
                 "auth.errors.",
+                "visits.errors.",
                 "rfq.errors.",
                 "media.errors.",
                 "workshop_apply.errors.",

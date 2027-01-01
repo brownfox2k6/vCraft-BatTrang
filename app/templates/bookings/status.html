@@ -1,0 +1,4 @@
+<span class="inline-block rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap
+  {% if booking.status == 'cancelled' %}bg-terracotta-soft text-terracotta
+  {% elif booking.status == 'confirmed' %}bg-sage-soft text-sage
+  {% else %}bg-cobalt-soft text-cobalt{% endif %}">{{ t("visits.status." ~ booking.status) }}</span>

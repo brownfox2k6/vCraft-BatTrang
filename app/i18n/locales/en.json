@@ -1,4 +1,47 @@
 {
+  "visits": {
+    "page_title": "Workshop visits",
+    "book": "Book a pottery session",
+    "map_book": "Book a visit",
+    "submit": "Request a visit",
+    "name": "Full name",
+    "phone": "Phone number",
+    "email": "Email (optional)",
+    "date": "Visit date",
+    "slot": "Time slot",
+    "morning": "Morning · 08:30–11:30",
+    "afternoon": "Afternoon · 14:00–17:00",
+    "count": "Guests",
+    "notes": "Message for the workshop",
+    "note": "Workshop message",
+    "note_hint": "Visitors will see this message on their ticket.",
+    "confirm": "Confirm",
+    "complete": "Complete",
+    "cancel": "Cancel visit",
+    "cancel_prompt": "Cancel this visit?",
+    "empty": "No visits in this section yet.",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "all": "All"
+    },
+    "ticket": {
+      "page_title": "Workshop visit pass",
+      "map": "View on map",
+      "qr": "Check-in QR code",
+      "hint": "Save this link for updates and show your QR code on arrival.",
+      "pending": "The workshop has received your request. Please wait for confirmation."
+    },
+    "errors": {
+      "date": "Choose a date between today and 90 days from now.",
+      "state": "The visit status has changed. Reload the page.",
+      "unavailable": "This workshop is not currently taking bookings.",
+      "missing": "Visit not found.",
+      "retry": "Could not save this visit. Check the details and try again."
+    }
+  },
   "board": {
     "workshops": "Active verified workshops",
     "pending": "Pending applications",

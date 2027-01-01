@@ -36,6 +36,7 @@ from app.routers.auth_cookies import is_secure_request, set_csrf_cookie
 from app.routers.dependencies import build_auth_service, get_request_lang
 from app.routers.guards import ApiGuardError, WebForbiddenError, WebRedirectError
 from app.routers.news import router as news_router
+from app.routers.visit_bookings import router as visits_router
 from app.routers.web.auth import router as auth_web_router
 from app.routers.web.batches import router as batches_web_router
 from app.routers.web.home import router as home_router
@@ -273,6 +274,7 @@ def create_app(
     app.include_router(auth_api_router)
     app.include_router(admin_api_router)
     app.include_router(admin_rfqs_router)
+    app.include_router(visits_router)
     app.include_router(artisan_api_router)
     app.include_router(batches_api_router)
     app.include_router(categories_api_router)

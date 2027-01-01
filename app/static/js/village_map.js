@@ -109,6 +109,13 @@ function buildPopupNode(workshop, labels) {
   cta.href = workshop.profile_url || `/xuong/${encodeURIComponent(workshop.slug || "")}`;
   cta.textContent = `${labels.viewWorkshop} →`;
   body.appendChild(cta);
+  if (workshop.has_experience && labels.book) {
+    const book = document.createElement("a");
+    book.className = "vcraft-popup-cta";
+    book.href = `/xuong/${encodeURIComponent(workshop.slug)}#dat-lich-trai-nghiem`;
+    book.textContent = `${labels.book} →`;
+    body.appendChild(book);
+  }
 
   root.appendChild(body);
   return root;
@@ -296,6 +303,7 @@ async function initVillageMap() {
     closed: container.dataset.labelClosed || "Closed",
     experience: container.dataset.labelExperience || "",
     viewWorkshop: container.dataset.labelViewWorkshop || "View workshop",
+    book: container.dataset.labelBook,
     loadError: container.dataset.labelLoadError || "",
     statTotalTpl: container.dataset.labelStatTotal || "__COUNT__",
     statOpenTpl: container.dataset.labelStatOpen || "__COUNT__",

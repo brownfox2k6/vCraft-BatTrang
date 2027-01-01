@@ -22,6 +22,7 @@ from app.routers.dependencies import (
 from app.services.auth_service import AuthenticatedUser
 from app.services.public_product_service import PublicProductService
 from app.services.public_workshop_service import PublicWorkshopService
+from app.services.visit_booking_service import visit_window
 
 router = APIRouter(tags=["web-workshops"])
 
@@ -153,6 +154,7 @@ def public_workshop_detail_page(
         name="workshops/detail.html",
         context={
             "page_title": workshop.name,
+            "visit_window": visit_window(request.app.state.clock()),
             "active_nav": "workshops",
             "workshop": workshop,
             "workshop_products": products_page.items,

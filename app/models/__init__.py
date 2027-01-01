@@ -14,6 +14,7 @@ from app.models.community import CommunityPost, CommunityPostCategory, Community
 from app.models.media import MediaAsset, MediaCategory
 from app.models.product import Category, GlazeType, Product, ProductMedia
 from app.models.rfq import Rfq, RfqActivityLog, RfqAllocation, RfqBid, RfqStatus, RfqTarget
+from app.models.visit_booking import VisitBooking
 from app.models.workshop import (
     Workshop,
     WorkshopApplication,
@@ -49,6 +50,7 @@ __all__ = [
     "User",
     "UserRole",
     "UserSession",
+    "VisitBooking",
     "Workshop",
     "WorkshopApplication",
     "WorkshopApplicationStatus",
