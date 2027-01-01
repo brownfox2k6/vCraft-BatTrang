@@ -229,7 +229,9 @@ def artisan_orders_page(
         context={
             "page_title": translate("orders.page_title_artisan", lang),
             "workspace_role_label": translate("portals.artisan.role_label", lang),
-            "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan/don-hang"),
+            "sidebar_items": build_artisan_sidebar(
+                lang, active_href="/nghe-nhan/don-hang", db=db, owner_user_id=artisan.id
+            ),
             "portal_user": artisan,
             "orders": orders,
             "batches": batches,
@@ -247,6 +249,7 @@ def admin_orders_page(
     request: Request,
     admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
     service: Annotated[RetailOrderService, Depends(get_retail_order_service)],
+    db: Annotated[Session, Depends(get_db)],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
     status: Annotated[str, Query()] = "all",
@@ -266,7 +269,7 @@ def admin_orders_page(
         context={
             "page_title": translate("orders.page_title_admin", lang),
             "workspace_role_label": translate("portals.admin.role_label", lang),
-            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/don-hang"),
+            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/don-hang", db=db),
             "portal_user": admin,
             "orders": orders,
             "filter_statuses": _FILTER_STATUSES,

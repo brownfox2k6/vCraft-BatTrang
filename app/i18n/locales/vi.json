@@ -1619,5 +1619,76 @@
       "batch_invalid": "Lô gốm QR không hợp lệ hoặc không tồn tại.",
       "batch_forbidden": "Bạn chỉ có thể gắn lô gốm QR thuộc xưởng của mình."
     }
+  },
+  "artisan_dashboard": {
+    "reminder_heading": "Hoàn thiện hồ sơ xưởng để nhận đơn mượt mà hơn",
+    "reminder_missing_vietqr": "Chưa cấu hình tài khoản ngân hàng VietQR nên khách mua lẻ chưa thể quét mã chuyển khoản.",
+    "reminder_missing_certificate": "Chưa tải ảnh chứng nhận nghệ nhân hoặc giấy phép hộ gia đình để tăng độ tin cậy.",
+    "reminder_cta": "Cập nhật hồ sơ xưởng",
+    "kpi_products": "Tác phẩm đang trưng bày",
+    "kpi_batches": "Lô sản xuất QR",
+    "kpi_open_rfqs": "RFQ chờ chào giá",
+    "kpi_pending_actions": "Đơn lẻ & Lịch hẹn chờ xử lý",
+    "kpi_pending_hint": "{orders} đơn lẻ · {bookings} lịch hẹn",
+    "no_workshop_notice": "Tài khoản nghệ nhân này chưa gắn với hồ sơ xưởng nào. Khi hồ sơ được Ban Quản lý kích hoạt, số liệu vận hành sẽ tự động hiển thị tại đây.",
+    "charts": {
+      "batches_title": "Phân bổ lô sản xuất QR",
+      "batches_aria": "Biểu đồ phân bổ lô sản xuất QR theo trạng thái",
+      "batches_total_label": "Tổng số lô",
+      "batches_empty": "Chưa có lô sản xuất QR nào.",
+      "batch_labels": {
+        "planned": "Chuẩn bị",
+        "in_progress": "Đang chế tác",
+        "completed": "Hoàn thiện"
+      },
+      "orders_title": "Phân bổ đơn bán lẻ",
+      "orders_aria": "Biểu đồ phân bổ đơn bán lẻ theo trạng thái",
+      "orders_total_label": "Tổng số đơn",
+      "orders_empty": "Chưa có đơn bán lẻ nào.",
+      "order_labels": {
+        "pending_action": "Chờ xử lý",
+        "in_progress": "Đang làm & giao",
+        "delivered": "Đã giao",
+        "cancelled": "Đã hủy"
+      }
+    },
+    "todos": {
+      "heading": "Việc cần xử lý ngay",
+      "empty": "Hiện không có RFQ, đơn lẻ hay lịch hẹn nào cần xử lý gấp.",
+      "open_action": "Xử lý ngay",
+      "kinds": {
+        "rfq": "RFQ",
+        "retail_order": "Đơn lẻ",
+        "booking": "Lịch hẹn"
+      },
+      "date_labels": {
+        "rfq": "Hạn",
+        "retail_order": "Ngày đặt",
+        "booking": "Ngày hẹn"
+      }
+    }
+  },
+  "admin_dashboard": {
+    "charts": {
+      "rfq_title": "Phân bổ trạng thái RFQ",
+      "rfq_aria": "Biểu đồ phân bổ đơn báo giá theo trạng thái",
+      "rfq_total_label": "Tổng RFQ",
+      "rfq_empty": "Chưa có đơn báo giá nào được gửi.",
+      "rfq_labels": {
+        "bidding_open": "Đang mở chào giá",
+        "in_production": "Đang sản xuất",
+        "delivered": "Đã giao hàng",
+        "cancelled": "Đã hủy"
+      },
+      "activity_title": "Hoạt động làng nghề",
+      "activity_aria": "Biểu đồ cột hoạt động làng nghề",
+      "activity_subtitle": "Tổng hợp tác phẩm công khai, lô QR, đơn bán lẻ và lịch trải nghiệm.",
+      "activity_labels": {
+        "products": "Tác phẩm",
+        "batches": "Lô QR",
+        "retail_orders": "Đơn lẻ",
+        "visits": "Lịch hẹn"
+      }
+    }
   }
 }

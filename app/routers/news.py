@@ -71,13 +71,27 @@ def artisan_feed(
     return envelope(read_page(db, lang, workspace=True, category=category))
 
 
-def context(lang: Lang, user: AuthenticatedUser | None) -> dict[str, object]:
+def context(
+    lang: Lang,
+    user: AuthenticatedUser | None,
+    *,
+    db: Session | None = None,
+) -> dict[str, object]:
     return {
         "workspace": user is not None,
         "base_path": WORKSPACE if user else PUBLIC,
         "page_title": translate("admin_news.page_title" if user else "nav.news", lang),
         "workspace_role_label": translate("portals.artisan.role_label", lang),
-        "sidebar_items": build_artisan_sidebar(lang, active_href=WORKSPACE) if user else [],
+        "sidebar_items": (
+            build_artisan_sidebar(
+                lang,
+                active_href=WORKSPACE,
+                db=db,
+                owner_user_id=user.id,
+            )
+            if user
+            else []
+        ),
         "portal_user": user,
         "active_nav": "news",
         "categories": list(CommunityPostCategory),
@@ -91,11 +105,13 @@ def render_list(
     user: AuthenticatedUser | None,
     result: NewsPage,
     category: str,
+    *,
+    db: Session | None = None,
 ) -> Response:
     return templates.TemplateResponse(
         request=request,
         name="news/list.html",
-        context=context(lang, user) | {"result": result, "category": category},
+        context=context(lang, user, db=db) | {"result": result, "category": category},
         headers={"Cache-Control": "private, no-store"},
     )
 
@@ -124,7 +140,7 @@ def workspace_list(
     category: str = "",
 ) -> Response:
     result = read_page(db, lang, workspace=True, category=category)
-    return render_list(request, templates, lang, user, result, category)
+    return render_list(request, templates, lang, user, result, category, db=db)
 
 
 def article(
@@ -136,7 +152,7 @@ def article(
     user: AuthenticatedUser | None,
 ) -> Response:
     item = read_article(db, slug, workspace=user is not None)
-    values = context(lang, user)
+    values = context(lang, user, db=db)
     if item is None:
         return templates.TemplateResponse(
             request=request,

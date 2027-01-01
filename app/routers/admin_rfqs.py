@@ -118,7 +118,7 @@ def coordination_page(
         context={
             "page_title": translate("coordination.page_title", lang, code=rfq_code),
             "workspace_role_label": translate("portals.admin.role_label", lang),
-            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/dieu-phoi"),
+            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/dieu-phoi", db=db),
             "rfq": rfq,
             "rows": rows,
             "days_late": days_late,

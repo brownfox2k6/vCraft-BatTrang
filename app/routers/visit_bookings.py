@@ -141,7 +141,9 @@ def schedule(
         context={
             "page_title": translate("visits.page_title", lang),
             "workspace_role_label": translate("portals.artisan.role_label", lang),
-            "sidebar_items": build_artisan_sidebar(lang, active_href=SCHEDULE),
+            "sidebar_items": build_artisan_sidebar(
+                lang, active_href=SCHEDULE, db=db, owner_user_id=artisan.id
+            ),
             "portal_user": artisan,
             "bookings": artisan_visits(db, artisan.id, status),
             "filters": get_args(VisitFilter),
