@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section
+  class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+  data-order-detail-root
+  data-order-code="{{ order.order_code }}"
+  data-copy-label="{{ copy_label }}"
+  data-copied-label="{{ copied_label }}"
+  data-cancel-confirm="{{ cancel_confirm }}"
+  data-action-failed="{{ action_failed }}"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <a href="{{ back_href }}" class="text-sm font-semibold text-cobalt hover:underline">
+      {{ t("orders.back_to_list") }}
+    </a>
+    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+      <span class="rounded-full bg-cobalt-soft px-2.5 py-1 text-cobalt">
+        {{ t("orders.status." ~ order.status) }}
+      </span>
+      <span class="rounded-full bg-cream-deep px-2.5 py-1 text-ink">
+        {{ t("orders.payment_methods." ~ order.payment_method) }}
+      </span>
+      {% if order.payment_status == "paid" %}
+        <span class="rounded-full border border-sage/25 bg-sage-soft px-2.5 py-1 text-sage">
+          {{ t("orders.payment_status_labels.paid") }}
+        </span>
+      {% else %}
+        <span class="rounded-full bg-terracotta-soft px-2.5 py-1 text-terracotta">
+          {{ t("orders.payment_status_labels.unpaid") }}
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <header class="surface-card space-y-4 p-5 sm:p-7">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0 space-y-1">
+        <p class="eyebrow">{{ t("orders.order_code_label") }}</p>
+        <h1 class="font-display text-[length:var(--text-fluid-h1)] font-bold text-cobalt">
+          {{ order.order_code }}
+        </h1>
+        <p class="text-sm text-ink-muted">
+          {{ t("orders.workshop_label") }}:
+          <a href="/xuong/{{ order.workshop_slug }}" class="font-semibold text-cobalt hover:underline">
+            {{ order.workshop_name }}
+          </a>
+          · {{ order.created_at_display }}
+        </p>
+      </div>
+      {% if can_buyer_cancel %}
+        <button type="button" data-order-cancel-btn class="btn-danger-outline cursor-pointer">
+          {{ t("orders.cancel_order") }}
+        </button>
+      {% endif %}
+    </div>
+
+    {% if order.status != "cancelled" %}
+      <ol class="order-steps border-t border-clay-border/70" aria-label="{{ t('orders.timeline_aria') }}">
+        {% for state in steps %}
+          <li
+            {% if loop.index0 <= step_index %}class="reached"{% endif %}
+            {% if loop.index0 == step_index %}aria-current="step"{% endif %}
+          >
+            <span aria-hidden="true">{{ "✓" if loop.index0 < step_index else loop.index }}</span>
+            {{ t("orders.status." ~ state) }}
+          </li>
+        {% endfor %}
+      </ol>
+    {% elif order.cancel_reason %}
+      <div class="alert-error text-pretty" role="note">
+        {{ t("orders.cancel_reason_label") }}: {{ order.cancel_reason }}
+      </div>
+    {% endif %}
+  </header>
+
+  <div data-order-detail-feedback hidden role="alert" class="alert-error text-pretty"></div>
+
+  {% if order.vietqr_info %}
+    <section class="surface-card grid gap-6 p-5 sm:p-7 md:grid-cols-12 md:items-center">
+      <div class="flex flex-col items-center gap-3 md:col-span-5">
+        <div class="qr-plate rounded-2xl p-4 shadow-xs">
+          <img
+            src="{{ order.vietqr_info.qr_url }}"
+            alt="{{ t('orders.vietqr_img_alt', code=order.order_code) }}"
+            class="h-56 w-56 object-contain"
+          >
+        </div>
+      </div>
+
+      <div class="space-y-4 md:col-span-7">
+        <div class="space-y-1">
+          <h2 class="font-display text-xl font-bold text-cobalt">{{ t("orders.vietqr_heading") }}</h2>
+          <p class="text-sm leading-relaxed text-ink-muted">{{ t("orders.vietqr_note") }}</p>
+        </div>
+
+        <dl class="divide-y divide-clay-border/70 border-y border-clay-border/70 text-sm">
+          <div class="flex items-center justify-between gap-3 py-2.5">
+            <dt class="text-ink-muted">{{ t("orders.vietqr_bank_label") }}</dt>
+            <dd class="font-semibold text-ink">{{ order.vietqr_info.bank_name }}</dd>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 py-2.5">
+            <dt class="text-ink-muted">{{ t("orders.vietqr_account_label") }}</dt>
+            <dd class="flex items-center gap-2">
+              <span class="font-mono font-semibold text-ink">{{ order.vietqr_info.bank_account_number }}</span>
+              <button
+                type="button"
+                data-copy-value="{{ order.vietqr_info.bank_account_number }}"
+                class="btn-secondary px-3 py-1 text-xs cursor-pointer"
+              >{{ copy_label }}</button>
+            </dd>
+          </div>
+          <div class="flex items-center justify-between gap-3 py-2.5">
+            <dt class="text-ink-muted">{{ t("orders.vietqr_holder_label") }}</dt>
+            <dd class="font-semibold text-ink">{{ order.vietqr_info.bank_account_holder }}</dd>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 py-2.5">
+            <dt class="text-ink-muted">{{ t("orders.vietqr_amount_label") }}</dt>
+            <dd class="flex items-center gap-2">
+              <span class="font-display text-lg font-bold text-cobalt">{{ order.vietqr_info.amount_formatted }}</span>
+              <button
+                type="button"
+                data-copy-value="{{ order.vietqr_info.amount_vnd }}"
+                class="btn-secondary px-3 py-1 text-xs cursor-pointer"
+              >{{ copy_label }}</button>
+            </dd>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 py-2.5">
+            <dt class="text-ink-muted">{{ t("orders.vietqr_content_label") }}</dt>
+            <dd class="flex items-center gap-2">
+              <span class="font-mono font-semibold text-ink">{{ order.vietqr_info.transfer_content }}</span>
+              <button
+                type="button"
+                data-copy-value="{{ order.vietqr_info.transfer_content }}"
+                class="btn-secondary px-3 py-1 text-xs cursor-pointer"
+              >{{ copy_label }}</button>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="grid gap-6 lg:grid-cols-12">
+    <section class="surface-card space-y-4 p-5 sm:p-6 lg:col-span-7">
+      <h2 class="border-b border-clay-border pb-3 font-display text-xl font-bold text-cobalt">
+        {{ t("orders.items_heading") }}
+      </h2>
+      <ul class="divide-y divide-clay-border/70">
+        {% for item in order.items %}
+          <li class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0 space-y-1">
+              <p class="font-semibold text-ink break-words">{{ item.product_name }}</p>
+              <p class="text-xs text-ink-muted">
+                {{ item.unit_price_formatted }} × {{ item.quantity }}
+              </p>
+              {% if item.batch_code %}
+                <a
+                  href="{{ item.batch_trace_url }}"
+                  class="inline-flex items-center gap-1 rounded-lg border border-cobalt/30 bg-cobalt-soft px-3 py-1 text-xs font-semibold text-cobalt transition-colors hover:bg-cobalt/15"
+                >
+                  {{ t("orders.trace_batch_cta") }} ({{ item.batch_code }})
+                </a>
+              {% endif %}
+            </div>
+            <p class="font-display text-base font-bold text-ink shrink-0">
+              {{ item.line_total_formatted }}
+            </p>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <aside class="surface-card space-y-4 p-5 sm:p-6 lg:col-span-5">
+      <h2 class="border-b border-clay-border pb-3 font-display text-xl font-bold text-cobalt">
+        {{ t("orders.recipient_heading") }}
+      </h2>
+      <dl class="space-y-2 text-sm">
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">{{ t("orders.recipient_name") }}</dt>
+          <dd class="font-medium text-ink">{{ order.recipient_name }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">{{ t("orders.recipient_phone") }}</dt>
+          <dd class="font-medium text-ink">{{ order.recipient_phone }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">{{ t("orders.shipping_address") }}</dt>
+          <dd class="font-medium text-ink break-words">{{ order.shipping_address }}</dd>
+        </div>
+        {% if order.buyer_note %}
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">{{ t("orders.buyer_note") }}</dt>
+            <dd class="text-ink-muted break-words">{{ order.buyer_note }}</dd>
+          </div>
+        {% endif %}
+        {% if order.payment_reference %}
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">{{ t("orders.payment_ref_label") }}</dt>
+            <dd class="font-mono font-semibold text-ink">{{ order.payment_reference }}</dd>
+          </div>
+        {% endif %}
+        {% if order.paid_at_display %}
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-wider text-terracotta">{{ t("orders.paid_at_label") }}</dt>
+            <dd class="font-medium text-ink">{{ order.paid_at_display }}</dd>
+          </div>
+        {% endif %}
+      </dl>
+
+      <dl class="space-y-2 border-t border-clay-border pt-4 text-sm">
+        <div class="flex justify-between gap-3">
+          <dt class="text-ink-muted">{{ t("orders.subtotal_label") }}</dt>
+          <dd class="font-medium text-ink">{{ order.subtotal_formatted }}</dd>
+        </div>
+        <div class="flex justify-between gap-3">
+          <dt class="text-ink-muted">{{ t("orders.shipping_label") }}</dt>
+          <dd class="font-medium text-ink">
+            {{ t("orders.shipping_free") if order.shipping_fee_vnd == 0 else order.shipping_fee_formatted }}
+          </dd>
+        </div>
+        <div class="flex justify-between gap-3 border-t border-clay-border/70 pt-2">
+          <dt class="font-semibold text-ink">{{ t("orders.total_label") }}</dt>
+          <dd class="font-display text-lg font-bold text-cobalt">{{ order.total_formatted }}</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+<script type="module" src="{{ static_url('/static/js/order_detail.js') }}" defer></script>
+{% endblock %}

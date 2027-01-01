@@ -49,6 +49,11 @@ class AuditAction(StrEnum):
     BATCH_MILESTONE_CREATED = "batch_milestone.created"
     BATCH_MILESTONE_UPDATED = "batch_milestone.updated"
     BATCH_MILESTONE_DELETED = "batch_milestone.deleted"
+    ORDER_CREATED = "order.created"
+    ORDER_PAYMENT_CONFIRMED = "order.payment_confirmed"
+    ORDER_STATUS_CHANGED = "order.status_changed"
+    ORDER_BATCH_LINKED = "order.batch_linked"
+    ORDER_CANCELLED = "order.cancelled"
 
 
 class AuditLogEntry(BaseModel):

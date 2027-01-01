@@ -74,7 +74,10 @@
       </div>
 
       {% if current_user.role == "buyer" %}
-        <a href="/yeu-cau-bao-gia" class="workspace-nav-link py-2">{{ t("rfq.list_title") }}</a>
+        <div class="mt-2 space-y-1 border-t border-clay-border pt-2">
+          <a href="/don-hang" class="workspace-nav-link py-2">{{ t("orders.nav_buyer") }}</a>
+          <a href="/yeu-cau-bao-gia" class="workspace-nav-link py-2">{{ t("rfq.list_title") }}</a>
+        </div>
       {% endif %}
       {% if current_user.role in ("admin", "artisan") or in_workspace | default(false) %}
         <div class="mt-2 space-y-1 border-t border-clay-border pt-2">

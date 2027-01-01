@@ -453,6 +453,13 @@ function initCart() {
       }
     }
   });
+  window.addEventListener("vcraft:cart-updated", () => {
+    const items = readCart();
+    updateBadges(items);
+    if (!drawer.hidden) {
+      syncAndRender();
+    }
+  });
 }
 
 initCart();

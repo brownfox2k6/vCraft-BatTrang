@@ -1,0 +1,101 @@
+{% extends "layouts/workspace.html" %}
+
+{% block workspace_header %}
+  <p class="truncate text-sm font-medium text-ink-muted">
+    {{ t("portals.admin.role_label") }} · {{ t("orders.page_title_admin") }}
+  </p>
+{% endblock %}
+
+{% block workspace_content %}
+<div
+  class="space-y-6"
+  data-admin-orders-root
+  data-cancel-confirm="{{ cancel_confirm }}"
+  data-action-failed="{{ action_failed }}"
+>
+  <section class="surface-card space-y-4 p-5 sm:p-7">
+    <div class="space-y-2">
+      <p class="eyebrow">{{ t("orders.eyebrow_admin") }}</p>
+      <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">{{ t("orders.heading_admin") }}</h1>
+      <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">{{ t("orders.lead_admin") }}</p>
+    </div>
+
+    <nav class="flex flex-wrap gap-2 border-t border-clay-border pt-4" aria-label="{{ t('orders.page_title_admin') }}">
+      {% for st in filter_statuses %}
+        <a
+          href="/quan-tri/don-hang{% if st != 'all' %}?status={{ st }}{% endif %}"
+          class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors {% if active_status == st %}bg-cobalt-action text-on-cobalt{% else %}border border-clay-border bg-surface text-ink hover:bg-cream-deep{% endif %}"
+        >{{ t("orders.status." ~ st) }}</a>
+      {% endfor %}
+    </nav>
+  </section>
+
+  <div data-admin-orders-status hidden role="status" aria-live="polite" class="alert-success text-pretty"></div>
+
+  <div class="surface-card overflow-x-auto">
+    {% if orders %}
+      <table class="w-full min-w-[760px] text-start text-sm">
+        <thead class="border-b border-clay-border bg-cream-deep text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <tr>
+            <th class="px-4 py-3">{{ t("orders.order_code_label") }}</th>
+            <th class="px-4 py-3">{{ t("orders.workshop_label") }}</th>
+            <th class="px-4 py-3">{{ t("orders.buyer_label") }}</th>
+            <th class="px-4 py-3">{{ t("orders.payment_heading") }}</th>
+            <th class="px-4 py-3">{{ t("orders.total_label") }}</th>
+            <th class="px-4 py-3">{{ t("orders.status_header") }}</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-clay-border/60">
+          {% for order in orders %}
+            <tr>
+              <td class="px-4 py-3 font-semibold text-cobalt whitespace-nowrap">
+                <a href="{{ order.detail_url }}" class="hover:underline">{{ order.order_code }}</a>
+              </td>
+              <td class="px-4 py-3 text-ink">{{ order.workshop_name }}</td>
+              <td class="px-4 py-3 text-ink-muted">{{ order.buyer_email or order.recipient_name }}</td>
+              <td class="px-4 py-3">
+                <div class="space-y-1">
+                  <p class="text-xs font-medium text-ink">{{ t("orders.payment_methods." ~ order.payment_method) }}</p>
+                  <p class="text-xs text-ink-muted">{{ t("orders.payment_status_labels." ~ order.payment_status) }}</p>
+                </div>
+              </td>
+              <td class="px-4 py-3 font-semibold text-ink whitespace-nowrap">{{ order.total_formatted }}</td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="rounded-full bg-cobalt-soft px-2.5 py-1 text-xs font-semibold text-cobalt">
+                  {{ t("orders.status." ~ order.status) }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                {% if order.status not in ("delivered", "cancelled") %}
+                  <form data-admin-cancel-form data-order-code="{{ order.order_code }}" class="flex items-center gap-2">
+                    <label class="sr-only" for="cancel-reason-{{ order.order_code }}">{{ t("orders.cancel_reason_label") }}</label>
+                    <input
+                      id="cancel-reason-{{ order.order_code }}"
+                      type="text"
+                      name="cancel_reason"
+                      required
+                      minlength="3"
+                      maxlength="300"
+                      placeholder="{{ t('orders.admin_cancel_placeholder') }}"
+                      class="form-input mt-0 min-w-44"
+                    >
+                    <button type="submit" class="btn-danger-outline px-3 py-2 text-xs cursor-pointer">
+                      {{ t("orders.admin_cancel_submit") }}
+                    </button>
+                  </form>
+                {% elif order.cancel_reason %}
+                  <span class="text-xs text-ink-muted">{{ order.cancel_reason }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="p-6 text-sm text-ink-muted">{{ t("orders.empty_admin") }}</p>
+    {% endif %}
+  </div>
+</div>
+<script type="module" src="{{ static_url('/static/js/admin_orders.js') }}" defer></script>
+{% endblock %}

@@ -877,6 +877,43 @@
 }
 .rfq-steps .reached span { background: var(--color-cobalt-action); color: var(--color-on-cobalt); }
 .rfq-steps [aria-current] { font-weight: 700; color: var(--color-cobalt); }
+.order-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 1rem;
+  padding: 1.5rem 0;
+}
+.order-steps li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .4rem;
+  text-align: center;
+  font-size: .85rem;
+  color: var(--color-ink-muted);
+}
+.order-steps li::before {
+  content: "";
+  position: absolute;
+  top: .86rem;
+  inset-inline: 0;
+  border-top: 1px solid var(--color-clay-border);
+}
+.order-steps li:first-child::before { inset-inline-start: 50%; }
+.order-steps li:last-child::before { inset-inline-end: 50%; }
+.order-steps li span {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-clay-border);
+  background: var(--color-surface);
+}
+.order-steps .reached span { background: var(--color-cobalt-action); color: var(--color-on-cobalt); }
+.order-steps [aria-current] { font-weight: 700; color: var(--color-cobalt); }
 .rfq-offer { display: grid; grid-template-columns: minmax(4rem, 30%) minmax(0, 1fr); gap: .9rem; }
 .rfq-shop-photo { width: 100%; height: 100%; min-height: 8rem; object-fit: cover; border-radius: .5rem; }
 .rfq-production-table { width: 100%; text-align: start; }
@@ -885,6 +922,8 @@
 @media (max-width: 47.99rem) {
   .rfq-steps li:nth-child(3)::before { inset-inline-end: 50%; }
   .rfq-steps li:nth-child(4)::before { inset-inline-start: 50%; }
+  .order-steps li:nth-child(3)::before { inset-inline-end: 50%; }
+  .order-steps li:nth-child(4)::before { inset-inline-start: 50%; }
   .rfq-production-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .rfq-production-table :is(tbody, tr, td, th[scope="row"]) { display: block; }
   .rfq-production-table tbody tr { padding-block: .65rem; }
@@ -931,4 +970,5 @@
   .rfq-compare-hero { position: relative; grid-template-columns: 55% 45%; }
   .rfq-compare-hero img { position: absolute; inset: 0 0 0 auto; width: 45%; height: 100%; mask-image: linear-gradient(to right, transparent, black 20%); }
   .rfq-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .order-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }

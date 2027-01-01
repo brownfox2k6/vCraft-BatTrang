@@ -17,6 +17,8 @@ _PLAIN_TEXT_KEYS: frozenset[str] = frozenset(
         "workspace.role_default",
         "auth.login.page_title",
         "auth.register.page_title",
+        "orders.cancel_confirm",
+        "orders.vietqr_img_alt",
     }
 )
 
@@ -257,6 +259,9 @@ def _is_plain_text_key(key: str) -> bool:
                 "artisan_batches.errors.",
                 "artisan_batches.messages.",
                 "cart.errors.",
+                "orders.page_title_",
+                "orders.errors.",
+                "orders.messages.",
             )
         )
     )

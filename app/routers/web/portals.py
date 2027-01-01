@@ -94,6 +94,11 @@ def build_artisan_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, obj
             "active": active_href == "/nghe-nhan/bao-gia",
         },
         {
+            "label": translate("orders.nav_artisan", lang),
+            "href": "/nghe-nhan/don-hang",
+            "active": active_href == "/nghe-nhan/don-hang",
+        },
+        {
             "label": translate("visits.page_title", lang),
             "href": "/nghe-nhan/lich-tham-quan",
             "active": active_href == "/nghe-nhan/lich-tham-quan",
@@ -128,6 +133,11 @@ def build_admin_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, objec
             "label": translate("coordination.nav", lang),
             "href": "/quan-tri/dieu-phoi",
             "active": active_href == "/quan-tri/dieu-phoi",
+        },
+        {
+            "label": translate("orders.nav_admin", lang),
+            "href": "/quan-tri/don-hang",
+            "active": active_href == "/quan-tri/don-hang",
         },
         {
             "label": translate("admin_news.page_title", lang),
