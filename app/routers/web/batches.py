@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from app.i18n import Lang
@@ -12,6 +12,30 @@ from app.routers.dependencies import get_public_batch_service, get_request_lang,
 from app.services.public_batch_service import PublicBatchService
 
 router = APIRouter(tags=["web-batches"])
+
+
+@router.get("/truy-xuat", response_class=HTMLResponse)
+def batch_lookup_page(
+    request: Request,
+    templates: Annotated[Jinja2Templates, Depends(get_templates)],
+    service: Annotated[PublicBatchService, Depends(get_public_batch_service)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+    code: str = "",
+) -> Response:
+    if code.strip():
+        result = service.lookup(code, lang=lang)
+        if result.trace_url:
+            return RedirectResponse(result.trace_url, status_code=303)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="batches/lookup.html",
+        context={
+            "page_title": translate("batch_lookup.page_title", lang),
+            "code": code,
+            "featured": service.featured(lang=lang),
+        },
+    )
 
 
 @router.get("/lo-gom/{batch_code}", response_class=HTMLResponse)
@@ -41,9 +65,14 @@ def public_batch_traceability_page(
             status_code=404,
         )
 
+    # A saved page must remain safe to open after logout on a shared device.
+    if request.headers.get("X-Vcraft-Offline") == "1":
+        request.state.current_user = None
+        request.state.csrf_token = ""
     return templates.TemplateResponse(
         request=request,
         name="batches/trace.html",
+        headers={"Cache-Control": "private, no-store"} if request.state.current_user else {},
         context={
             "page_title": batch.title,
             "active_nav": "explore",

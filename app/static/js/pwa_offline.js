@@ -47,6 +47,43 @@ function saveRecentBatch({ code, title, workshop, url }) {
   }
 }
 
+function initSaveOffline(root, path) {
+  const button = root.querySelector("[data-save-offline]");
+  const error = root.querySelector("[data-save-error]");
+  if (!button || !error || !("caches" in window) || !BATCH_PATH_RE.test(path)) return;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    error.hidden = true;
+    try {
+      const cache = await caches.open(QR_PAGES_CACHE);
+      const response = await fetch(path, {
+        headers: { "X-Vcraft-Offline": "1" },
+        cache: "no-store",
+        redirect: "error",
+      });
+      if (!response.ok || response.url !== new URL(path, location.origin).href ||
+          /private|no-store/i.test(response.headers.get("Cache-Control") || "")) {
+        throw new Error();
+      }
+      // Load below-the-fold photos and the QR through the worker's public media cache.
+      // A missing optional photo should not prevent saving the batch log.
+      const images = root.querySelectorAll("img[loading=lazy]");
+      await Promise.allSettled(Array.from(images, image => {
+        image.loading = "eager";
+        return image.decode();
+      }));
+      await cache.put(path, response);
+      button.textContent = button.dataset.saved;
+      button.setAttribute("aria-pressed", "true");
+    } catch {
+      error.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 function initBatchTraceOffline() {
   const root = document.querySelector("[data-batch-trace-root]");
   if (!(root instanceof HTMLElement)) {
@@ -57,6 +94,7 @@ function initBatchTraceOffline() {
   const batchTitle = (root.dataset.batchTitle || "").trim();
   const workshopName = (root.dataset.workshopName || "").trim();
   if (batchCode) {
+    initSaveOffline(root, `/lo-gom/${encodeURIComponent(batchCode)}`);
     saveRecentBatch({
       code: batchCode,
       title: batchTitle,

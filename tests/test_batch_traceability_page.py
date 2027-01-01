@@ -307,7 +307,127 @@ def _seed_trace_fixture(db_url: str) -> SeededTraceFixture:
         )
 
 
-def test_public_batch_service_returns_ordered_bilingual_trace_and_hides_draft_or_locked(
+def test_lookup_api_normalizes_codes_and_only_returns_public_metadata(
+    make_client: ClientFactory, clean_auth_db: str
+) -> None:
+    seeded = _seed_trace_fixture(clean_auth_db)
+    with make_client() as guest:
+        path = "/api/batches/lookup"
+        guest.cookies.set("vcraft_lang", "en")
+        response = guest.get(path, params={"code": " bt-026 "})
+        assert response.status_code == 200
+        assert response.json()["data"] == {
+            "exists": True,
+            "batch_code": "BT-026",
+            "trace_url": "/lo-gom/BT-026",
+            "title": "Cobalt Ceramic Mug Set",
+        }
+        locked = guest.get(path, params={"code": seeded.locked_batch_code}).json()["data"]
+        assert locked["exists"] and locked["title"] == "Lô xưởng bị khóa"
+        for code in ("", "BT-UNKNOWN", seeded.unverified_batch_code, "/lo-gom/BT-026", "BT_026"):
+            assert guest.get(path, params={"code": code}).json()["data"] == {"exists": False}
+
+
+def test_lookup_form_redirects_only_to_matching_local_batches(
+    make_client: ClientFactory, clean_auth_db: str
+) -> None:
+    seeded = _seed_trace_fixture(clean_auth_db)
+    with make_client() as guest:
+        for lang, title in (("vi", "Tra cứu nguồn gốc"), ("en", "Batch lookup")):
+            guest.cookies.set("vcraft_lang", lang)
+            page = guest.get("/truy-xuat")
+            assert page.status_code == 200 and "cookie" in page.headers["vary"].lower()
+            assert f"<title>{title} | vCraft Bát Tràng</title>" in page.text
+            assert 'action="/truy-xuat"' in page.text and 'name="code"' in page.text
+            assert 'href="/truy-xuat"' in page.text
+            for bad in (
+                "KHONG-TON-TAI",
+                "https://evil.com",
+                "//evil.com",
+                seeded.unverified_batch_code,
+            ):
+                error = guest.get("/truy-xuat", params={"code": bad}, follow_redirects=False)
+                assert error.status_code == 200 and "alert-error" in error.text
+                assert f'value="{bad}"' in error.text and "location" not in error.headers
+        for code in (" bt-026 ", "bt-locked"):
+            result = guest.get("/truy-xuat", params={"code": code}, follow_redirects=False)
+            assert result.status_code == 303
+            assert result.headers["location"] == f"/lo-gom/{code.strip().upper()}"
+
+
+def test_lookup_offers_a_camera_with_manual_fallback(make_client: ClientFactory) -> None:
+    with make_client() as guest:
+        for lang, button in (("vi", "Mở camera quét mã QR"), ("en", "Scan QR code with camera")):
+            guest.cookies.set("vcraft_lang", lang)
+            html = guest.get("/truy-xuat").text.replace("\xa0", " ")
+            assert button in html and "playsinline" in html
+            assert "/static/js/qr_scanner.js" in html
+            assert 'autocapitalize="characters"' in html and 'spellcheck="false"' in html
+
+
+def test_lookup_features_the_latest_completed_public_batches(
+    make_client: ClientFactory, clean_auth_db: str
+) -> None:
+    _seed_trace_fixture(clean_auth_db)
+    with _db_session(clean_auth_db) as db:
+        for batch in db.scalars(select(ProductionBatch)):
+            batch.status = BatchStatus.COMPLETED
+            batch.completed_at = date(2026, 10, 1)
+        ws = db.scalar(select(Workshop).where(Workshop.slug == "xuong-an-gom"))
+        assert ws
+        for year in (2020, 2021, 2022, 2023):
+            db.add(
+                ProductionBatch(
+                    batch_code=f"BT-{year}",
+                    workshop_id=ws.id,
+                    title_vi=f"Lô {year}",
+                    quantity=1,
+                    completed_quantity=1,
+                    status=BatchStatus.COMPLETED,
+                    completed_at=date(year, 1, 1),
+                )
+            )
+        db.add(
+            ProductionBatch(
+                batch_code="BT-PENDING",
+                workshop_id=ws.id,
+                title_vi="Chưa nung",
+                quantity=1,
+            )
+        )
+        db.commit()
+    with make_client() as guest:
+        guest.cookies.set("vcraft_lang", "en")
+        html = guest.get("/truy-xuat").text
+        assert "Cobalt Ceramic Mug Set" in html and "An Gom Ceramic Studio" in html
+        assert "bt026_hero_medium.webp" in html
+        links = [
+            html.index(f'href="/lo-gom/BT-{suffix}"') for suffix in ("026", "2023", "2022", "2021")
+        ]
+        assert links == sorted(links)
+        for code in ("BT-LOCKED", "BT-UNVERIFIED", "BT-PENDING", "BT-2020"):
+            assert code not in html
+
+
+def test_origin_badge_requires_completion_and_a_milestone(
+    make_client: ClientFactory, clean_auth_db: str
+) -> None:
+    seeded = _seed_trace_fixture(clean_auth_db)
+    with make_client() as guest:
+        path = f"/lo-gom/{seeded.batch_code}"
+        html = guest.get(path).text.replace("\xa0", " ")
+        assert "Chứng thực nguồn gốc" in html
+        with _db_session(clean_auth_db) as db:
+            batch = db.scalar(select(ProductionBatch).where(ProductionBatch.batch_code == "BT-026"))
+            assert batch
+            batch.status = BatchStatus.FIRING
+            db.commit()
+        html = guest.get(path).text.replace("\xa0", " ")
+        assert "Chứng thực nguồn gốc" not in html
+        assert "Đang sản xuất — nhật ký còn được cập nhật" in html
+
+
+def test_public_batch_service_preserves_printed_codes_and_hides_drafts(
     clean_auth_db: str,
 ) -> None:
     seeded = _seed_trace_fixture(clean_auth_db)
@@ -318,8 +438,8 @@ def test_public_batch_service_returns_ordered_bilingual_trace_and_hides_draft_or
             media_repository=MediaRepository(db),
         )
 
-        # Locked, unverified, and missing batches return None
-        assert service.get_batch_by_code(seeded.locked_batch_code, lang="vi") is None
+        locked = service.get_batch_by_code(seeded.locked_batch_code, lang="vi")
+        assert locked is not None and not locked.products
         assert service.get_batch_by_code(seeded.unverified_batch_code, lang="vi") is None
         assert service.get_batch_by_code("BT-UNKNOWN", lang="vi") is None
         assert service.get_batch_by_code("../evil", lang="vi") is None
@@ -435,10 +555,13 @@ def test_public_traceability_page_renders_mockup_sections_bilingual_lightbox_and
         en_pos_3 = en_plain.index("Nung và kiểm tra")
         assert en_pos_1 < en_pos_2 < en_pos_3
 
-        # Unknown, locked, unverified workshop, and unsafe batch_codes return HTML 404
+        locked = guest.get(f"/lo-gom/{seeded.locked_batch_code}")
+        assert locked.status_code == 200 and "Lô xưởng bị khóa" in locked.text
+        assert "/xuong/xuong-bi-khoa" not in locked.text
+
+        # Unknown, unverified workshop, and unsafe batch_codes return HTML 404
         for bad_code in (
             "BT-UNKNOWN",
-            seeded.locked_batch_code,
             seeded.unverified_batch_code,
             "BT-BAD.CODE",
         ):
