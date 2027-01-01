@@ -44,6 +44,7 @@ class PublicWorkshopSummary(BaseModel):
     opening_hours: str
     is_open_now: bool
     has_experience: bool
+    supports_vietqr: bool = False
     latitude: float | None
     longitude: float | None
     cover_image: PublicMediaImage | None
@@ -146,6 +147,7 @@ def _build_summary(
         opening_hours=workshop.opening_hours,
         is_open_now=workshop.is_open_now,
         has_experience=workshop.has_experience,
+        supports_vietqr=workshop.supports_vietqr,
         latitude=float(workshop.latitude) if workshop.latitude is not None else None,
         longitude=float(workshop.longitude) if workshop.longitude is not None else None,
         cover_image=cover_image,

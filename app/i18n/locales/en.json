@@ -220,7 +220,8 @@
       "product": "This product is no longer public.",
       "size": "The file exceeds the 10 MB limit.",
       "format": "Choose a valid PNG, JPG or PDF file."
-    }
+    },
+    "cart_prefill_banner": "Pre-filled {count} item(s) from your cart for a wholesale quote request."
   },
   "site": {
     "title_default": "vCraft Bát Tràng",
@@ -885,7 +886,9 @@
       "bilingual_hint": "Vietnamese fields are required; English fields are optional for international visitors.",
       "hours_experience": "Opening Hours & Pottery Experience",
       "coordinates": "Village Map Coordinates",
-      "media": "Workshop Gallery & Quality Certificates"
+      "media": "Workshop Gallery & Quality Certificates",
+      "bank": "VietQR Bank Receiving Account",
+      "bank_hint": "Stored privately to generate VietQR payment codes for retail orders — never exposed on public workshop pages, APIs, or the map."
     },
     "fields": {
       "name_vi": "Workshop Name (Vietnamese)",
@@ -918,7 +921,13 @@
       "experience_desc_en_placeholder": "Hands-on pottery wheel throwing and cobalt brushwork...",
       "latitude": "Latitude",
       "longitude": "Longitude",
-      "coord_picker_hint": "Enter WGS84 coordinates in Bát Tràng Commune (e.g. 20.977200, 105.914500) or leave blank. An interactive mini-map picker will attach here."
+      "coord_picker_hint": "Enter WGS84 coordinates in Bát Tràng Commune (e.g. 20.977200, 105.914500) or leave blank. An interactive mini-map picker will attach here.",
+      "bank_bin": "Bank (NAPAS)",
+      "bank_bin_placeholder": "Select a bank...",
+      "bank_account_number": "Account number",
+      "bank_account_number_placeholder": "Example: 0123456789",
+      "bank_account_holder": "Account holder name (ASCII)",
+      "bank_account_holder_placeholder": "Example: NGUYEN VAN AN"
     },
     "media": {
       "gallery_heading": "Workshop & Kiln Photos",
@@ -954,7 +963,10 @@
       "coordinates_pair_required": "Please provide both latitude and longitude, or leave both blank.",
       "media_invalid": "One or more media IDs are invalid, exceed the limit, or belong to the wrong category.",
       "cover_media_invalid": "Cover image must be one of the workshop gallery photos.",
-      "media_forbidden": "You do not have permission to attach media owned by another account."
+      "media_forbidden": "You do not have permission to attach media owned by another account.",
+      "bank_bin_invalid": "Please select a supported NAPAS bank from the list.",
+      "bank_account_number_invalid": "Account number must contain 6 to 19 digits.",
+      "bank_account_holder_invalid": "Account holder name must be 2 to 100 unaccented characters."
     },
     "messages": {
       "save_success": "Workshop profile saved and synchronized with your public page.",
@@ -1047,7 +1059,9 @@
       "description_en": "Description (English)",
       "description_en_placeholder": "Describe clay body, glaze technique, firing temperature, and motif story...",
       "media_heading": "Product Photos (WebP)",
-      "media_hint": "Upload multiple sharp angles and select one cover photo for the catalog."
+      "media_hint": "Upload multiple sharp angles and select one cover photo for the catalog.",
+      "stock_quantity": "Retail stock quantity",
+      "sale_enabled": "Enable direct retail sale (Add to cart)"
     },
     "glazes": {
       "men_lam": "Cobalt glaze",
@@ -1059,7 +1073,10 @@
     },
     "status": {
       "published": "Published",
-      "hidden": "Hidden"
+      "hidden": "Hidden",
+      "stock_count": "Stock: {count}",
+      "out_of_stock": "Out of stock",
+      "rfq_only": "Wholesale RFQ only"
     },
     "empty": {
       "heading": "No products yet",
@@ -1080,7 +1097,8 @@
       "price_invalid": "Price (VND) must be a positive whole number.",
       "media_invalid": "Product image selection is invalid.",
       "cover_media_invalid": "Cover photo must belong to the product's uploaded photos.",
-      "media_forbidden": "You cannot attach media uploaded by another account."
+      "media_forbidden": "You cannot attach media uploaded by another account.",
+      "stock_invalid": "Stock quantity must be an integer between 0 and 100,000."
     }
   },
   "search": {
@@ -1163,7 +1181,16 @@
     "view_all_category": "Browse category",
     "not_found_heading": "Ceramic Piece Not Found",
     "not_found_message": "The piece you requested does not exist, is currently hidden, or belongs to an unverified workshop.",
-    "browse_catalog": "Explore Ceramic Catalog"
+    "browse_catalog": "Explore Ceramic Catalog",
+    "stock_in_stock": "{count} in stock",
+    "stock_low_stock": "Low stock · {count} left",
+    "stock_out_of_stock": "Out of stock · Wholesale RFQ only",
+    "stock_rfq_only": "Wholesale RFQ only",
+    "qty_label": "Quantity",
+    "qty_decrease_aria": "Decrease quantity",
+    "qty_increase_aria": "Increase quantity",
+    "add_to_cart": "Add to cart",
+    "added_to_cart": "Added {qty} item(s) to your cart."
   },
   "batch_lookup": {
     "page_title": "Batch lookup",
@@ -1418,6 +1445,41 @@
       "badge": "Offline copy",
       "message": "You are viewing a saved offline copy of this batch journey because your device has lost connectivity.",
       "reload": "Reload"
+    }
+  },
+  "cart": {
+    "open_aria": "Open shopping cart",
+    "open_title": "Cart",
+    "dialog_aria": "Workshop shopping cart",
+    "close_aria": "Close cart",
+    "heading": "Your Cart",
+    "empty_heading": "Your cart is empty",
+    "empty_body": "Add handcrafted ceramics from Bát Tràng Commune, Hanoi to place a retail order or convert into a wholesale quote request.",
+    "explore_cta": "Explore Ceramics",
+    "loading": "Syncing live prices and stock...",
+    "vietqr_badge": "VietQR supported",
+    "subtotal_label": "Workshop subtotal",
+    "shipping_label": "Shipping",
+    "shipping_free": "Free",
+    "workshop_total_label": "Workshop total",
+    "freeship_remaining": "Add {amount} more for free shipping from this workshop.",
+    "freeship_unlocked": "Free shipping unlocked for this workshop.",
+    "grand_subtotal": "Cart subtotal",
+    "grand_shipping": "Total shipping",
+    "grand_total": "Grand total",
+    "checkout_cta": "Proceed to checkout",
+    "rfq_cta": "Convert cart to wholesale RFQ",
+    "clear_btn": "Clear cart",
+    "remove_aria": "Remove item from cart",
+    "qty_decrease_aria": "Decrease item quantity",
+    "qty_increase_aria": "Increase item quantity",
+    "warnings": {
+      "unavailable": "Some items are no longer available or their workshop is paused.",
+      "insufficient_stock": "Requested quantity exceeds stock ({available} left).",
+      "sale_disabled": "This piece is currently available for wholesale RFQ only."
+    },
+    "errors": {
+      "sync_failed": "Could not sync cart right now. Please try again."
     }
   }
 }

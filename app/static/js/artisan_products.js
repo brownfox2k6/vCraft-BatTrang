@@ -243,6 +243,14 @@ function initArtisanProducts() {
     if (publishedCheckbox instanceof HTMLInputElement) {
       publishedCheckbox.checked = true;
     }
+    const saleCheckbox = form.elements.namedItem("sale_enabled");
+    if (saleCheckbox instanceof HTMLInputElement) {
+      saleCheckbox.checked = true;
+    }
+    const stockInput = form.elements.namedItem("stock_quantity");
+    if (stockInput instanceof HTMLInputElement) {
+      stockInput.value = "20";
+    }
     managedMedia = [];
     coverMediaId = null;
     renderManagedMedia();
@@ -277,6 +285,7 @@ function initArtisanProducts() {
     setVal("category_id", product.category_id);
     setVal("glaze_type", product.glaze_type);
     setVal("price_vnd", product.price_vnd);
+    setVal("stock_quantity", product.stock_quantity ?? 20);
     setVal("dimensions", product.dimensions || "");
     setVal("name_vi", product.name_vi);
     setVal("name_en", product.name_en || "");
@@ -285,6 +294,10 @@ function initArtisanProducts() {
     const publishedCheckbox = form.elements.namedItem("is_published");
     if (publishedCheckbox instanceof HTMLInputElement) {
       publishedCheckbox.checked = Boolean(product.is_published);
+    }
+    const saleCheckbox = form.elements.namedItem("sale_enabled");
+    if (saleCheckbox instanceof HTMLInputElement) {
+      saleCheckbox.checked = product.sale_enabled !== false;
     }
 
     managedMedia = Array.isArray(product.media) ? [...product.media] : [];
@@ -371,7 +384,23 @@ function initArtisanProducts() {
       const glazeTag = document.createElement("span");
       glazeTag.className = "rounded-full bg-terracotta-soft px-2 py-0.5 text-terracotta";
       glazeTag.textContent = glazes[product.glaze_type] || product.glaze_type;
-      metaRow.append(catTag, glazeTag);
+      const stockTag = document.createElement("span");
+      const qty = Number(product.stock_quantity ?? 0);
+      const statusLabels = i18n.status || {};
+      if (product.sale_enabled === false) {
+        stockTag.className = "rounded-full bg-cream-deep px-2 py-0.5 text-ink-muted";
+        stockTag.textContent = statusLabels.rfq_only || "RFQ only";
+      } else if (qty <= 0) {
+        stockTag.className = "rounded-full bg-terracotta-soft px-2 py-0.5 text-terracotta";
+        stockTag.textContent = statusLabels.out_of_stock || "Out of stock";
+      } else {
+        stockTag.className = "rounded-full bg-sage-soft px-2 py-0.5 text-sage";
+        stockTag.textContent = (statusLabels.stock_count_tpl || "Stock: __COUNT__").replace(
+          "__COUNT__",
+          String(qty)
+        );
+      }
+      metaRow.append(catTag, glazeTag, stockTag);
 
       const title = document.createElement("h3");
       title.className = "font-display text-lg font-bold text-ink";
@@ -475,9 +504,11 @@ function initArtisanProducts() {
     const categoryId = String(fd.get("category_id") || "").trim();
     const glazeType = String(fd.get("glaze_type") || "").trim();
     const priceRaw = String(fd.get("price_vnd") || "").trim();
+    const stockRaw = String(fd.get("stock_quantity") ?? "").trim();
     const nameVi = String(fd.get("name_vi") || "").trim();
     const descriptionVi = String(fd.get("description_vi") || "").trim();
     const priceNum = Number(priceRaw);
+    const stockNum = stockRaw === "" ? NaN : Number(stockRaw);
 
     let hasClientError = false;
     if (!categoryId) {
@@ -490,6 +521,10 @@ function initArtisanProducts() {
     }
     if (!Number.isInteger(priceNum) || priceNum <= 0) {
       setFieldError("price_vnd", form.dataset.msgPrice || "");
+      hasClientError = true;
+    }
+    if (!Number.isInteger(stockNum) || stockNum < 0 || stockNum > 100000) {
+      setFieldError("stock_quantity", form.dataset.msgStock || "");
       hasClientError = true;
     }
     if (nameVi.length < 2 || nameVi.length > 200) {
@@ -507,10 +542,13 @@ function initArtisanProducts() {
     }
 
     const publishedCheckbox = form.elements.namedItem("is_published");
+    const saleCheckbox = form.elements.namedItem("sale_enabled");
     const payload = {
       category_id: categoryId,
       glaze_type: glazeType,
       price_vnd: priceNum,
+      stock_quantity: stockNum,
+      sale_enabled: saleCheckbox instanceof HTMLInputElement ? saleCheckbox.checked : true,
       dimensions: String(fd.get("dimensions") || "").trim() || null,
       name_vi: nameVi,
       name_en: String(fd.get("name_en") || "").trim() || null,

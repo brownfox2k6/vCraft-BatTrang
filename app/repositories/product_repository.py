@@ -187,6 +187,23 @@ class ProductRepository:
             ).all()
         )
 
+    def list_by_ids_with_workshop_and_category(
+        self,
+        product_ids: Sequence[uuid.UUID],
+    ) -> list[tuple[Product, Workshop, Category]]:
+        """Fetch products joined with their workshop and category for cart/RFQ resolution."""
+        if not product_ids:
+            return []
+        stmt = (
+            select(Product, Workshop, Category)
+            .join(Workshop, Product.workshop_id == Workshop.id)
+            .join(Category, Product.category_id == Category.id)
+            .options(selectinload(Product.media_items))
+            .where(Product.id.in_(product_ids))
+        )
+        rows = self._session.execute(stmt).all()
+        return [(row[0], row[1], row[2]) for row in rows]
+
     def get_by_id(self, product_id: uuid.UUID) -> Product | None:
         """Fetch a product by ID with its ordered media attachments."""
         return self._session.scalar(

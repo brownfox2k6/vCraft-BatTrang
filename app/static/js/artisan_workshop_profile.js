@@ -7,6 +7,7 @@
 import { ApiClientError, apiFetch } from "./api.js";
 
 const PHONE_PATTERN = /^[0-9+\-\s().]{8,32}$/;
+const BANK_ACCOUNT_PATTERN = /^\d{6,19}$/;
 const VI_TAB_FIELDS = new Set(["name_vi", "address_vi", "history_vi"]);
 
 function parseBootstrap() {
@@ -96,6 +97,21 @@ function validateForm(form, values) {
       if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
         errors.longitude = form.dataset.msgLongitude || "";
       }
+    }
+  }
+
+  const bankBin = String(values.bank_bin || "").trim();
+  const bankAccount = String(values.bank_account_number || "").replace(/\s+/g, "");
+  const bankHolder = String(values.bank_account_holder || "").trim();
+  if (bankBin || bankAccount || bankHolder) {
+    if (!bankBin) {
+      errors.bank_bin = form.dataset.msgBankBin || "";
+    }
+    if (!BANK_ACCOUNT_PATTERN.test(bankAccount)) {
+      errors.bank_account_number = form.dataset.msgBankAccount || "";
+    }
+    if (bankHolder.length < 2 || bankHolder.length > 100) {
+      errors.bank_account_holder = form.dataset.msgBankHolder || "";
     }
   }
   return errors;
@@ -366,6 +382,9 @@ function initArtisanProfileForm(root) {
       experience_desc_en: String(values.experience_desc_en || "") || null,
       latitude: latRaw ? Number(latRaw) : null,
       longitude: lngRaw ? Number(lngRaw) : null,
+      bank_bin: String(values.bank_bin || "").trim() || null,
+      bank_account_number: String(values.bank_account_number || "").replace(/\s+/g, "") || null,
+      bank_account_holder: String(values.bank_account_holder || "").trim() || null,
       cover_media_id: state.coverMediaId,
       gallery_media_ids: state.gallery.map((item) => item.id),
       certificate_media_ids: state.certificate.map((item) => item.id),
@@ -389,6 +408,10 @@ function initArtisanProfileForm(root) {
         state.certificate = [...updated.certificate_media];
       }
       state.coverMediaId = updated.cover_media_id || null;
+      const holderInput = form.querySelector('[name="bank_account_holder"]');
+      if (holderInput instanceof HTMLInputElement && typeof updated.bank_account_holder === "string") {
+        holderInput.value = updated.bank_account_holder;
+      }
       renderMediaList("gallery");
       renderMediaList("certificate");
 

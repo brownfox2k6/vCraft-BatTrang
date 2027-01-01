@@ -141,10 +141,78 @@
               {% endif %}
             </dl>
 
-            <div class="space-y-2.5 pt-1">
-              <a href="{{ product.rfq_url }}" class="btn-primary w-full justify-center py-3 text-sm sm:text-base">
-                {{ t("product_detail.rfq_cta") }}
-              </a>
+            <div class="space-y-3 pt-1">
+              {% if not product.sale_enabled %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-ink-muted">
+                  {{ t("product_detail.stock_rfq_only") }}
+                </span>
+              {% elif product.stock_quantity <= 0 %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-terracotta-soft px-3 py-1 text-xs font-semibold text-terracotta">
+                  {{ t("product_detail.stock_out_of_stock") }}
+                </span>
+              {% elif product.stock_quantity <= 5 %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-terracotta-soft px-3 py-1 text-xs font-semibold text-terracotta">
+                  {{ t("product_detail.stock_low_stock", count=product.stock_quantity) }}
+                </span>
+              {% else %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1 text-xs font-semibold text-sage">
+                  {{ t("product_detail.stock_in_stock", count=product.stock_quantity) }}
+                </span>
+              {% endif %}
+
+              {% set can_add_to_cart = product.sale_enabled and product.stock_quantity > 0 and ((not current_user) or (current_user.role == "buyer")) %}
+              {% if can_add_to_cart %}
+                <div
+                  data-cart-add-box
+                  data-product-id="{{ product.id }}"
+                  data-max-stock="{{ product.stock_quantity }}"
+                  class="space-y-2.5"
+                >
+                  <div class="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
+                    <div class="inline-flex shrink-0 items-center justify-between overflow-hidden rounded-lg border border-clay-border bg-cream">
+                      <button
+                        type="button"
+                        data-cart-qty-dec
+                        aria-label="{{ t('product_detail.qty_decrease_aria') }}"
+                        class="flex h-11 w-10 cursor-pointer items-center justify-center text-base font-bold text-ink transition-colors hover:bg-cream-deep"
+                      >&minus;</button>
+                      <input
+                        type="number"
+                        data-cart-qty-input
+                        aria-label="{{ t('product_detail.qty_label') }}"
+                        value="1"
+                        min="1"
+                        max="{{ product.stock_quantity }}"
+                        step="1"
+                        class="h-11 w-12 bg-transparent text-center text-sm font-semibold text-ink focus:outline-none"
+                      >
+                      <button
+                        type="button"
+                        data-cart-qty-inc
+                        aria-label="{{ t('product_detail.qty_increase_aria') }}"
+                        class="flex h-11 w-10 cursor-pointer items-center justify-center text-base font-bold text-ink transition-colors hover:bg-cream-deep"
+                      >+</button>
+                    </div>
+                    <button
+                      type="button"
+                      data-cart-add
+                      data-added-tpl="{{ t('product_detail.added_to_cart', qty='__QTY__') }}"
+                      class="btn-primary flex-1 justify-center py-3 text-sm sm:text-base cursor-pointer"
+                    >
+                      {{ t("product_detail.add_to_cart") }}
+                    </button>
+                  </div>
+                  <p data-cart-add-feedback role="status" aria-live="polite" hidden class="text-xs font-medium text-sage"></p>
+                  <a href="{{ product.rfq_url }}" class="btn-secondary w-full justify-center py-2.5 text-sm">
+                    {{ t("product_detail.rfq_cta") }}
+                  </a>
+                </div>
+              {% else %}
+                <a href="{{ product.rfq_url }}" class="btn-primary w-full justify-center py-3 text-sm sm:text-base">
+                  {{ t("product_detail.rfq_cta") }}
+                </a>
+              {% endif %}
+
               <p class="text-center text-xs leading-relaxed text-ink-muted">
                 {{ t("product_detail.rfq_note") }}
               </p>

@@ -65,6 +65,7 @@ class PublicProductWorkshopCard(BaseModel):
     address: str
     opening_hours: str
     is_open_now: bool
+    supports_vietqr: bool = False
 
 
 class PublicProductBatchCard(BaseModel):
@@ -82,11 +83,14 @@ class PublicProductBatchCard(BaseModel):
 class PublicProductDetail(BaseModel):
     """Full localized exhibition detail model rendered on /san-pham/{slug}."""
 
+    id: uuid.UUID
     slug: str
     name: str
     description: str
     price_vnd: int
     price_formatted: str
+    sale_enabled: bool = True
+    stock_quantity: int = 20
     category_name: str
     category_slug: str
     glaze_type: str
@@ -306,11 +310,14 @@ class PublicProductService:
                 )
 
         return PublicProductDetail(
+            id=product.id,
             slug=product.slug,
             name=localized_field(product, "name", resolved_lang),
             description=localized_field(product, "description", resolved_lang),
             price_vnd=product.price_vnd,
             price_formatted=format_currency(product.price_vnd, resolved_lang),
+            sale_enabled=product.sale_enabled,
+            stock_quantity=product.stock_quantity,
             category_name=localized_field(cat, "name", resolved_lang),
             category_slug=cat.slug,
             glaze_type=product.glaze_type,
@@ -324,6 +331,7 @@ class PublicProductService:
                 address=localized_field(ws, "address", resolved_lang),
                 opening_hours=ws.opening_hours,
                 is_open_now=ws.is_open_now,
+                supports_vietqr=ws.supports_vietqr,
             ),
             rfq_url=f"/yeu-cau-bao-gia/tao?{rfq_query}",
             related_products=related_products,

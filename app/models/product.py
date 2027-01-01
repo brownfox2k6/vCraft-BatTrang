@@ -96,6 +96,7 @@ class Product(Base):
             name="ck_products_glaze_type",
         ),
         CheckConstraint("price_vnd > 0", name="ck_products_price_vnd_positive"),
+        CheckConstraint("stock_quantity >= 0", name="ck_products_stock_nonnegative"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -129,6 +130,12 @@ class Product(Base):
     )
     is_featured: Mapped[bool] = mapped_column(
         Boolean, index=True, nullable=False, default=False, server_default=text("false")
+    )
+    sale_enabled: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    stock_quantity: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=20, server_default=text("20")
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

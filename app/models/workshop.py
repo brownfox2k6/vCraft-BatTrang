@@ -135,6 +135,13 @@ class Workshop(Base):
             "longitude IS NULL OR (longitude >= -180 AND longitude <= 180)",
             name="ck_workshops_longitude",
         ),
+        CheckConstraint(
+            "(bank_bin IS NULL AND bank_account_number IS NULL AND bank_account_holder IS NULL) "
+            "OR (bank_bin IS NOT NULL AND length(trim(bank_bin)) > 0 "
+            "AND bank_account_number IS NOT NULL AND length(trim(bank_account_number)) > 0 "
+            "AND bank_account_holder IS NOT NULL AND length(trim(bank_account_holder)) > 0)",
+            name="ck_workshops_bank_complete",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -185,6 +192,9 @@ class Workshop(Base):
     )
     locked_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
     locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    bank_bin: Mapped[str | None] = mapped_column(String(6), nullable=True)
+    bank_account_number: Mapped[str | None] = mapped_column(String(19), nullable=True)
+    bank_account_holder: Mapped[str | None] = mapped_column(String(100), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -202,6 +212,15 @@ class Workshop(Base):
         cascade="all, delete-orphan",
         order_by="WorkshopMedia.sort_order",
     )
+
+    @property
+    def supports_vietqr(self) -> bool:
+        """Return True when all three private VietQR bank fields are configured."""
+        return bool(
+            (self.bank_bin or "").strip()
+            and (self.bank_account_number or "").strip()
+            and (self.bank_account_holder or "").strip()
+        )
 
 
 class WorkshopMedia(Base):

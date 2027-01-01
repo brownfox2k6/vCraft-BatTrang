@@ -54,6 +54,7 @@
     data-msg-description-vi="{{ t('artisan_products.errors.description_vi_invalid') }}"
     data-msg-glaze="{{ t('artisan_products.errors.glaze_invalid') }}"
     data-msg-price="{{ t('artisan_products.errors.price_invalid') }}"
+    data-msg-stock="{{ t('artisan_products.errors.stock_invalid') }}"
     class="surface-card space-y-6 p-5 sm:p-7"
   >
     {{ csrf_input() }}
@@ -73,7 +74,7 @@
       </button>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
       <div class="min-w-0">
         <label for="product-category-id" class="form-label">
           {{ t("artisan_products.form.category") }}{{ required_mark() }}
@@ -114,6 +115,24 @@
           class="form-input"
         >
         <p data-field-error="price_vnd" hidden class="form-error"></p>
+      </div>
+
+      <div class="min-w-0">
+        <label for="product-stock-quantity" class="form-label">
+          {{ t("artisan_products.form.stock_quantity") }}{{ required_mark() }}
+        </label>
+        <input
+          id="product-stock-quantity"
+          name="stock_quantity"
+          type="number"
+          min="0"
+          max="100000"
+          step="1"
+          value="20"
+          required
+          class="form-input"
+        >
+        <p data-field-error="stock_quantity" hidden class="form-error"></p>
       </div>
 
       <div class="min-w-0">
@@ -271,16 +290,29 @@
     </div>
 
     <div class="flex flex-col gap-3 border-t border-clay-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-      <label class="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
-        <input
-          id="product-is-published"
-          name="is_published"
-          type="checkbox"
-          checked
-          class="h-4 w-4 shrink-0 rounded border-clay-border accent-cobalt"
-        >
-        <span>{{ t("artisan_products.form.is_published") }}</span>
-      </label>
+      <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-5">
+        <label class="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
+          <input
+            id="product-is-published"
+            name="is_published"
+            type="checkbox"
+            checked
+            class="h-4 w-4 shrink-0 rounded border-clay-border accent-cobalt"
+          >
+          <span>{{ t("artisan_products.form.is_published") }}</span>
+        </label>
+
+        <label class="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
+          <input
+            id="product-sale-enabled"
+            name="sale_enabled"
+            type="checkbox"
+            checked
+            class="h-4 w-4 shrink-0 rounded border-clay-border accent-cobalt"
+          >
+          <span>{{ t("artisan_products.form.sale_enabled") }}</span>
+        </label>
+      </div>
 
       <button type="submit" data-product-submit class="btn-primary justify-center">
         {{ t("artisan_products.actions.create") }}
