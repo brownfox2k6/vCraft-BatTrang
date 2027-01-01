@@ -7,7 +7,8 @@ from collections.abc import Sequence
 from sqlalchemy import case, delete, select, text
 from sqlalchemy.orm import Session, selectinload
 
-from app.models.batch import BatchMilestone, BatchProduct, BatchType, ProductionBatch
+from app.models.batch import BatchMilestone, BatchProduct, BatchStatus, BatchType, ProductionBatch
+from app.models.media import MediaAsset
 from app.models.product import Category, Product
 from app.models.rfq import RfqAllocation
 from app.models.workshop import Workshop
@@ -56,7 +57,7 @@ class BatchRepository:
         self,
         batch_code: str,
     ) -> tuple[ProductionBatch, Workshop] | None:
-        """Fetch a publicly visible batch belonging to a verified, active workshop."""
+        """Keep printed codes traceable after a verified workshop is locked."""
         row = self._session.execute(
             select(ProductionBatch, Workshop)
             .join(Workshop, ProductionBatch.workshop_id == Workshop.id)
@@ -64,13 +65,32 @@ class BatchRepository:
             .where(
                 ProductionBatch.batch_code == batch_code,
                 Workshop.is_verified.is_(True),
-                Workshop.is_active.is_(True),
             )
         ).first()
         if row is None:
             return None
         batch, workshop = row
         return batch, workshop
+
+    def latest_completed(self) -> list[tuple[ProductionBatch, Workshop, MediaAsset | None]]:
+        rows = self._session.execute(
+            select(ProductionBatch, Workshop, MediaAsset)
+            .select_from(ProductionBatch)
+            .join(Workshop, ProductionBatch.workshop_id == Workshop.id)
+            .outerjoin(MediaAsset, ProductionBatch.hero_media_id == MediaAsset.id)
+            .where(
+                ProductionBatch.status == BatchStatus.COMPLETED,
+                Workshop.is_verified.is_(True),
+                Workshop.is_active.is_(True),
+            )
+            .order_by(
+                ProductionBatch.completed_at.desc().nulls_last(),
+                ProductionBatch.created_at.desc(),
+                ProductionBatch.id.desc(),
+            )
+            .limit(4)
+        )
+        return [(batch, workshop, asset) for batch, workshop, asset in rows]
 
     def list_published_products_for_batch(
         self,

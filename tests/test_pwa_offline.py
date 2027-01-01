@@ -201,6 +201,8 @@ def test_batch_traceability_page_exposes_offline_banner_and_recent_cache_hooks(
         assert 'data-workshop-name="Xưởng Gốm Ngoại Tuyến"' in vi_html
         assert "data-offline-banner" in vi_html
         assert "data-offline-reload" in vi_html
+        assert "Chứng thực nguồn gốc" not in vi_html.replace("\xa0", " ")
+        assert "nhật ký còn được cập nhật" in vi_html.replace("\xa0", " ")
         assert "Bản lưu ngoại\u00a0tuyến" in vi_html
         assert "/static/js/pwa_offline.js" in vi_html
 
@@ -208,3 +210,15 @@ def test_batch_traceability_page_exposes_offline_banner_and_recent_cache_hooks(
         en_resp = anon.get(f"/lo-gom/{batch_code}")
         assert en_resp.status_code == 200
         assert "Offline copy" in en_resp.text
+        assert "data-save-offline" in en_resp.text and "Save offline" in en_resp.text
+        assert anon.post(
+            "/api/auth/login", json={"email": owner_email, "password": "ValidPassword1"}
+        ).is_success
+        path = f"/lo-gom/{batch_code}"
+        personal = anon.get(path)
+        assert "private" in personal.headers["cache-control"]
+        assert owner_email in personal.text
+        public = anon.get(path, headers={"X-Vcraft-Offline": "1"})
+        assert "Offline Pottery Studio" in public.text and owner_email not in public.text
+        assert "private" not in public.headers.get("cache-control", "")
+        assert '<meta name="csrf-token" content="">' in public.text

@@ -144,6 +144,8 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (BATCH_TRACE_RE.test(pathname)) {
+    // The save button handles its own cache write and must never save the fallback page.
+    if (request.headers.get("X-Vcraft-Offline") === "1") return;
     event.respondWith(
       networkFirst(request, QR_PAGES_CACHE, {
         cacheKey: normalizeBatchCacheKey(url),

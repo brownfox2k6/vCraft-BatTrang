@@ -9,8 +9,14 @@ from app.core.responses import ApiError, ApiResponse
 from app.i18n import Lang
 from app.i18n.catalog import translate
 from app.repositories.batch_repository import BatchRepository
-from app.routers.dependencies import get_batch_qr_service, get_batch_repository, get_request_lang
+from app.routers.dependencies import (
+    get_batch_qr_service,
+    get_batch_repository,
+    get_public_batch_service,
+    get_request_lang,
+)
 from app.services.batch_qr_service import BatchQrService
+from app.services.public_batch_service import BatchLookup, PublicBatchService
 
 router = APIRouter(prefix="/api/batches", tags=["batches-qr"])
 
@@ -23,6 +29,17 @@ def _batch_not_found_response(lang: Lang) -> JSONResponse:
         )
     )
     return JSONResponse(status_code=404, content=body.model_dump(mode="json"))
+
+
+@router.get("/lookup", response_model_exclude_none=True)
+def lookup_batch(
+    service: Annotated[PublicBatchService, Depends(get_public_batch_service)],
+    lang: Annotated[Lang, Depends(get_request_lang)],
+    response: Response,
+    code: str = "",
+) -> ApiResponse[BatchLookup]:
+    response.headers["Vary"] = "Cookie"
+    return ApiResponse(data=service.lookup(code, lang=lang))
 
 
 @router.get("/{batch_code}/qr")

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bg-gradient-to-b from-cream-deep via-cream to-cream">
+  <div class="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <header class="max-w-2xl space-y-3">
+      <h1 class="font-display text-4xl font-bold text-balance text-cobalt sm:text-5xl">{{ page_title }}</h1>
+      <p class="text-pretty text-ink-muted">{{ t('batch_lookup.intro') }}</p>
+    </header>
+    <div class="grid gap-5 md:grid-cols-2">
+      <form action="/truy-xuat" method="get" class="surface-card min-w-0 space-y-4 p-5 sm:p-6">
+        <label for="batch-code" class="block font-display text-2xl font-bold">{{ t('batch_lookup.enter') }}</label>
+        <div class="flex flex-wrap gap-3">
+          <input class="form-input mt-0 min-w-0 flex-1 basis-32 font-mono" id="batch-code" type="text" name="code"
+            value="{{ code }}" placeholder="{{ t('batch_lookup.example') }}" autocapitalize="characters" spellcheck="false" required
+            {% if code.strip() %}aria-invalid="true" aria-describedby="lookup-error"{% endif %}>
+          <button class="btn-primary" type="submit">{{ t('batch_lookup.submit') }}</button>
+        </div>
+        {% if code.strip() %}
+        <p id="lookup-error" class="alert-error text-pretty" role="alert">{{ t('batch_lookup.missing') }}</p>
+        {% endif %}
+      </form>
+      <section class="surface-card min-w-0 space-y-4 p-5 sm:p-6" data-scanner
+        data-unsupported="{{ t('batch_lookup.unsupported') }}" data-denied="{{ t('batch_lookup.denied') }}"
+        data-invalid="{{ t('batch_lookup.invalid') }}" data-missing="{{ t('batch_lookup.missing') }}"
+        data-failed="{{ t('batch_lookup.failed') }}">
+        <h2 class="font-display text-2xl font-bold">{{ t('batch_lookup.camera') }}</h2>
+        <button type="button" hidden data-open-camera class="btn-secondary max-w-full whitespace-normal">
+          <svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M7 7h3v3H7zM14 7h3v3h-3zM7 14h3v3H7zm7 0h3v3h-3z"/>
+          </svg>
+          {{ t('batch_lookup.open') }}
+        </button>
+        <noscript><p class="surface-subtle p-3">{{ t('batch_lookup.unsupported') }}</p></noscript>
+        <div hidden data-viewfinder class="space-y-3">
+          <video class="aspect-video w-full rounded-xl bg-backdrop object-contain" muted playsinline aria-label="{{ t('batch_lookup.preview_aria') }}"></video>
+          <button type="button" class="btn-secondary" data-close-camera>{{ t('batch_lookup.close') }}</button>
+        </div>
+        <p role="alert" class="alert-error text-pretty" hidden></p>
+      </section>
+    </div>
+    {% if featured %}
+    <section class="space-y-4">
+      <h2 class="font-display text-2xl font-bold text-balance">{{ t('batch_lookup.featured') }}</h2>
+      <div class="grid gap-5 sm:grid-cols-2 {% if featured|length == 3 %}lg:grid-cols-3{% else %}lg:grid-cols-4{% endif %}">
+        {% for batch in featured %}
+        <a class="surface-card-interactive min-w-0 overflow-hidden" href="/lo-gom/{{ batch.batch_code }}">
+          {% if batch.photo %}
+          <img class="aspect-[16/10] w-full object-cover" src="{{ batch.photo.medium_url }}" alt=""
+            width="{{ batch.photo.width }}" height="{{ batch.photo.height }}" loading="lazy">
+          {% endif %}
+          <div class="space-y-1.5 break-words p-4">
+            <span class="font-mono text-sm font-semibold text-terracotta">{{ batch.batch_code }}</span>
+            <h3 class="font-display text-xl font-bold text-pretty text-cobalt">{{ batch.title }}</h3>
+            <p class="text-sm text-ink-muted">{{ batch.workshop_name }}</p>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts_extra %}
+  <script type="module" src="{{ static_url('/static/js/qr_scanner.js') }}"></script>
+{% endblock %}

@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 
+{% block head_extra %}
+  {# Opt in before the external stylesheet loads on the first QR navigation. #}
+  <style>@view-transition { navigation: auto; }</style>
+{% endblock %}
+
 {% block content %}
 {% set lb = namespace(index=0) %}
 <div
@@ -59,9 +64,11 @@
           {{ t("nav.explore") }}
         </a>
         <span aria-hidden="true" class="text-clay-border">&rsaquo;</span>
+        {% if batch.workshop.is_active %}
         <a href="/xuong/{{ batch.workshop.slug }}" class="text-ink-muted transition-colors hover:text-cobalt hover:underline">
           {{ batch.workshop.name }}
         </a>
+        {% else %}<span>{{ batch.workshop.name }}</span>{% endif %}
         <span aria-hidden="true" class="text-clay-border">&rsaquo;</span>
         <span class="font-semibold text-ink" aria-current="page">
           {{ t("batch_trace.batch_label", batch_code=batch.batch_code) }}
@@ -78,6 +85,24 @@
             <p class="font-display text-lg font-medium text-terracotta sm:text-xl">
               {{ batch.title }} &middot; {{ t("batch_trace.batch_label", batch_code=batch.batch_code) }}
             </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              {% set verified = batch.is_completed and batch.milestones %}
+              <span class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-balance {{ 'bg-sage-soft text-sage' if verified else 'bg-terracotta-soft text-terracotta' }}">
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  {% if verified %}
+                  <path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5zM8.5 12l2.5 2.5 5-5"/>
+                  {% else %}
+                  <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                  {% endif %}
+                </svg>
+                {{ t('batch_trace.verified' if verified else 'batch_trace.updating') }}
+              </span>
+              <button type="button" hidden data-save-offline aria-pressed="false"
+                data-saved="{{ t('batch_trace.saved') }}" class="btn-secondary max-w-full whitespace-normal">
+                {{ t('batch_trace.save') }}
+              </button>
+            </div>
+            <p hidden data-save-error role="alert" class="alert-error text-pretty">{{ t('batch_trace.save_error') }}</p>
           </header>
 
           {% if batch.milestones %}
@@ -217,9 +242,11 @@
                 </div>
                 <div class="min-w-0">
                   <h2 class="font-display text-xl font-bold leading-snug text-cobalt">
+                    {% if batch.workshop.is_active %}
                     <a href="/xuong/{{ batch.workshop.slug }}" class="transition-colors hover:underline">
                       {{ batch.workshop.name }}
                     </a>
+                    {% else %}{{ batch.workshop.name }}{% endif %}
                   </h2>
                   <p class="mt-0.5 text-xs leading-relaxed text-ink-muted">
                     {{ batch.workshop.tagline or batch.workshop.artisan_name }}
@@ -312,6 +339,7 @@
               </div>
             </div>
 
+            {% if batch.workshop.is_active %}
             <div class="pt-1">
               <a
                 href="/xuong/{{ batch.workshop.slug }}"
@@ -321,6 +349,7 @@
                 <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
+            {% endif %}
           </section>
 
           <p class="flex items-center justify-end gap-1.5 px-1 text-xs text-ink-muted">

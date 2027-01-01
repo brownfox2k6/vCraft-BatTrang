@@ -1,5 +1,6 @@
 """Public read-only service for QR traceability landing pages (/lo-gom/{batch_code})."""
 
+import re
 import uuid
 from datetime import date
 
@@ -30,6 +31,20 @@ def _resolve_product_cover_id(product: Product) -> uuid.UUID | None:
     return None
 
 
+class BatchLookup(BaseModel):
+    exists: bool
+    batch_code: str | None = None
+    trace_url: str | None = None
+    title: str | None = None
+
+
+class FeaturedBatch(BaseModel):
+    batch_code: str
+    title: str
+    workshop_name: str
+    photo: PublicMediaPhoto | None
+
+
 class PublicBatchWorkshop(BaseModel):
     """Publicly safe verified workshop summary rendered on /lo-gom/{batch_code}."""
 
@@ -38,6 +53,7 @@ class PublicBatchWorkshop(BaseModel):
     tagline: str | None
     artisan_name: str
     is_verified: bool
+    is_active: bool
 
 
 class PublicBatchMilestone(BaseModel):
@@ -85,6 +101,32 @@ class PublicBatchService:
         self._batches = batch_repository
         self._media = media_repository
 
+    def featured(self, *, lang: str) -> list[FeaturedBatch]:
+        return [
+            FeaturedBatch(
+                batch_code=batch.batch_code,
+                title=localized_field(batch, "title", lang),
+                workshop_name=localized_field(workshop, "name", lang),
+                photo=to_public_media_photo(asset) if asset else None,
+            )
+            for batch, workshop, asset in self._batches.latest_completed()
+        ]
+
+    def lookup(self, code: str, *, lang: str) -> BatchLookup:
+        normalized = code.strip().upper()
+        if not re.fullmatch(r"[A-Z0-9-]{3,32}", normalized):
+            return BatchLookup(exists=False)
+        found = self._batches.get_public_by_batch_code(normalized)
+        if found is None:
+            return BatchLookup(exists=False)
+        batch, _ = found
+        return BatchLookup(
+            exists=True,
+            batch_code=normalized,
+            trace_url=BatchQrService.trace_path(normalized),
+            title=localized_field(batch, "title", lang),
+        )
+
     def get_batch_by_code(
         self,
         batch_code: str,
@@ -102,7 +144,9 @@ class PublicBatchService:
 
         batch, ws = found
         resolved_lang = normalize_lang(lang)
-        product_rows = self._batches.list_published_products_for_batch(batch.id)
+        product_rows = (
+            self._batches.list_published_products_for_batch(batch.id) if ws.is_active else []
+        )
 
         ordered_milestones = sorted(
             batch.milestones,
@@ -211,6 +255,7 @@ class PublicBatchService:
                 tagline=raw_tagline or None,
                 artisan_name=ws.artisan_name,
                 is_verified=ws.is_verified,
+                is_active=ws.is_active,
             ),
             milestones=milestones,
             products=products,
