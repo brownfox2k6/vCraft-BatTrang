@@ -80,6 +80,13 @@ class _TestSettings(BaseSettings):
     test_database_url: str = "postgresql+psycopg://vcraft:vcraft@localhost:5432/vcraft_test"
 
 
+@pytest.fixture(autouse=True)
+def clear_request_limits() -> None:
+    from app.core.rate_limit import reset_rate_limits
+
+    reset_rate_limits()
+
+
 class MutableClock:
     """Controllable UTC clock for deterministic session expiry and rate-limit tests."""
 

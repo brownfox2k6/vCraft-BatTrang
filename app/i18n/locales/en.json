@@ -1,4 +1,25 @@
 {
+  "resubmit": {
+    "page_title": "Update your workshop application",
+    "link": "Edit a rejected application",
+    "lead": "Enter your application code, registered email and password to see the reason for rejection and edit your application.",
+    "code": "Application code",
+    "lookup": "Open application",
+    "reason": "Reason for rejection",
+    "hint": "You have 15 minutes to edit and resubmit your application.",
+    "submit": "Resubmit for review",
+    "success": "Your updated application has been sent to the Management Board for review.",
+    "remove": "Remove photo"
+  },
+  "password_change": {
+    "page_title": "Change password",
+    "first": "This is your first sign-in with a temporary password from the Management Board. Change your password to continue.",
+    "current_password": "Current password",
+    "new_password": "New password",
+    "confirm_password": "Confirm new password",
+    "hint": "Use at least 8 characters including letters and numbers. Changing your password signs you out on all other devices.",
+    "error": "Could not change your password. Please try again."
+  },
   "visits": {
     "page_title": "Workshop visits",
     "book": "Book a pottery session",
@@ -469,6 +490,10 @@
       "email_invalid": "Please enter a valid email address.",
       "email_exists": "This email address is already registered.",
       "password_required": "Please enter your password.",
+      "wrong_current": "Your current password is incorrect.",
+      "password_reused": "Choose a password different from your current password.",
+      "change_required": "Change your temporary password before continuing.",
+      "too_many": "Too many requests. Please try again later.",
       "password_too_short": "Password must be at least 8 characters.",
       "password_too_long": "Password must not exceed 128 characters.",
       "password_weak": "Password must include at least 1 letter and 1 number.",
@@ -803,6 +828,8 @@
       "longitude_invalid": "Longitude must be between -180 and 180.",
       "coordinates_pair_required": "Please provide both latitude and longitude, or leave both blank.",
       "workshop_media_required": "Please upload at least 1 workshop photo.",
+      "resubmit_denied": "Cannot access this application. Check your code, email and password and open it again.",
+      "not_rejected": "Only rejected applications can be edited.",
       "certificate_media_required": "Please upload at least 1 certificate or verification photo.",
       "media_invalid": "One or more attached media IDs are invalid or belong to the wrong category.",
       "media_rate_limited": "Too many image upload attempts. Please try again in {minutes} minute(s)."

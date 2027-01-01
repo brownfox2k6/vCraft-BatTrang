@@ -609,3 +609,90 @@ def test_successful_login_resets_failed_attempt_counter(
                 ).status_code
                 == 401
             )
+
+
+def provision_temporary_artisan(client: TestClient, url: str) -> dict[str, str]:
+    from tests.test_admin_workshops import _provision_payload
+    from tests.test_rfq_buyer_lifecycle import login, seed_user
+
+    seed_user(url, "board@example.com", UserRole.ADMIN)
+    login(client, "board@example.com")
+    response = client.post("/api/admin/workshops", json=_provision_payload())
+    assert response.status_code == 201
+    account = response.json()["data"]["account"]
+    return {"email": account["email"], "password": account["initial_password"]}
+
+
+def test_first_password_restricts_access_until_changed(
+    make_client: ClientFactory, clean_auth_db: str
+) -> None:
+    with make_client() as board, make_client() as first, make_client() as second:
+        credentials = provision_temporary_artisan(board, clean_auth_db)
+        for device in (first, second):
+            login = device.post("/api/auth/login", json={**credentials, "next": "/nghe-nhan"})
+            data = login.json()["data"]
+            assert data["user"]["must_change_password"] is True
+            assert data["redirect_to"] == "/tai-khoan/mat-khau"
+        blocked = first.get("/api/artisan/workshop")
+        assert (
+            blocked.status_code == 403
+            and blocked.json()["error"]["code"] == "PASSWORD_CHANGE_REQUIRED"
+        )
+        assert first.get("/api/auth/me").status_code == 403
+        assert first.get("/api/health").status_code == 200
+        assert first.get("/xuong").status_code == 200
+        page = first.get("/nghe-nhan", follow_redirects=False)
+        assert page.status_code == 303 and page.headers["location"] == "/tai-khoan/mat-khau"
+        new = "NewArtisanPassword2"
+        result = first.post(
+            "/api/auth/change-password",
+            json={
+                "current_password": credentials["password"],
+                "new_password": new,
+                "confirm_password": new,
+            },
+        )
+        assert result.status_code == 200
+        assert first.get("/api/auth/me").json()["data"]["user"]["must_change_password"] is False
+        assert first.get("/nghe-nhan").status_code == 200
+        assert second.get("/api/artisan/workshop").status_code == 401
+        assert second.post("/api/auth/login", json=credentials).status_code == 401
+        assert (
+            second.post("/api/auth/login", json={**credentials, "password": new}).status_code == 200
+        )
+        logs = board.get("/api/admin/audit-logs?action=auth.password_changed").json()["data"]
+        assert len(logs) == 1 and new not in str(logs) and credentials["password"] not in str(logs)
+
+
+def test_post_limits_are_scoped_and_expire(make_client: ClientFactory) -> None:
+    clock = MutableClock()
+    with make_client(
+        clock=clock,
+        register_rate_limit_max_attempts=1,
+        register_rate_limit_window_seconds=30,
+        application_rate_limit_max_attempts=1,
+        upload_rate_limit_max_attempts=1,
+        rfq_rate_limit_max_attempts=1,
+        booking_rate_limit_max_attempts=1,
+    ) as client:
+        endpoints = [
+            "/api/auth/register",
+            "/api/workshop-applications",
+            "/api/workshop-applications/media",
+            "/api/media/upload",
+            "/api/rfqs",
+            "/api/workshops/first/bookings",
+        ]
+        for url in endpoints:
+            assert client.post(url, json={}).status_code != 429
+            blocked = client.post(url.replace("first", "second"), json={})
+            assert blocked.status_code == 429, url
+            assert blocked.json()["error"]["code"] == "RATE_LIMIT_EXCEEDED"
+            assert int(blocked.headers["Retry-After"]) > 0
+        clock.advance(seconds=12)
+        client.cookies.set("vcraft_lang", "en")
+        response = client.post("/api/auth/register", json={})
+        assert response.headers["Retry-After"] == "18"
+        assert "Too many" in response.json()["error"]["message"]
+        clock.advance(seconds=18)
+        assert client.post("/api/auth/register", json={}).status_code == 422

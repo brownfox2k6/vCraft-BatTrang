@@ -8,7 +8,6 @@ from pydantic import BaseModel
 
 from app.core.config import Settings
 from app.core.responses import ApiError, ApiResponse
-from app.i18n.catalog import translate
 from app.routers.auth_cookies import (
     clear_csrf_cookie,
     clear_session_cookie,
@@ -24,7 +23,9 @@ from app.routers.dependencies import (
     rate_limit_headers,
     translate_auth_error,
 )
+from app.routers.guards import require_authenticated_api
 from app.services.auth_service import (
+    AuthenticatedUser,
     AuthError,
     AuthResult,
     AuthService,
@@ -208,18 +209,33 @@ def logout_user(
     response_model=ApiResponse[MeResult],
 )
 def read_current_user(
+    user: Annotated[AuthenticatedUser, Depends(require_authenticated_api)],
+) -> ApiResponse[MeResult]:
+    return ApiResponse(data=MeResult(user=user))
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = ""
+    new_password: str = ""
+    confirm_password: str | None = None
+
+
+@router.post("/change-password", response_model=ApiResponse[AuthResult])
+def change_password(
+    payload: ChangePasswordRequest,
+    user: Annotated[AuthenticatedUser, Depends(require_authenticated_api)],
     request: Request,
     service: Annotated[AuthService, Depends(get_auth_service)],
     settings: Annotated[Settings, Depends(get_settings)],
-) -> ApiResponse[MeResult] | JSONResponse:
-    """Return the authenticated user resolved from the session cookie."""
-    raw_token = request.cookies.get(settings.session_cookie_name)
-    user = service.resolve_session(raw_token)
-    if user is None:
-        lang = get_request_lang(request)
-        return _error_json_response(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            code="UNAUTHENTICATED",
-            message=translate("auth.errors.unauthenticated", lang),
+) -> ApiResponse[AuthResult] | JSONResponse:
+    try:
+        result = service.change_password(
+            user.id,
+            request.cookies.get(settings.session_cookie_name),
+            payload.current_password,
+            payload.new_password,
+            payload.confirm_password,
         )
-    return ApiResponse(data=MeResult(user=user))
+    except AuthError as exc:
+        return _auth_error_response(exc, get_request_lang(request))
+    return ApiResponse(data=result)

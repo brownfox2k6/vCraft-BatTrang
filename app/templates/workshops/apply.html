@@ -12,9 +12,32 @@
     <div class="surface-card p-6 sm:p-8">
       <div class="space-y-2">
         <p class="eyebrow">{{ t("workshop_apply.eyebrow") }}</p>
-        <h1 class="font-display text-2xl font-bold text-cobalt">{{ t("workshop_apply.heading") }}</h1>
-        <p class="text-sm leading-relaxed text-ink-muted">{{ t("workshop_apply.lead") }}</p>
+        <h1 class="font-display text-2xl font-bold text-balance text-cobalt">{{ page_title if editing else t("workshop_apply.heading") }}</h1>
+        <p class="text-sm leading-relaxed text-ink-muted" data-apply-lead>{{ t("resubmit.lead" if editing else "workshop_apply.lead") }}</p>
+        {% if not editing %}
+          <a class="inline-block text-sm font-semibold text-cobalt hover:underline" href="/dang-ky-xuong/cap-nhat">{{ t("resubmit.link") }} →</a>
+        {% endif %}
       </div>
+
+      {% if editing %}
+        <form id="resubmit-lookup" method="post" action="/api/workshop-applications/resubmit-lookup" class="mt-6 space-y-4">
+          <label class="form-label">{{ t("resubmit.code") }}
+            <input class="form-input" name="application_code" required maxlength="24" placeholder="APP-001" autocapitalize="characters">
+          </label>
+          <label class="form-label">{{ t("workshop_apply.email_label") }}
+            <input class="form-input" type="email" name="email" autocomplete="username" required>
+          </label>
+          <div>
+            <label for="lookup-password" class="form-label">{{ t("workshop_apply.password_label") }}</label>
+            <div class="relative">
+              <input class="form-input pr-11" type="password" name="password" id="lookup-password" autocomplete="current-password" required>
+              {% set password_input_id = "lookup-password" %}
+              {% include "partials/password_toggle_btn.html" %}
+            </div>
+          </div>
+          <button class="btn-primary w-full justify-center" type="submit">{{ t("resubmit.lookup") }}</button>
+        </form>
+      {% endif %}
 
       <div
         data-apply-success
@@ -56,6 +79,7 @@
 
       <form
         id="workshop-apply-form"
+        {% if editing %}hidden data-editing data-remove="{{ t('resubmit.remove') }}"{% endif %}
         action="/api/workshop-applications"
         method="post"
         data-workshop-apply-form
@@ -79,11 +103,18 @@
         data-msg-workshop-media="{{ t('workshop_apply.errors.workshop_media_required') }}"
         data-msg-certificate-media="{{ t('workshop_apply.errors.certificate_media_required') }}"
         data-msg-submitting="{{ t('workshop_apply.submitting') }}"
-        data-msg-submit="{{ t('workshop_apply.submit') }}"
+        data-msg-submit="{{ t('resubmit.submit' if editing else 'workshop_apply.submit') }}"
         data-msg-generic="{{ t('auth.errors.generic') }}"
         class="mt-6 space-y-8"
       >
         {{ csrf_input() }}
+        {% if editing %}
+          <div class="alert-error text-pretty wrap-anywhere" role="status">
+            <strong>{{ t("resubmit.reason") }}</strong>
+            <p data-rejection-reason class="mt-1 whitespace-pre-line"></p>
+          </div>
+          <p class="text-sm text-ink-muted">{{ t("resubmit.hint") }}</p>
+        {% endif %}
 
         <fieldset class="space-y-4 border-t border-clay-border/80 pt-5">
           <legend class="font-display text-base font-semibold text-pretty text-cobalt">{{ t("workshop_apply.section_account") }}</legend>
@@ -102,6 +133,7 @@
             </div>
           </div>
 
+          {% if not editing %}
           <div>
             <label for="apply-email" class="form-label">{{ t("workshop_apply.email_label") }}{{ required_mark() }}</label>
             <input id="apply-email" name="email" type="email" required autocomplete="email" placeholder="{{ t('workshop_apply.email_placeholder') }}" class="form-input">
@@ -130,6 +162,7 @@
               <p data-field-error="confirm_password" hidden class="form-error"></p>
             </div>
           </div>
+          {% endif %}
         </fieldset>
 
         <fieldset class="space-y-4 border-t border-clay-border/80 pt-5">
@@ -289,7 +322,7 @@
         </fieldset>
 
         <button type="submit" data-apply-submit class="btn-primary w-full justify-center">
-          {{ t("workshop_apply.submit") }}
+          {{ t("resubmit.submit" if editing else "workshop_apply.submit") }}
         </button>
       </form>
 

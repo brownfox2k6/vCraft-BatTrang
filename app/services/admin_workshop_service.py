@@ -331,6 +331,7 @@ class AdminWorkshopService:
                 role=UserRole.ARTISAN,
                 is_active=True,
             )
+            owner.must_change_password = True
             workshop = self._workshops.create_workshop(
                 owner_user_id=owner.id,
                 application_id=None,

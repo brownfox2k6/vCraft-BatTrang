@@ -94,6 +94,8 @@ class WorkshopApplication(Base):
         server_default=WorkshopApplicationStatus.PENDING.value,
     )
     rejection_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    resubmit_token_hash: Mapped[str | None] = mapped_column(String(64))
+    resubmit_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("users.id", ondelete="SET NULL"),

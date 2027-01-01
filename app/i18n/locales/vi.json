@@ -1,4 +1,25 @@
 {
+  "resubmit": {
+    "page_title": "Cập nhật hồ sơ xưởng",
+    "link": "Cập nhật hồ sơ bị từ chối",
+    "lead": "Nhập mã hồ sơ, email và mật khẩu đã đăng ký để xem lý do từ chối và sửa hồ sơ.",
+    "code": "Mã hồ sơ",
+    "lookup": "Mở hồ sơ",
+    "reason": "Lý do từ chối",
+    "hint": "Bạn có 15 phút để chỉnh sửa và gửi lại hồ sơ.",
+    "submit": "Gửi duyệt lại",
+    "success": "Hồ sơ đã được cập nhật và gửi lại cho Ban Quản lý xét duyệt.",
+    "remove": "Gỡ ảnh"
+  },
+  "password_change": {
+    "page_title": "Đổi mật khẩu",
+    "first": "Đây là lần đăng nhập đầu tiên bằng mật khẩu tạm do Ban Quản lý cấp. Vui lòng đổi mật khẩu mới để tiếp tục.",
+    "current_password": "Mật khẩu hiện tại",
+    "new_password": "Mật khẩu mới",
+    "confirm_password": "Nhập lại mật khẩu mới",
+    "hint": "Dùng ít nhất 8 ký tự, gồm cả chữ và số. Sau khi đổi, bạn sẽ đăng xuất khỏi các thiết bị khác.",
+    "error": "Không thể đổi mật khẩu. Vui lòng thử lại."
+  },
   "visits": {
     "page_title": "Lịch tham quan",
     "book": "Đặt lịch trải nghiệm vuốt gốm",
@@ -469,6 +490,10 @@
       "email_invalid": "Địa chỉ email không hợp lệ.",
       "email_exists": "Email này đã được đăng ký.",
       "password_required": "Vui lòng nhập mật khẩu.",
+      "wrong_current": "Mật khẩu hiện tại không đúng.",
+      "password_reused": "Mật khẩu mới phải khác mật khẩu hiện tại.",
+      "change_required": "Vui lòng đổi mật khẩu tạm trước khi tiếp tục.",
+      "too_many": "Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau.",
       "password_too_short": "Mật khẩu phải có ít nhất 8 ký tự.",
       "password_too_long": "Mật khẩu không được vượt quá 128 ký tự.",
       "password_weak": "Mật khẩu phải có ít nhất 1 chữ cái và 1 chữ số.",
@@ -803,6 +828,8 @@
       "longitude_invalid": "Kinh độ phải nằm trong khoảng từ -180 đến 180.",
       "coordinates_pair_required": "Vui lòng nhập đủ cả vĩ độ và kinh độ hoặc để trống cả hai.",
       "workshop_media_required": "Vui lòng tải lên ít nhất 1 ảnh xưởng gốm.",
+      "resubmit_denied": "Không thể mở hồ sơ. Vui lòng kiểm tra mã hồ sơ, email và mật khẩu rồi mở lại.",
+      "not_rejected": "Chỉ có thể sửa hồ sơ đã bị từ chối.",
       "certificate_media_required": "Vui lòng tải lên ít nhất 1 ảnh giấy tờ chứng nhận.",
       "media_invalid": "Danh sách ảnh đính kèm không hợp lệ hoặc không đúng danh mục.",
       "media_rate_limited": "Bạn đã tải ảnh quá nhiều lần. Vui lòng thử lại sau {minutes} phút."
