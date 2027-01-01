@@ -14,6 +14,11 @@
     <h1 class="text-balance font-display text-3xl font-bold text-ink">{{ page_title }}</h1>
     {% if rfq.rfq_code %}<span class="rounded-full bg-cobalt-soft px-3 py-1 text-sm text-cobalt">{{ t("rfq.status." ~ rfq.status) }}</span>{% endif %}
   </div>
+  {% if rfq.get("cart_prefill_count") %}
+    <div role="status" class="alert-success text-pretty">
+      {{ t("rfq.cart_prefill_banner", count=rfq.cart_prefill_count) }}
+    </div>
+  {% endif %}
   <form id="rfq-form" method="post" class="space-y-5" data-code="{{ rfq.rfq_code or '' }}" data-error="{{ t('rfq.errors.invalid') }}" data-size="{{ t('rfq.errors.size') }}" data-format="{{ t('rfq.errors.format') }}" data-targets="{{ t('rfq.errors.targets') }}">
     <input type="hidden" name="source_product_id" value="{{ rfq.source_product_id or '' }}">
     <fieldset class="surface-card min-w-0 space-y-4 p-5 sm:p-7" {% if not editable %}disabled{% endif %}>

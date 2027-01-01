@@ -14,6 +14,11 @@ from app.repositories.workshop_repository import WorkshopRepository
 from app.routers.guards import require_owner_or_admin
 from app.services.audit_service import AuditAction, AuditService
 from app.services.auth_service import AuthenticatedUser
+from app.services.vietqr_service import (
+    is_supported_bank_bin,
+    is_valid_bank_account_number,
+    normalize_bank_account_holder,
+)
 
 _PHONE_ALLOWED_RE = re.compile(r"^[0-9+\-\s().]{8,32}$")
 _MAX_MEDIA_PER_GROUP = 10
@@ -61,6 +66,10 @@ class ArtisanWorkshopProfile(BaseModel):
     cover_media_id: uuid.UUID | None
     is_verified: bool
     is_active: bool
+    bank_bin: str | None = None
+    bank_account_number: str | None = None
+    bank_account_holder: str | None = None
+    supports_vietqr: bool = False
     gallery_media: list[ArtisanMediaItem]
     certificate_media: list[ArtisanMediaItem]
     updated_at: datetime
@@ -91,6 +100,9 @@ class ArtisanWorkshopUpdateInput(BaseModel):
     cover_media_id: str | None = None
     gallery_media_ids: list[str] | None = None
     certificate_media_ids: list[str] | None = None
+    bank_bin: str | None = None
+    bank_account_number: str | None = None
+    bank_account_holder: str | None = None
 
 
 class ArtisanWorkshopError(Exception):
@@ -246,6 +258,10 @@ class ArtisanWorkshopService:
             cover_media_id=workshop.cover_media_id,
             is_verified=workshop.is_verified,
             is_active=workshop.is_active,
+            bank_bin=workshop.bank_bin,
+            bank_account_number=workshop.bank_account_number,
+            bank_account_holder=workshop.bank_account_holder,
+            supports_vietqr=workshop.supports_vietqr,
             gallery_media=gallery_media,
             certificate_media=certificate_media,
             updated_at=workshop.updated_at,
@@ -489,6 +505,52 @@ class ArtisanWorkshopService:
         ):
             field_errors["cover_media_id"] = "artisan_profile.errors.cover_media_invalid"
 
+        next_bank_bin = workshop.bank_bin
+        next_bank_account_number = workshop.bank_account_number
+        next_bank_account_holder = workshop.bank_account_holder
+        bank_fields_touched = bool(
+            {"bank_bin", "bank_account_number", "bank_account_holder"} & fields
+        )
+        if bank_fields_touched:
+            raw_bin = (
+                _clean_single_line(payload.bank_bin, max_length=20)
+                if "bank_bin" in fields
+                else (workshop.bank_bin or "")
+            )
+            raw_acc = (
+                "".join(ch for ch in (payload.bank_account_number or "").strip() if ch != " ")
+                if "bank_account_number" in fields
+                else (workshop.bank_account_number or "")
+            )
+            raw_holder = (
+                normalize_bank_account_holder(payload.bank_account_holder or "")
+                if "bank_account_holder" in fields
+                else (workshop.bank_account_holder or "")
+            )
+            any_present = bool(raw_bin or raw_acc or raw_holder)
+            if not any_present:
+                next_bank_bin = None
+                next_bank_account_number = None
+                next_bank_account_holder = None
+            else:
+                if not raw_bin or not is_supported_bank_bin(raw_bin):
+                    field_errors["bank_bin"] = "artisan_profile.errors.bank_bin_invalid"
+                if not raw_acc or not is_valid_bank_account_number(raw_acc):
+                    field_errors["bank_account_number"] = (
+                        "artisan_profile.errors.bank_account_number_invalid"
+                    )
+                if len(raw_holder) < 2 or len(raw_holder) > 100:
+                    field_errors["bank_account_holder"] = (
+                        "artisan_profile.errors.bank_account_holder_invalid"
+                    )
+                if not any(
+                    k in field_errors
+                    for k in ("bank_bin", "bank_account_number", "bank_account_holder")
+                ):
+                    next_bank_bin = raw_bin
+                    next_bank_account_number = raw_acc
+                    next_bank_account_holder = raw_holder
+
         if field_errors:
             raise ArtisanWorkshopError(
                 status_code=422,
@@ -505,6 +567,10 @@ class ArtisanWorkshopService:
         workshop.opening_hours = next_opening_hours
         workshop.latitude = next_latitude
         workshop.longitude = next_longitude
+        if bank_fields_touched:
+            workshop.bank_bin = next_bank_bin
+            workshop.bank_account_number = next_bank_account_number
+            workshop.bank_account_holder = next_bank_account_holder
 
         if "name_en" in fields:
             workshop.name_en = _clean_optional_line(payload.name_en, max_length=160)
@@ -559,6 +625,7 @@ class ArtisanWorkshopService:
             details={
                 "slug": workshop.slug,
                 "updated_fields": sorted(fields),
+                "supports_vietqr": workshop.supports_vietqr,
             },
             commit=False,
         )

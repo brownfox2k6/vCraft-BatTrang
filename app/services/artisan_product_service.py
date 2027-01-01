@@ -21,6 +21,8 @@ from app.services.auth_service import AuthenticatedUser
 
 _VALID_GLAZE_TYPES: frozenset[str] = frozenset(item.value for item in GlazeType)
 _MAX_PRICE_VND = 10_000_000_000
+_MAX_STOCK_QUANTITY = 100_000
+_DEFAULT_STOCK_QUANTITY = 20
 _MAX_MEDIA_PER_PRODUCT = 10
 
 
@@ -73,6 +75,21 @@ def _parse_positive_price(raw: int | str | None) -> int | None:
     return value
 
 
+def _parse_stock_quantity(raw: int | str | None) -> int | None:
+    if raw is None or isinstance(raw, bool):
+        return None
+    if isinstance(raw, int):
+        value = raw
+    else:
+        cleaned = str(raw).strip()
+        if not cleaned or not cleaned.isdigit():
+            return None
+        value = int(cleaned)
+    if value < 0 or value > _MAX_STOCK_QUANTITY:
+        return None
+    return value
+
+
 def _parse_uuid_list(raw_ids: list[str] | None) -> list[uuid.UUID] | None:
     if raw_ids is None:
         return None
@@ -114,6 +131,8 @@ class ArtisanProductItem(BaseModel):
     cover_media_id: uuid.UUID | None
     is_published: bool
     is_featured: bool
+    sale_enabled: bool = True
+    stock_quantity: int = _DEFAULT_STOCK_QUANTITY
     media: list[ArtisanMediaItem]
     created_at: datetime
     updated_at: datetime
@@ -133,6 +152,8 @@ class ArtisanProductCreateInput(BaseModel):
     price_vnd: int | str
     dimensions: str | None = None
     is_published: bool = True
+    sale_enabled: bool = True
+    stock_quantity: int | str = _DEFAULT_STOCK_QUANTITY
     media_ids: list[str] = Field(default_factory=list)
     cover_media_id: str | None = None
 
@@ -151,6 +172,8 @@ class ArtisanProductUpdateInput(BaseModel):
     price_vnd: int | str | None = None
     dimensions: str | None = None
     is_published: bool | None = None
+    sale_enabled: bool | None = None
+    stock_quantity: int | str | None = None
     media_ids: list[str] | None = None
     cover_media_id: str | None = None
 
@@ -304,6 +327,8 @@ class ArtisanProductService:
                     cover_media_id=product.cover_media_id,
                     is_published=product.is_published,
                     is_featured=product.is_featured,
+                    sale_enabled=product.sale_enabled,
+                    stock_quantity=product.stock_quantity,
                     media=media_list,
                     created_at=product.created_at,
                     updated_at=product.updated_at,
@@ -370,6 +395,10 @@ class ArtisanProductService:
         if price_vnd is None:
             field_errors["price_vnd"] = "artisan_products.errors.price_invalid"
 
+        stock_quantity = _parse_stock_quantity(payload.stock_quantity)
+        if stock_quantity is None:
+            field_errors["stock_quantity"] = "artisan_products.errors.stock_invalid"
+
         media_uuids = _parse_uuid_list(payload.media_ids)
         if media_uuids is None or len(media_uuids) > self._max_media:
             field_errors["media_ids"] = "artisan_products.errors.media_invalid"
@@ -396,7 +425,7 @@ class ArtisanProductService:
         ):
             field_errors["cover_media_id"] = "artisan_products.errors.cover_media_invalid"
 
-        if field_errors or category_uuid is None or price_vnd is None:
+        if field_errors or category_uuid is None or price_vnd is None or stock_quantity is None:
             raise ArtisanProductError(
                 status_code=422,
                 code="VALIDATION_ERROR",
@@ -426,6 +455,8 @@ class ArtisanProductService:
             cover_media_id=effective_cover,
             is_published=bool(payload.is_published),
             is_featured=False,
+            sale_enabled=bool(payload.sale_enabled),
+            stock_quantity=stock_quantity,
         )
         self._products.create_product(product)
         media_items = self._products.replace_media_items(
@@ -533,6 +564,14 @@ class ArtisanProductService:
             else:
                 next_price = parsed_price
 
+        next_stock_quantity = product.stock_quantity
+        if "stock_quantity" in fields:
+            parsed_stock = _parse_stock_quantity(payload.stock_quantity)
+            if parsed_stock is None:
+                field_errors["stock_quantity"] = "artisan_products.errors.stock_invalid"
+            else:
+                next_stock_quantity = parsed_stock
+
         media_uuids: list[uuid.UUID] | None = None
         if "media_ids" in fields:
             media_uuids = _parse_uuid_list(payload.media_ids)
@@ -583,6 +622,7 @@ class ArtisanProductService:
         product.description_vi = next_description_vi
         product.glaze_type = next_glaze_type
         product.price_vnd = next_price
+        product.stock_quantity = next_stock_quantity
 
         if "name_en" in fields:
             product.name_en = _clean_optional_line(payload.name_en, max_length=200)
@@ -592,6 +632,8 @@ class ArtisanProductService:
             product.dimensions = _clean_optional_line(payload.dimensions, max_length=120)
         if "is_published" in fields and isinstance(payload.is_published, bool):
             product.is_published = payload.is_published
+        if "sale_enabled" in fields and isinstance(payload.sale_enabled, bool):
+            product.sale_enabled = payload.sale_enabled
 
         if media_uuids is not None:
             refreshed_media = self._products.replace_media_items(

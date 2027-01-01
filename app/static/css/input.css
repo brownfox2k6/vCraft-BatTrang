@@ -447,6 +447,35 @@
       transition: opacity 120ms ease;
     }
   }
+
+  /* Slide-over Cart Drawer */
+  @keyframes vcraft-cart-slide-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes vcraft-cart-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-cart-drawer]:not([hidden]) .vcraft-cart-panel {
+      animation: vcraft-cart-slide-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-cart-drawer]:not([hidden]) .vcraft-cart-backdrop {
+      animation: vcraft-cart-fade-in 200ms ease;
+    }
+  }
 }
 
 

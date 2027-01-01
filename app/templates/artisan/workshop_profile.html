@@ -76,6 +76,9 @@
     data-msg-latitude="{{ t('artisan_profile.errors.latitude_invalid') }}"
     data-msg-longitude="{{ t('artisan_profile.errors.longitude_invalid') }}"
     data-msg-coords-pair="{{ t('artisan_profile.errors.coordinates_pair_required') }}"
+    data-msg-bank-bin="{{ t('artisan_profile.errors.bank_bin_invalid') }}"
+    data-msg-bank-account="{{ t('artisan_profile.errors.bank_account_number_invalid') }}"
+    data-msg-bank-holder="{{ t('artisan_profile.errors.bank_account_holder_invalid') }}"
     class="space-y-6"
   >
     {{ csrf_input() }}
@@ -414,6 +417,65 @@
       {% set coord_lat_input_id = "profile-latitude" %}
       {% set coord_lng_input_id = "profile-longitude" %}
       {% include "partials/coord_picker.html" %}
+    </section>
+
+    <section class="surface-card space-y-5 p-5 sm:p-7">
+      <div class="space-y-1 border-b border-clay-border pb-4">
+        <h2 class="font-display text-xl font-bold text-cobalt">
+          {{ t("artisan_profile.sections.bank") }}
+        </h2>
+        <p class="text-sm leading-relaxed text-ink-muted">{{ t("artisan_profile.sections.bank_hint") }}</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="min-w-0">
+          <label for="profile-bank-bin" class="form-label">
+            {{ t("artisan_profile.fields.bank_bin") }}
+          </label>
+          <select id="profile-bank-bin" name="bank_bin" class="form-input">
+            <option value="">{{ t("artisan_profile.fields.bank_bin_placeholder") }}</option>
+            {% for bank in supported_banks %}
+              <option value="{{ bank.bin_code }}" {% if workshop.bank_bin == bank.bin_code %}selected{% endif %}>
+                {{ bank.short_name }} ({{ bank.bin_code }})
+              </option>
+            {% endfor %}
+          </select>
+          <p data-field-error="bank_bin" hidden class="form-error"></p>
+        </div>
+
+        <div class="min-w-0">
+          <label for="profile-bank-account-number" class="form-label">
+            {{ t("artisan_profile.fields.bank_account_number") }}
+          </label>
+          <input
+            id="profile-bank-account-number"
+            name="bank_account_number"
+            type="text"
+            inputmode="numeric"
+            maxlength="19"
+            value="{{ workshop.bank_account_number or '' }}"
+            placeholder="{{ t('artisan_profile.fields.bank_account_number_placeholder') }}"
+            class="form-input"
+          >
+          <p data-field-error="bank_account_number" hidden class="form-error"></p>
+        </div>
+
+        <div class="min-w-0">
+          <label for="profile-bank-account-holder" class="form-label">
+            {{ t("artisan_profile.fields.bank_account_holder") }}
+          </label>
+          <input
+            id="profile-bank-account-holder"
+            name="bank_account_holder"
+            type="text"
+            maxlength="100"
+            value="{{ workshop.bank_account_holder or '' }}"
+            placeholder="{{ t('artisan_profile.fields.bank_account_holder_placeholder') }}"
+            class="form-input uppercase"
+          >
+          <p data-field-error="bank_account_holder" hidden class="form-error"></p>
+        </div>
+      </div>
     </section>
 
     <section class="surface-card space-y-6 p-5 sm:p-7">

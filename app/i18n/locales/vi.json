@@ -220,7 +220,8 @@
       "product": "Sản phẩm không còn được công khai.",
       "size": "Tệp vượt quá giới hạn 10 MB.",
       "format": "Hãy chọn tệp PNG, JPG hoặc PDF hợp lệ."
-    }
+    },
+    "cart_prefill_banner": "Đã điền sẵn {count} mẫu sản phẩm từ giỏ hàng để bạn gửi yêu cầu báo giá sỉ."
   },
   "site": {
     "title_default": "vCraft Bát Tràng",
@@ -885,7 +886,9 @@
       "bilingual_hint": "Nội dung Tiếng Việt là bắt buộc; Tiếng Anh là tùy chọn để phục vụ khách quốc tế.",
       "hours_experience": "Giờ mở cửa & trải nghiệm làm gốm",
       "coordinates": "Tọa độ xưởng trên bản đồ làng nghề",
-      "media": "Thư viện ảnh xưởng & chứng nhận chất lượng"
+      "media": "Thư viện ảnh xưởng & chứng nhận chất lượng",
+      "bank": "Tài khoản nhận chuyển khoản VietQR",
+      "bank_hint": "Thông tin này chỉ lưu nội bộ để sinh mã VietQR thanh toán đơn hàng — tuyệt đối không hiển thị công khai trên hồ sơ xưởng hay bản đồ."
     },
     "fields": {
       "name_vi": "Tên xưởng (Tiếng Việt)",
@@ -918,7 +921,13 @@
       "experience_desc_en_placeholder": "Hands-on pottery wheel throwing and cobalt brushwork...",
       "latitude": "Vĩ độ (Latitude)",
       "longitude": "Kinh độ (Longitude)",
-      "coord_picker_hint": "Nhập trực tiếp tọa độ WGS84 tại Xã Bát Tràng (ví dụ 20.977200, 105.914500) hoặc để trống. Bộ chọn mini-map tương tác sẽ được tích hợp thêm tại khu vực này."
+      "coord_picker_hint": "Nhập trực tiếp tọa độ WGS84 tại Xã Bát Tràng (ví dụ 20.977200, 105.914500) hoặc để trống. Bộ chọn mini-map tương tác sẽ được tích hợp thêm tại khu vực này.",
+      "bank_bin": "Ngân hàng (NAPAS)",
+      "bank_bin_placeholder": "Chọn ngân hàng...",
+      "bank_account_number": "Số tài khoản",
+      "bank_account_number_placeholder": "Ví dụ: 0123456789",
+      "bank_account_holder": "Tên chủ tài khoản (không dấu)",
+      "bank_account_holder_placeholder": "Ví dụ: NGUYEN VAN AN"
     },
     "media": {
       "gallery_heading": "Ảnh không gian xưởng & lò nung",
@@ -954,7 +963,10 @@
       "coordinates_pair_required": "Vui lòng nhập đầy đủ cả vĩ độ và kinh độ hoặc để trống cả hai.",
       "media_invalid": "Danh sách ảnh đính kèm không hợp lệ, vượt quá giới hạn hoặc sai danh mục.",
       "cover_media_invalid": "Ảnh đại diện phải là một trong các ảnh thuộc thư viện xưởng.",
-      "media_forbidden": "Bạn không có quyền sử dụng tệp ảnh thuộc tài khoản khác."
+      "media_forbidden": "Bạn không có quyền sử dụng tệp ảnh thuộc tài khoản khác.",
+      "bank_bin_invalid": "Vui lòng chọn ngân hàng NAPAS hợp lệ trong danh sách.",
+      "bank_account_number_invalid": "Số tài khoản phải gồm từ 6 đến 19 chữ số.",
+      "bank_account_holder_invalid": "Tên chủ tài khoản phải có từ 2 đến 100 ký tự chữ không dấu."
     },
     "messages": {
       "save_success": "Đã lưu thay đổi hồ sơ xưởng và đồng bộ lên trang công khai.",
@@ -1047,7 +1059,9 @@
       "description_en": "Mô tả tác phẩm (Tiếng Anh)",
       "description_en_placeholder": "Describe clay, glaze technique, firing temperature, and motif story...",
       "media_heading": "Hình ảnh tác phẩm (WebP)",
-      "media_hint": "Tải nhiều góc chụp sắc nét. Chọn 1 ảnh làm ảnh đại diện hiển thị trên danh mục triển lãm."
+      "media_hint": "Tải nhiều góc chụp sắc nét. Chọn 1 ảnh làm ảnh đại diện hiển thị trên danh mục triển lãm.",
+      "stock_quantity": "Tồn kho bán lẻ",
+      "sale_enabled": "Mở bán lẻ trực tiếp (thêm vào giỏ hàng)"
     },
     "glazes": {
       "men_lam": "Men lam",
@@ -1059,7 +1073,10 @@
     },
     "status": {
       "published": "Đang hiển thị",
-      "hidden": "Đang ẩn"
+      "hidden": "Đang ẩn",
+      "stock_count": "Tồn kho: {count}",
+      "out_of_stock": "Hết hàng",
+      "rfq_only": "Chỉ đặt sỉ RFQ"
     },
     "empty": {
       "heading": "Chưa có tác phẩm nào",
@@ -1080,7 +1097,8 @@
       "price_invalid": "Giá bán VND phải là số nguyên dương lớn hơn 0.",
       "media_invalid": "Danh sách ảnh sản phẩm không hợp lệ.",
       "cover_media_invalid": "Ảnh đại diện phải thuộc danh sách ảnh của sản phẩm.",
-      "media_forbidden": "Bạn không có quyền sử dụng ảnh thuộc tài khoản khác."
+      "media_forbidden": "Bạn không có quyền sử dụng ảnh thuộc tài khoản khác.",
+      "stock_invalid": "Số lượng tồn kho phải là số nguyên từ 0 đến 100.000."
     }
   },
   "search": {
@@ -1163,7 +1181,16 @@
     "view_all_category": "Xem thêm cùng phân loại",
     "not_found_heading": "Không tìm thấy tác phẩm gốm",
     "not_found_message": "Tác phẩm bạn tìm kiếm hiện không tồn tại, đang tạm ẩn hoặc thuộc xưởng chưa được xác minh.",
-    "browse_catalog": "Khám phá danh mục gốm"
+    "browse_catalog": "Khám phá danh mục gốm",
+    "stock_in_stock": "Còn {count} sản phẩm",
+    "stock_low_stock": "Sắp hết hàng · Còn {count} sản phẩm",
+    "stock_out_of_stock": "Tạm hết hàng · Chỉ nhận đặt sỉ",
+    "stock_rfq_only": "Chỉ nhận đặt sỉ RFQ",
+    "qty_label": "Số lượng",
+    "qty_decrease_aria": "Giảm số lượng",
+    "qty_increase_aria": "Tăng số lượng",
+    "add_to_cart": "Thêm vào giỏ hàng",
+    "added_to_cart": "Đã thêm {qty} sản phẩm vào giỏ hàng."
   },
   "batch_lookup": {
     "page_title": "Tra cứu nguồn gốc",
@@ -1418,6 +1445,41 @@
       "badge": "Bản lưu ngoại tuyến",
       "message": "Bạn đang xem bản lưu ngoại tuyến của hành trình lô gốm này do thiết bị mất kết nối mạng.",
       "reload": "Tải lại"
+    }
+  },
+  "cart": {
+    "open_aria": "Mở giỏ hàng",
+    "open_title": "Giỏ hàng",
+    "dialog_aria": "Giỏ hàng mua lẻ theo xưởng",
+    "close_aria": "Đóng giỏ hàng",
+    "heading": "Giỏ hàng của bạn",
+    "empty_heading": "Giỏ hàng đang trống",
+    "empty_body": "Thêm các tác phẩm gốm thủ công từ Xã Bát Tràng, Thành phố Hà Nội để đặt mua lẻ hoặc chuyển thành yêu cầu báo giá sỉ.",
+    "explore_cta": "Khám phá tác phẩm",
+    "loading": "Đang đồng bộ giá và tồn kho...",
+    "vietqr_badge": "Hỗ trợ VietQR",
+    "subtotal_label": "Tạm tính xưởng",
+    "shipping_label": "Phí vận chuyển",
+    "shipping_free": "Miễn phí",
+    "workshop_total_label": "Tổng tại xưởng",
+    "freeship_remaining": "Mua thêm {amount} để được miễn phí vận chuyển tại xưởng này.",
+    "freeship_unlocked": "Đã đạt miễn phí vận chuyển cho xưởng này.",
+    "grand_subtotal": "Tạm tính toàn giỏ",
+    "grand_shipping": "Tổng phí vận chuyển",
+    "grand_total": "Tổng cộng",
+    "checkout_cta": "Tiến hành đặt hàng",
+    "rfq_cta": "Chuyển giỏ sang Yêu cầu báo giá sỉ",
+    "clear_btn": "Xóa toàn bộ giỏ",
+    "remove_aria": "Xóa sản phẩm khỏi giỏ hàng",
+    "qty_decrease_aria": "Giảm số lượng sản phẩm",
+    "qty_increase_aria": "Tăng số lượng sản phẩm",
+    "warnings": {
+      "unavailable": "Một số sản phẩm không còn khả dụng hoặc xưởng đang tạm ngưng.",
+      "insufficient_stock": "Số lượng chọn vượt tồn kho hiện có (còn {available}).",
+      "sale_disabled": "Sản phẩm này hiện chỉ nhận yêu cầu báo giá sỉ."
+    },
+    "errors": {
+      "sync_failed": "Không thể đồng bộ giỏ hàng lúc này. Vui lòng thử lại."
     }
   }
 }

@@ -12,6 +12,7 @@
   {% set portal_href = "/quan-tri" if current_user and current_user.role == "admin" else ("/nghe-nhan" if current_user and current_user.role == "artisan" else "") %}
   {% set portal_label = t("nav.admin_portal") if current_user and current_user.role == "admin" else (t("nav.artisan_portal") if current_user and current_user.role == "artisan" else "") %}
   {% set show_login_cta = not current_user and active_nav != "login" %}
+  {% set show_cart = (not current_user) or (current_user.role == "buyer") %}
 
   <header class="sticky top-0 z-40 border-b border-clay-border/80 bg-cream/95 backdrop-blur-md">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-3.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4 xl:gap-6 lg:px-8">
@@ -58,6 +59,29 @@
             <a href="/yeu-cau-bao-gia/tao" class="btn-primary h-10 px-3.5 py-0 xl:px-4">{{ t("nav.rfq_cta") }}</a>
           {% endif %}
         </div>
+
+        {% if show_cart %}
+          <button
+            type="button"
+            data-cart-toggle
+            aria-controls="cart-drawer"
+            aria-expanded="false"
+            aria-label="{{ t('cart.open_aria') }}"
+            title="{{ t('cart.open_title') }}"
+            class="icon-btn relative shrink-0 cursor-pointer whitespace-nowrap"
+          >
+            <svg class="h-4 w-4 shrink-0 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="20" r="1.5" />
+              <circle cx="17" cy="20" r="1.5" />
+              <path d="M3 4h2l2.4 10.5a2 2 0 0 0 2 1.5h7.8a2 2 0 0 0 1.9-1.4L21 8H6.2" />
+            </svg>
+            <span
+              data-cart-count
+              hidden
+              class="absolute -right-1.5 -top-1.5 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-terracotta px-1 text-[10px] font-bold leading-none text-on-cobalt shadow-xs"
+            >0</span>
+          </button>
+        {% endif %}
 
         {% include "partials/account_menu.html" %}
 
@@ -158,6 +182,9 @@
   </header>
 
   {% include "partials/header_search_modal.html" %}
+  {% if show_cart %}
+    {% include "partials/cart_drawer.html" %}
+  {% endif %}
 
   <main id="main-content" class="flex-1">
     {% block content %}{% endblock %}
@@ -204,4 +231,7 @@
   </footer>
 
   <script type="module" src="{{ static_url('/static/js/search_autocomplete.js') }}"></script>
+  {% if show_cart %}
+    <script type="module" src="{{ static_url('/static/js/cart.js') }}" defer></script>
+  {% endif %}
 {% endblock %}

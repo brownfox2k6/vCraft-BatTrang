@@ -199,3 +199,32 @@ def test_fold_vietnamese_migration_lifecycle_and_behavior(
     assert _current_db_revision(test_database_url) == expected_head
     assert _fold_function_exists(test_database_url) is True
     assert _call_fold(test_database_url, "Bát Tràng") == "bat trang"
+
+
+def test_workshop_bank_and_product_stock_migration_lifecycle(
+    test_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", test_database_url)
+    alembic_cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
+    rev = ScriptDirectory.from_config(alembic_cfg).get_revision(
+        "0017_add_workshop_bank_and_product_stock"
+    )
+    assert rev is not None
+    assert rev.down_revision == "0016_create_workshop_visit_bookings"
+
+    bank_cols = {"bank_bin", "bank_account_number", "bank_account_holder"}
+    stock_cols = {"sale_enabled", "stock_quantity"}
+
+    command.upgrade(alembic_cfg, "head")
+    assert bank_cols.issubset(_column_names(test_database_url, "workshops"))
+    assert stock_cols.issubset(_column_names(test_database_url, "products"))
+
+    command.downgrade(alembic_cfg, "0016_create_workshop_visit_bookings")
+    assert _current_db_revision(test_database_url) == "0016_create_workshop_visit_bookings"
+    assert _column_names(test_database_url, "workshops").isdisjoint(bank_cols)
+    assert _column_names(test_database_url, "products").isdisjoint(stock_cols)
+
+    command.upgrade(alembic_cfg, "head")
+    assert bank_cols.issubset(_column_names(test_database_url, "workshops"))
+    assert stock_cols.issubset(_column_names(test_database_url, "products"))

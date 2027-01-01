@@ -29,6 +29,7 @@ from app.services.artisan_workshop_service import ArtisanWorkshopService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthError, AuthService, RateLimitExceededAuthError
 from app.services.batch_qr_service import BatchQrService
+from app.services.cart_service import CartService
 from app.services.community_post_service import CommunityPostService
 from app.services.media_service import MediaService
 from app.services.public_batch_service import PublicBatchService
@@ -178,6 +179,16 @@ def get_public_product_service(
         workshop_repository=WorkshopRepository(db),
         media_repository=MediaRepository(db),
         batch_repository=BatchRepository(db),
+    )
+
+
+def get_cart_service(
+    db: Annotated[Session, Depends(get_db)],
+) -> CartService:
+    """Build CartService wired with the request DB session."""
+    return CartService(
+        product_repository=ProductRepository(db),
+        media_repository=MediaRepository(db),
     )
 
 

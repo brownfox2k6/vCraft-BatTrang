@@ -23,6 +23,7 @@ from app.routers.api.admin import router as admin_api_router
 from app.routers.api.artisan import router as artisan_api_router
 from app.routers.api.auth import router as auth_api_router
 from app.routers.api.batches import router as batches_api_router
+from app.routers.api.cart import router as cart_api_router
 from app.routers.api.categories import router as categories_api_router
 from app.routers.api.health import router as health_router
 from app.routers.api.media import router as media_api_router
@@ -277,6 +278,7 @@ def create_app(
     app.include_router(visits_router)
     app.include_router(artisan_api_router)
     app.include_router(batches_api_router)
+    app.include_router(cart_api_router)
     app.include_router(categories_api_router)
     app.include_router(media_api_router)
     app.include_router(search_api_router)

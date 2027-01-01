@@ -1,5 +1,6 @@
 """Private Buyer quotation pages with public product prefill."""
 
+import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
@@ -67,6 +68,87 @@ def render_editor(
     )
 
 
+def _parse_cart_items_param(raw: str | None) -> list[tuple[uuid.UUID, int]]:
+    if not raw or not raw.strip():
+        return []
+    merged: dict[uuid.UUID, int] = {}
+    for token in raw.split(",")[:50]:
+        parts = token.strip().split(":", 1)
+        if len(parts) != 2:
+            continue
+        try:
+            pid = uuid.UUID(parts[0].strip())
+            qty = int(parts[1].strip())
+        except ValueError:
+            continue
+        if qty < 1 or qty > 100_000:
+            continue
+        merged[pid] = merged.get(pid, 0) + qty
+    return list(merged.items())
+
+
+def _apply_cart_prefill(
+    db: Session,
+    values: dict[str, Any],
+    cart_items_raw: str,
+    lang: str,
+) -> int:
+    parsed = _parse_cart_items_param(cart_items_raw)
+    if not parsed:
+        return 0
+    repo = ProductRepository(db)
+    rows = repo.list_by_ids_with_workshop_and_category([pid for pid, _ in parsed])
+    by_id = {
+        prod.id: (prod, ws, cat)
+        for prod, ws, cat in rows
+        if prod.is_published and ws.is_verified and ws.is_active
+    }
+    valid_entries: list[tuple[Product, Workshop, Category, int]] = []
+    for pid, qty in parsed:
+        hit = by_id.get(pid)
+        if hit is not None:
+            valid_entries.append((hit[0], hit[1], hit[2], qty))
+    if not valid_entries:
+        return 0
+
+    first_prod, _first_ws, first_cat, _first_qty = valid_entries[0]
+    first_en = localized_field(first_prod, "name", "en")
+    extra_count = len(valid_entries) - 1
+    if extra_count > 0:
+        vi_suffix = f" (+ {extra_count} mẫu)"
+        en_suffix = f" (+ {extra_count} more)"
+        vi_prefix = "Yêu cầu báo giá sỉ: "
+        en_prefix = "Wholesale quote request: "
+        vi_name = first_prod.name_vi[: max(1, 200 - len(vi_prefix) - len(vi_suffix))]
+        en_name = first_en[: max(1, 200 - len(en_prefix) - len(en_suffix))]
+        values["title_vi"] = f"{vi_prefix}{vi_name}{vi_suffix}"
+        values["title_en"] = f"{en_prefix}{en_name}{en_suffix}"
+    else:
+        vi_prefix = "Yêu cầu báo giá sỉ: "
+        en_prefix = "Wholesale quote request: "
+        values["title_vi"] = f"{vi_prefix}{first_prod.name_vi}"[:200]
+        values["title_en"] = f"{en_prefix}{first_en}"[:200]
+        values["source_product_id"] = str(first_prod.id)
+        values["category_id"] = str(first_cat.id)
+        values["glaze_requirement"] = translate(
+            "artisan_products.glazes." + first_prod.glaze_type, lang
+        )
+
+    vi_lines = ["Danh sách sản phẩm tham khảo từ giỏ hàng:"]
+    en_lines = ["Reference items from cart:"]
+    for idx, (prod, ws, _cat, qty) in enumerate(valid_entries, start=1):
+        vi_lines.append(f"{idx}. {prod.name_vi} — {ws.name_vi} (SL: {qty})")
+        en_prod = localized_field(prod, "name", "en")
+        en_ws = localized_field(ws, "name", "en")
+        en_lines.append(f"{idx}. {en_prod} — {en_ws} (Qty: {qty})")
+
+    values["description_vi"] = "\n".join(vi_lines)
+    values["description_en"] = "\n".join(en_lines)
+    values["quantity"] = sum(qty for _, _, _, qty in valid_entries)
+    values["target_workshop_ids"] = list(dict.fromkeys(str(ws.id) for _, ws, _, _ in valid_entries))
+    return len(valid_entries)
+
+
 @router.get("/tao", response_class=HTMLResponse)
 def create_page(
     request: Request,
@@ -76,8 +158,17 @@ def create_page(
     product: str | None = None,
     workshop: str | None = None,
     category: str | None = None,
+    cart_items: str | None = None,
 ) -> HTMLResponse:
     values: dict[str, Any] = {}
+    lang = get_request_lang(request)
+    cart_prefill_count = 0
+    if cart_items:
+        cart_prefill_count = _apply_cart_prefill(db, values, cart_items, lang)
+    if cart_prefill_count > 0:
+        values["cart_prefill_count"] = cart_prefill_count
+        return render_editor(request, db, templates, values)
+
     source = (
         db.scalar(
             select(Product)
@@ -94,9 +185,7 @@ def create_page(
             title_en=source.name_en,
             category_id=str(source.category_id),
             target_workshop_ids=[str(source.workshop_id)],
-            glaze_requirement=translate(
-                "artisan_products.glazes." + source.glaze_type, get_request_lang(request)
-            ),
+            glaze_requirement=translate("artisan_products.glazes." + source.glaze_type, lang),
         )
     else:
         if category:

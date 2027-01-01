@@ -57,6 +57,7 @@ from app.services.artisan_workshop_service import (
 from app.services.audit_service import AuditAction, AuditService
 from app.services.auth_service import AuthenticatedUser
 from app.services.community_post_service import CommunityPostItem, CommunityPostService
+from app.services.vietqr_service import SUPPORTED_BANKS
 
 router = APIRouter(tags=["web-portals"])
 
@@ -317,6 +318,7 @@ def artisan_workshop_profile_page(
             "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan/ho-so"),
             "portal_user": artisan,
             "workshop": profile,
+            "supported_banks": SUPPORTED_BANKS,
             "max_files": max_files,
             "max_bytes": max_bytes,
             "max_mb": max_mb,
@@ -378,6 +380,11 @@ def artisan_products_page(
             "status": {
                 "published": translate("artisan_products.status.published", lang),
                 "hidden": translate("artisan_products.status.hidden", lang),
+                "stock_count_tpl": translate(
+                    "artisan_products.status.stock_count", lang, count="__COUNT__"
+                ),
+                "out_of_stock": translate("artisan_products.status.out_of_stock", lang),
+                "rfq_only": translate("artisan_products.status.rfq_only", lang),
             },
             "empty": {
                 "heading": translate("artisan_products.empty.heading", lang),
