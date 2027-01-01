@@ -18,6 +18,7 @@ from app.repositories.batch_repository import BatchRepository
 from app.repositories.community_post_repository import CommunityPostRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.product_repository import ProductRepository
+from app.repositories.retail_order_repository import RetailOrderRepository
 from app.repositories.search_repository import SearchRepository
 from app.repositories.workshop_application_repository import WorkshopApplicationRepository
 from app.repositories.workshop_repository import WorkshopRepository
@@ -35,6 +36,7 @@ from app.services.media_service import MediaService
 from app.services.public_batch_service import PublicBatchService
 from app.services.public_product_service import PublicProductService
 from app.services.public_workshop_service import PublicWorkshopService
+from app.services.retail_order_service import RetailOrderService
 from app.services.search_suggest_service import SearchSuggestService
 from app.services.workshop_application_service import WorkshopApplicationService
 
@@ -199,6 +201,21 @@ def get_public_workshop_service(
     return PublicWorkshopService(
         workshop_repository=WorkshopRepository(db),
         media_repository=MediaRepository(db),
+    )
+
+
+def get_retail_order_service(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> RetailOrderService:
+    """Build RetailOrderService wired with request DB session, audit service, and clock."""
+    clock: Callable[[], datetime] = request.app.state.clock
+    return RetailOrderService(
+        order_repository=RetailOrderRepository(db),
+        workshop_repository=WorkshopRepository(db),
+        batch_repository=BatchRepository(db),
+        audit_service=build_audit_service(db, clock=clock),
+        clock=clock,
     )
 
 

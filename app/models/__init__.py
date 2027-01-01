@@ -13,6 +13,13 @@ from app.models.batch import (
 from app.models.community import CommunityPost, CommunityPostCategory, CommunityPostVisibility
 from app.models.media import MediaAsset, MediaCategory
 from app.models.product import Category, GlazeType, Product, ProductMedia
+from app.models.retail_order import (
+    RetailOrder,
+    RetailOrderItem,
+    RetailOrderStatus,
+    RetailPaymentMethod,
+    RetailPaymentStatus,
+)
 from app.models.rfq import Rfq, RfqActivityLog, RfqAllocation, RfqBid, RfqStatus, RfqTarget
 from app.models.visit_booking import VisitBooking
 from app.models.workshop import (
@@ -41,6 +48,11 @@ __all__ = [
     "Product",
     "ProductMedia",
     "ProductionBatch",
+    "RetailOrder",
+    "RetailOrderItem",
+    "RetailOrderStatus",
+    "RetailPaymentMethod",
+    "RetailPaymentStatus",
     "Rfq",
     "RfqActivityLog",
     "RfqAllocation",

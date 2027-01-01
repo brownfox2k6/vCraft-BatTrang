@@ -20,6 +20,7 @@ from app.models.auth import LoginAttempt, User, UserSession
 from app.models.community import CommunityPost
 from app.models.media import MediaAsset
 from app.models.product import Product, ProductMedia
+from app.models.retail_order import RetailOrder, RetailOrderItem
 from app.models.rfq import RfqActivityLog, RfqAllocation
 from app.models.workshop import Workshop, WorkshopApplication, WorkshopMedia
 
@@ -130,6 +131,8 @@ def clean_auth_db(migrated_test_db: str) -> str:
     engine = create_engine(migrated_test_db)
     try:
         with engine.begin() as connection:
+            connection.execute(delete(RetailOrderItem))
+            connection.execute(delete(RetailOrder))
             connection.execute(delete(RfqActivityLog))
             connection.execute(delete(RfqAllocation))
             connection.execute(delete(CommunityPost))

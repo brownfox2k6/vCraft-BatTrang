@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% macro required_mark() %}<span class="form-required" aria-hidden="true">*</span>{% endmacro %}
+
+{% block content %}
+<section class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8" data-order-checkout-root>
+  <header class="space-y-2">
+    <p class="eyebrow">{{ t("orders.eyebrow_checkout") }}</p>
+    <h1 class="font-display text-[length:var(--text-fluid-h1)] font-bold text-cobalt">
+      {{ t("orders.heading_checkout") }}
+    </h1>
+    <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
+      {{ t("orders.lead_checkout") }}
+    </p>
+  </header>
+
+  <div data-checkout-alert role="alert" hidden class="alert-error text-pretty"></div>
+
+  <div data-checkout-empty hidden class="surface-card space-y-4 p-6 text-center sm:p-10">
+    <h2 class="font-display text-xl font-bold text-cobalt">{{ t("orders.empty_cart_heading") }}</h2>
+    <p class="mx-auto max-w-md text-sm text-ink-muted">{{ t("orders.empty_cart_body") }}</p>
+    <div>
+      <a href="/kham-pha" class="btn-primary">{{ t("orders.empty_cart_cta") }}</a>
+    </div>
+  </div>
+
+  <div data-checkout-layout hidden class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+    <form
+      id="retail-checkout-form"
+      data-checkout-form
+      novalidate
+      class="surface-card space-y-6 p-5 sm:p-7 lg:col-span-7"
+    >
+      <div class="space-y-4">
+        <h2 class="border-b border-clay-border pb-3 font-display text-xl font-bold text-cobalt">
+          {{ t("orders.recipient_heading") }}
+        </h2>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label for="checkout-recipient-name" class="form-label">
+              {{ t("orders.recipient_name") }}{{ required_mark() }}
+            </label>
+            <input
+              id="checkout-recipient-name"
+              name="recipient_name"
+              type="text"
+              required
+              maxlength="120"
+              value="{{ portal_user.full_name }}"
+              class="form-input"
+            >
+            <p data-field-error="recipient_name" hidden class="form-error"></p>
+          </div>
+          <div class="min-w-0">
+            <label for="checkout-recipient-phone" class="form-label">
+              {{ t("orders.recipient_phone") }}{{ required_mark() }}
+            </label>
+            <input
+              id="checkout-recipient-phone"
+              name="recipient_phone"
+              type="tel"
+              required
+              maxlength="32"
+              placeholder="0912 345 678"
+              class="form-input"
+            >
+            <p data-field-error="recipient_phone" hidden class="form-error"></p>
+          </div>
+        </div>
+
+        <div class="min-w-0">
+          <label for="checkout-shipping-address" class="form-label">
+            {{ t("orders.shipping_address") }}{{ required_mark() }}
+          </label>
+          <input
+            id="checkout-shipping-address"
+            name="shipping_address"
+            type="text"
+            required
+            maxlength="300"
+            placeholder="{{ t('orders.shipping_address_placeholder') }}"
+            class="form-input"
+          >
+          <p data-field-error="shipping_address" hidden class="form-error"></p>
+        </div>
+
+        <div class="min-w-0">
+          <label for="checkout-buyer-note" class="form-label">
+            {{ t("orders.buyer_note") }}
+          </label>
+          <textarea
+            id="checkout-buyer-note"
+            name="buyer_note"
+            rows="3"
+            maxlength="500"
+            placeholder="{{ t('orders.buyer_note_placeholder') }}"
+            class="form-input"
+          ></textarea>
+          <p data-field-error="buyer_note" hidden class="form-error"></p>
+        </div>
+      </div>
+
+      <fieldset class="space-y-3 border-t border-clay-border pt-5">
+        <legend class="font-display text-xl font-bold text-cobalt">
+          {{ t("orders.payment_heading") }}
+        </legend>
+
+        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-clay-border bg-cream/50 p-4 transition-colors hover:border-cobalt/40">
+          <input
+            type="radio"
+            name="payment_method"
+            value="cod"
+            checked
+            class="mt-1 h-4 w-4 shrink-0 accent-cobalt"
+          >
+          <span class="min-w-0 space-y-1">
+            <span class="block text-sm font-semibold text-ink">{{ t("orders.payment_methods.cod") }}</span>
+            <span class="block text-xs leading-relaxed text-ink-muted">{{ t("orders.payment_cod_hint") }}</span>
+          </span>
+        </label>
+
+        <label
+          data-vietqr-option-label
+          class="flex cursor-pointer items-start gap-3 rounded-xl border border-clay-border bg-cream/50 p-4 transition-colors hover:border-cobalt/40"
+        >
+          <input
+            type="radio"
+            name="payment_method"
+            value="bank_transfer"
+            data-vietqr-radio
+            class="mt-1 h-4 w-4 shrink-0 accent-cobalt"
+          >
+          <span class="min-w-0 space-y-1">
+            <span class="block text-sm font-semibold text-ink">{{ t("orders.payment_methods.bank_transfer") }}</span>
+            <span class="block text-xs leading-relaxed text-ink-muted">{{ t("orders.payment_vietqr_hint") }}</span>
+            <span data-vietqr-disabled-note hidden class="block text-xs font-medium text-terracotta">
+              {{ t("orders.payment_vietqr_disabled_note") }}
+            </span>
+          </span>
+        </label>
+        <p data-field-error="payment_method" hidden class="form-error"></p>
+      </fieldset>
+
+      <div class="pt-1">
+        <button type="submit" data-checkout-submit class="btn-primary w-full justify-center py-3 text-base cursor-pointer">
+          {{ t("orders.submit_order") }}
+        </button>
+      </div>
+    </form>
+
+    <aside class="surface-card space-y-5 p-5 sm:p-6 lg:col-span-5">
+      <h2 class="border-b border-clay-border pb-3 font-display text-xl font-bold text-cobalt">
+        {{ t("orders.summary_heading") }}
+      </h2>
+      <div data-checkout-groups class="space-y-4"></div>
+      <div class="flex items-center justify-between gap-4 border-t border-clay-border pt-4">
+        <span class="text-sm font-semibold text-ink">{{ t("orders.grand_total_label") }}</span>
+        <span data-checkout-grand-total class="font-display text-xl font-bold text-cobalt">0 đ</span>
+      </div>
+    </aside>
+  </div>
+
+  <script id="checkout-i18n" type="application/json">{{ checkout_i18n | tojson }}</script>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+<script type="module" src="{{ static_url('/static/js/order_checkout.js') }}" defer></script>
+{% endblock %}

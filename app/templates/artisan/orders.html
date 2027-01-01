@@ -1,0 +1,142 @@
+{% extends "layouts/workspace.html" %}
+
+{% block workspace_header %}
+  <p class="truncate text-sm font-medium text-ink-muted">
+    {{ t("portals.artisan.role_label") }} · {{ t("orders.page_title_artisan") }}
+  </p>
+{% endblock %}
+
+{% block workspace_content %}
+<div
+  class="space-y-6"
+  data-artisan-orders-root
+  data-cancel-confirm="{{ cancel_confirm }}"
+  data-action-failed="{{ action_failed }}"
+>
+  <section class="surface-card space-y-4 p-5 sm:p-7">
+    <div class="space-y-2">
+      <p class="eyebrow">{{ t("orders.eyebrow_artisan") }}</p>
+      <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">{{ t("orders.heading_artisan") }}</h1>
+      <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">{{ t("orders.lead_artisan") }}</p>
+    </div>
+
+    <nav class="flex flex-wrap gap-2 border-t border-clay-border pt-4" aria-label="{{ t('orders.page_title_artisan') }}">
+      {% for st in filter_statuses %}
+        <a
+          href="/nghe-nhan/don-hang{% if st != 'all' %}?status={{ st }}{% endif %}"
+          class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors {% if active_status == st %}bg-cobalt-action text-on-cobalt{% else %}border border-clay-border bg-surface text-ink hover:bg-cream-deep{% endif %}"
+        >{{ t("orders.status." ~ st) }}</a>
+      {% endfor %}
+    </nav>
+  </section>
+
+  <div data-artisan-orders-status hidden role="status" aria-live="polite" class="alert-success text-pretty"></div>
+
+  <div class="space-y-4">
+    {% for order in orders %}
+      {% set next_state = next_status_map.get(order.status) %}
+      <article class="surface-card space-y-4 p-5 sm:p-6" data-order-card="{{ order.order_code }}">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span class="rounded-full bg-cobalt-soft px-2.5 py-1 text-cobalt">{{ t("orders.status." ~ order.status) }}</span>
+              <span class="rounded-full bg-cream-deep px-2.5 py-1 text-ink">{{ t("orders.payment_methods." ~ order.payment_method) }}</span>
+              {% if order.payment_status == "paid" %}
+                <span class="rounded-full border border-sage/25 bg-sage-soft px-2.5 py-1 text-sage">{{ t("orders.payment_status_labels.paid") }}</span>
+              {% else %}
+                <span class="rounded-full bg-terracotta-soft px-2.5 py-1 text-terracotta">{{ t("orders.payment_status_labels.unpaid") }}</span>
+              {% endif %}
+            </div>
+            <h2 class="font-display text-xl font-bold text-cobalt">
+              <a href="{{ order.detail_url }}" class="hover:underline">{{ order.order_code }}</a>
+            </h2>
+            <p class="text-sm text-ink-muted">
+              {{ order.recipient_name }} · {{ order.recipient_phone }} · {{ order.created_at_display }}
+            </p>
+            <p class="text-xs text-ink-muted break-words">{{ order.shipping_address }}</p>
+            {% if order.payment_reference %}
+              <p class="text-xs font-medium text-ink">
+                {{ t("orders.payment_ref_label") }}: <span class="font-mono">{{ order.payment_reference }}</span>
+              </p>
+            {% endif %}
+          </div>
+          <p class="font-display text-xl font-bold text-ink shrink-0">{{ order.total_formatted }}</p>
+        </div>
+
+        <ul class="divide-y divide-clay-border/60 border-y border-clay-border/60 py-2 text-sm">
+          {% for item in order.items %}
+            <li class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <p class="font-medium text-ink break-words">{{ item.product_name }} × {{ item.quantity }}</p>
+                <p class="text-xs text-ink-muted">{{ item.line_total_formatted }}</p>
+              </div>
+              <form
+                data-batch-link-form
+                data-order-code="{{ order.order_code }}"
+                data-item-id="{{ item.id }}"
+                class="flex flex-wrap items-center gap-2"
+              >
+                <label class="sr-only" for="batch-{{ item.id }}">{{ t("orders.batch_select_label") }}</label>
+                <select id="batch-{{ item.id }}" name="batch_id" class="form-input mt-0 w-auto max-w-56">
+                  <option value="">{{ t("orders.batch_none") }}</option>
+                  {% for batch in batches %}
+                    <option value="{{ batch.id }}" {% if item.batch_id and (item.batch_id | string) == batch.id %}selected{% endif %}>
+                      {{ batch.batch_code }} — {{ batch.title }}
+                    </option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn-secondary cursor-pointer">{{ t("orders.batch_save") }}</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% if order.payment_method == "bank_transfer" and order.payment_status == "unpaid" and order.status != "cancelled" %}
+          <form
+            data-confirm-payment-form
+            data-order-code="{{ order.order_code }}"
+            class="flex flex-col gap-2 rounded-xl border border-clay-border/70 bg-cream-deep/40 p-4 sm:flex-row sm:items-end"
+          >
+            <label class="block min-w-0 flex-1">
+              <span class="form-label">{{ t("orders.confirm_payment_heading") }}<span class="form-required" aria-hidden="true">*</span></span>
+              <input
+                type="text"
+                name="payment_reference"
+                required
+                minlength="3"
+                maxlength="120"
+                placeholder="{{ t('orders.confirm_payment_placeholder') }}"
+                class="form-input"
+              >
+            </label>
+            <button type="submit" class="btn-primary cursor-pointer">{{ t("orders.confirm_payment_submit") }}</button>
+          </form>
+        {% endif %}
+
+        <div class="flex flex-wrap items-center gap-2">
+          {% if next_state and not (order.status == "pending" and order.payment_method == "bank_transfer" and order.payment_status == "unpaid") %}
+            <button
+              type="button"
+              data-status-btn
+              data-order-code="{{ order.order_code }}"
+              data-next-status="{{ next_state }}"
+              class="btn-primary cursor-pointer"
+            >{{ t("orders.next_status_labels." ~ next_state) }}</button>
+          {% endif %}
+          {% if order.payment_status == "unpaid" and order.status not in ("delivered", "cancelled") %}
+            <button
+              type="button"
+              data-artisan-cancel-btn
+              data-order-code="{{ order.order_code }}"
+              class="btn-danger-outline cursor-pointer"
+            >{{ t("orders.cancel_order") }}</button>
+          {% endif %}
+        </div>
+      </article>
+    {% else %}
+      <p class="surface-card p-6 text-sm text-ink-muted">{{ t("orders.empty_artisan") }}</p>
+    {% endfor %}
+  </div>
+</div>
+<script type="module" src="{{ static_url('/static/js/artisan_orders.js') }}" defer></script>
+{% endblock %}
