@@ -333,7 +333,7 @@
       "heading": "5 Steps from Clay to Masterpiece",
       "lead": "Every firing batch in Bát Tràng Commune, Hanoi passes through five hands-on stages before receiving a QR code linking visitors to its complete craft log.",
       "step_counter": "Step {step}/{total} · {subtitle}",
-      "trace_cta": "Inspect a sample QR batch log",
+      "trace_cta": "Trace & scan a QR kiln batch",
       "steps": {
         "clay_prep": {
           "title": "Select & refine white clay",

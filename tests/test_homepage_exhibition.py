@@ -121,7 +121,7 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
             "/ban-do",
             "/xuong",
             "/yeu-cau-bao-gia/tao",
-            "/lo-gom/BT-026",
+            "/truy-xuat",
         ):
             assert f'href="{path}"' in html_vi
         # Always-visible craft pillars & 5-step craft process + empty-DB fallback copy
@@ -170,7 +170,7 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
         assert "01/05" in craft_plain_en
         assert "Select & refine white clay" in craft_plain_en
         assert "Kiln firing at 1,250°C & QR traceability" in craft_plain_en
-        assert 'href="/lo-gom/BT-026"' in craft_section_en
+        assert 'href="/truy-xuat"' in craft_section_en
         assert "Verified\u00a0workshop directory is being\u00a0curated" in html_en
         assert "Featured ceramic works are arriving\u00a0soon" in html_en
 
