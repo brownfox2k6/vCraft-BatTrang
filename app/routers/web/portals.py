@@ -1,5 +1,7 @@
 """Role-protected SSR workspace portal shells (/nghe-nhan and /quan-tri)."""
 
+import uuid
+from collections.abc import Mapping
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -33,7 +35,12 @@ from app.routers.dependencies import (
     get_templates,
 )
 from app.routers.guards import WebForbiddenError, require_roles_web
-from app.services.admin_dashboard import dashboard_orders, dashboard_totals
+from app.services.admin_dashboard import (
+    admin_sidebar_badges,
+    dashboard_charts,
+    dashboard_orders,
+    dashboard_totals,
+)
 from app.services.admin_workshop_review_service import (
     AdminWorkshopApplicationItem,
     AdminWorkshopReviewService,
@@ -46,6 +53,7 @@ from app.services.artisan_batch_service import (
     ArtisanBatchError,
     ArtisanBatchService,
 )
+from app.services.artisan_dashboard import artisan_sidebar_badges, build_artisan_dashboard
 from app.services.artisan_product_service import (
     ArtisanProductError,
     ArtisanProductService,
@@ -65,90 +73,73 @@ _VALID_STATUS_FILTERS: frozenset[str] = frozenset({"pending", "approved", "rejec
 _VALID_WORKSHOP_STATUS_FILTERS: frozenset[str] = frozenset({"all", "active", "locked"})
 
 
-def build_artisan_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, object]]:
+def build_artisan_sidebar(
+    lang: Lang,
+    *,
+    active_href: str,
+    db: Session | None = None,
+    owner_user_id: uuid.UUID | None = None,
+    badges: Mapping[str, int] | None = None,
+) -> list[dict[str, object]]:
     """Build synchronized Artisan Workspace navigation links shared across /nghe-nhan/* pages."""
+    resolved_badges: Mapping[str, int] = (
+        badges
+        if badges is not None
+        else (
+            artisan_sidebar_badges(db, owner_user_id).to_href_map()
+            if db is not None and owner_user_id is not None
+            else {}
+        )
+    )
+    items: list[tuple[str, str]] = [
+        (translate("portals.artisan.nav_overview", lang), "/nghe-nhan"),
+        (translate("portals.artisan.nav_profile", lang), "/nghe-nhan/ho-so"),
+        (translate("portals.artisan.nav_products", lang), "/nghe-nhan/san-pham"),
+        (translate("portals.artisan.nav_batches", lang), "/nghe-nhan/lo-san-xuat"),
+        (translate("artisan_bids.page_title", lang), "/nghe-nhan/bao-gia"),
+        (translate("orders.nav_artisan", lang), "/nghe-nhan/don-hang"),
+        (translate("visits.page_title", lang), "/nghe-nhan/lich-tham-quan"),
+        (translate("admin_news.page_title", lang), "/nghe-nhan/tin-tuc"),
+    ]
     return [
         {
-            "label": translate("portals.artisan.nav_overview", lang),
-            "href": "/nghe-nhan",
-            "active": active_href == "/nghe-nhan",
-        },
-        {
-            "label": translate("portals.artisan.nav_profile", lang),
-            "href": "/nghe-nhan/ho-so",
-            "active": active_href == "/nghe-nhan/ho-so",
-        },
-        {
-            "label": translate("portals.artisan.nav_products", lang),
-            "href": "/nghe-nhan/san-pham",
-            "active": active_href == "/nghe-nhan/san-pham",
-        },
-        {
-            "label": translate("portals.artisan.nav_batches", lang),
-            "href": "/nghe-nhan/lo-san-xuat",
-            "active": active_href == "/nghe-nhan/lo-san-xuat",
-        },
-        {
-            "label": translate("artisan_bids.page_title", lang),
-            "href": "/nghe-nhan/bao-gia",
-            "active": active_href == "/nghe-nhan/bao-gia",
-        },
-        {
-            "label": translate("orders.nav_artisan", lang),
-            "href": "/nghe-nhan/don-hang",
-            "active": active_href == "/nghe-nhan/don-hang",
-        },
-        {
-            "label": translate("visits.page_title", lang),
-            "href": "/nghe-nhan/lich-tham-quan",
-            "active": active_href == "/nghe-nhan/lich-tham-quan",
-        },
-        {
-            "label": translate("admin_news.page_title", lang),
-            "href": "/nghe-nhan/tin-tuc",
-            "active": active_href == "/nghe-nhan/tin-tuc",
-        },
+            "label": label,
+            "href": href,
+            "active": active_href == href,
+            "badge_count": int(resolved_badges.get(href, 0)),
+        }
+        for label, href in items
     ]
 
 
-def build_admin_sidebar(lang: Lang, *, active_href: str) -> list[dict[str, object]]:
+def build_admin_sidebar(
+    lang: Lang,
+    *,
+    active_href: str,
+    db: Session | None = None,
+    badges: Mapping[str, int] | None = None,
+) -> list[dict[str, object]]:
     """Build synchronized Management Board navigation links shared across /quan-tri/* pages."""
+    resolved_badges: Mapping[str, int] = (
+        badges if badges is not None else (admin_sidebar_badges(db) if db is not None else {})
+    )
+    items: list[tuple[str, str]] = [
+        (translate("portals.admin.nav_overview", lang), "/quan-tri"),
+        (translate("portals.admin.nav_approvals", lang), "/quan-tri/ho-so-cho-duyet"),
+        (translate("portals.admin.nav_workshops", lang), "/quan-tri/ho-gia-dinh"),
+        (translate("coordination.nav", lang), "/quan-tri/dieu-phoi"),
+        (translate("orders.nav_admin", lang), "/quan-tri/don-hang"),
+        (translate("admin_news.page_title", lang), "/quan-tri/tin-cong-dong"),
+        (translate("board.audit", lang), "/quan-tri/nhat-ky"),
+    ]
     return [
         {
-            "label": translate("portals.admin.nav_overview", lang),
-            "href": "/quan-tri",
-            "active": active_href == "/quan-tri",
-        },
-        {
-            "label": translate("portals.admin.nav_approvals", lang),
-            "href": "/quan-tri/ho-so-cho-duyet",
-            "active": active_href == "/quan-tri/ho-so-cho-duyet",
-        },
-        {
-            "label": translate("portals.admin.nav_workshops", lang),
-            "href": "/quan-tri/ho-gia-dinh",
-            "active": active_href == "/quan-tri/ho-gia-dinh",
-        },
-        {
-            "label": translate("coordination.nav", lang),
-            "href": "/quan-tri/dieu-phoi",
-            "active": active_href == "/quan-tri/dieu-phoi",
-        },
-        {
-            "label": translate("orders.nav_admin", lang),
-            "href": "/quan-tri/don-hang",
-            "active": active_href == "/quan-tri/don-hang",
-        },
-        {
-            "label": translate("admin_news.page_title", lang),
-            "href": "/quan-tri/tin-cong-dong",
-            "active": active_href == "/quan-tri/tin-cong-dong",
-        },
-        {
-            "label": translate("board.audit", lang),
-            "href": "/quan-tri/nhat-ky",
-            "active": active_href == "/quan-tri/nhat-ky",
-        },
+            "label": label,
+            "href": href,
+            "active": active_href == href,
+            "badge_count": int(resolved_badges.get(href, 0)),
+        }
+        for label, href in items
     ]
 
 
@@ -172,6 +163,7 @@ def admin_community_news_page(
     request: Request,
     admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
     service: Annotated[CommunityPostService, Depends(get_community_post_service)],
+    db: Annotated[Session, Depends(get_db)],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
     category: Annotated[str | None, Query()] = None,
@@ -197,7 +189,9 @@ def admin_community_news_page(
         context={
             "page_title": translate("admin_news.page_title", lang),
             "workspace_role_label": translate("portals.admin.role_label", lang),
-            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/tin-cong-dong"),
+            "sidebar_items": build_admin_sidebar(
+                lang, active_href="/quan-tri/tin-cong-dong", db=db
+            ),
             "portal_user": admin,
             "posts": posts,
             "initial_q": cleaned_q,
@@ -244,19 +238,27 @@ def admin_community_news_page(
 @router.get("/nghe-nhan", response_class=HTMLResponse)
 def artisan_portal(
     request: Request,
+    db: Annotated[Session, Depends(get_db)],
     artisan: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ARTISAN))],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
 ) -> HTMLResponse:
-    """Render the Artisan workspace portal shell (strictly Artisan role)."""
+    """Render the Artisan workspace dashboard with isolated live KPIs, SVG charts, and todos."""
+    summary = build_artisan_dashboard(db, artisan.id, lang)
     return templates.TemplateResponse(
         request=request,
         name="portals/artisan.html",
+        headers={"Cache-Control": "private, no-store"},
         context={
             "page_title": translate("portals.artisan.page_title", lang),
             "workspace_role_label": translate("portals.artisan.role_label", lang),
-            "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan"),
+            "sidebar_items": build_artisan_sidebar(
+                lang,
+                active_href="/nghe-nhan",
+                badges=summary.sidebar_badges.to_href_map(),
+            ),
             "portal_user": artisan,
+            "dashboard": summary,
         },
     )
 
@@ -266,6 +268,7 @@ def artisan_workshop_profile_page(
     request: Request,
     artisan: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ARTISAN))],
     service: Annotated[ArtisanWorkshopService, Depends(get_artisan_workshop_service)],
+    db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
@@ -325,7 +328,9 @@ def artisan_workshop_profile_page(
         context={
             "page_title": translate("artisan_profile.page_title", lang),
             "workspace_role_label": translate("portals.artisan.role_label", lang),
-            "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan/ho-so"),
+            "sidebar_items": build_artisan_sidebar(
+                lang, active_href="/nghe-nhan/ho-so", db=db, owner_user_id=artisan.id
+            ),
             "portal_user": artisan,
             "workshop": profile,
             "supported_banks": SUPPORTED_BANKS,
@@ -343,6 +348,7 @@ def artisan_products_page(
     artisan: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ARTISAN))],
     product_service: Annotated[ArtisanProductService, Depends(get_artisan_product_service)],
     product_repo: Annotated[ProductRepository, Depends(get_product_repository)],
+    db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
@@ -435,7 +441,9 @@ def artisan_products_page(
         context={
             "page_title": translate("artisan_products.page_title", lang),
             "workspace_role_label": translate("portals.artisan.role_label", lang),
-            "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan/san-pham"),
+            "sidebar_items": build_artisan_sidebar(
+                lang, active_href="/nghe-nhan/san-pham", db=db, owner_user_id=artisan.id
+            ),
             "portal_user": artisan,
             "products": products,
             "categories": categories,
@@ -454,6 +462,7 @@ def artisan_batches_page(
     artisan: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ARTISAN))],
     batch_service: Annotated[ArtisanBatchService, Depends(get_artisan_batch_service)],
     product_service: Annotated[ArtisanProductService, Depends(get_artisan_product_service)],
+    db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
@@ -581,7 +590,9 @@ def artisan_batches_page(
         context={
             "page_title": translate("artisan_batches.page_title", lang),
             "workspace_role_label": translate("portals.artisan.role_label", lang),
-            "sidebar_items": build_artisan_sidebar(lang, active_href="/nghe-nhan/lo-san-xuat"),
+            "sidebar_items": build_artisan_sidebar(
+                lang, active_href="/nghe-nhan/lo-san-xuat", db=db, owner_user_id=artisan.id
+            ),
             "portal_user": artisan,
             "batches": batches,
             "workshop_products": workshop_products,
@@ -613,10 +624,11 @@ def admin_portal(
                 "coordination.nav" if queue else "portals.admin.page_title", lang
             ),
             "workspace_role_label": translate("portals.admin.role_label", lang),
-            "sidebar_items": build_admin_sidebar(lang, active_href=path),
+            "sidebar_items": build_admin_sidebar(lang, active_href=path, db=db),
             "queue": queue,
             "orders": dashboard_orders(db, open_only=queue),
             "totals": {} if queue else dashboard_totals(db),
+            "charts": None if queue else dashboard_charts(db),
             "news": None
             if queue
             else db.scalar(
@@ -633,6 +645,7 @@ def admin_audit_page(
     request: Request,
     admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
     audit: Annotated[AuditService, Depends(get_audit_service)],
+    db: Annotated[Session, Depends(get_db)],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
 ) -> HTMLResponse:
@@ -645,7 +658,7 @@ def admin_audit_page(
         context={
             "page_title": translate("board.audit", lang),
             "workspace_role_label": translate("portals.admin.role_label", lang),
-            "sidebar_items": build_admin_sidebar(lang, active_href=request.url.path),
+            "sidebar_items": build_admin_sidebar(lang, active_href=request.url.path, db=db),
             "entries": entries,
             "total": total,
             "limit": limit,
@@ -661,6 +674,7 @@ def admin_workshop_applications_page(
     review_service: Annotated[
         AdminWorkshopReviewService, Depends(get_admin_workshop_review_service)
     ],
+    db: Annotated[Session, Depends(get_db)],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
     status: Annotated[str, Query()] = "pending",
@@ -749,7 +763,9 @@ def admin_workshop_applications_page(
         context={
             "page_title": translate("admin_review.page_title", lang),
             "workspace_role_label": translate("portals.admin.role_label", lang),
-            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/ho-so-cho-duyet"),
+            "sidebar_items": build_admin_sidebar(
+                lang, active_href="/quan-tri/ho-so-cho-duyet", db=db
+            ),
             "portal_user": admin,
             "initial_status": normalized_status,
             "counts": counts,
@@ -771,6 +787,7 @@ def admin_workshops_page(
     request: Request,
     admin: Annotated[AuthenticatedUser, Depends(require_roles_web(UserRole.ADMIN))],
     workshop_service: Annotated[AdminWorkshopService, Depends(get_admin_workshop_service)],
+    db: Annotated[Session, Depends(get_db)],
     templates: Annotated[Jinja2Templates, Depends(get_templates)],
     lang: Annotated[Lang, Depends(get_request_lang)],
     q: Annotated[str | None, Query()] = None,
@@ -860,7 +877,7 @@ def admin_workshops_page(
         context={
             "page_title": translate("admin_workshops.page_title", lang),
             "workspace_role_label": translate("portals.admin.role_label", lang),
-            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/ho-gia-dinh"),
+            "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/ho-gia-dinh", db=db),
             "portal_user": admin,
             "initial_q": cleaned_q,
             "initial_status": normalized_status,

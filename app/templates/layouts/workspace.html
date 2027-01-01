@@ -18,10 +18,14 @@
             {% for item in items | default([]) %}
               <a
                 href="{{ item.href }}"
-                class="workspace-nav-link {% if item.active %}workspace-nav-link-active{% endif %}"
+                class="workspace-nav-link justify-between {% if item.active %}workspace-nav-link-active{% endif %}"
                 {% if item.active %}aria-current="page"{% endif %}
               >
-                <span>{{ item.label }}</span>
+                <span class="truncate">{{ item.label }}</span>
+                {% set badge = item.badge_count | default(0) %}
+                {% if badge > 0 %}
+                  <span class="ml-auto inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums {% if item.active %}bg-on-cobalt/20 text-on-cobalt{% else %}bg-terracotta-soft text-terracotta{% endif %}" data-sidebar-badge="{{ item.href }}">{{ badge if badge <= 99 else "99+" }}</span>
+                {% endif %}
               </a>
             {% endfor %}
           </nav>

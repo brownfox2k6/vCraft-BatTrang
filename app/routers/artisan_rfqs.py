@@ -66,7 +66,9 @@ def workspace(
         context={
             "page_title": translate("artisan_bids.page_title", lang),
             "workspace_role_label": translate("portals.artisan.role_label", lang),
-            "sidebar_items": build_artisan_sidebar(lang, active_href=PAGE),
+            "sidebar_items": build_artisan_sidebar(
+                lang, active_href=PAGE, db=db, owner_user_id=artisan.id
+            ),
             "items": list_invitations(db, shop),
             "awards": {item.rfq_code: item for item in list_allocations(db, shop)},
         },

@@ -1619,5 +1619,76 @@
       "batch_invalid": "Selected QR batch is invalid or does not exist.",
       "batch_forbidden": "You can only link QR batches belonging to your own workshop."
     }
+  },
+  "artisan_dashboard": {
+    "reminder_heading": "Complete your workshop profile for smoother orders",
+    "reminder_missing_vietqr": "No VietQR bank account is configured yet, so retail buyers cannot pay by bank transfer QR.",
+    "reminder_missing_certificate": "No artisan certificate photo has been uploaded yet to strengthen buyer trust.",
+    "reminder_cta": "Update Workshop Profile",
+    "kpi_products": "Published Products",
+    "kpi_batches": "QR Production Batches",
+    "kpi_open_rfqs": "RFQs Awaiting Bid",
+    "kpi_pending_actions": "Pending Orders & Visits",
+    "kpi_pending_hint": "{orders} retail · {bookings} visits",
+    "no_workshop_notice": "This artisan account is not linked to a workshop profile yet. Operational metrics will appear here once activated by the Management Board.",
+    "charts": {
+      "batches_title": "QR Production Batch Breakdown",
+      "batches_aria": "Production batch status distribution chart",
+      "batches_total_label": "Total batches",
+      "batches_empty": "No QR production batches yet.",
+      "batch_labels": {
+        "planned": "Preparing",
+        "in_progress": "In progress",
+        "completed": "Completed"
+      },
+      "orders_title": "Retail Order Breakdown",
+      "orders_aria": "Retail order status distribution chart",
+      "orders_total_label": "Total orders",
+      "orders_empty": "No retail orders yet.",
+      "order_labels": {
+        "pending_action": "Needs action",
+        "in_progress": "Preparing & shipping",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      }
+    },
+    "todos": {
+      "heading": "Needs Attention Now",
+      "empty": "No urgent RFQs, retail orders, or visit bookings need attention right now.",
+      "open_action": "Handle now",
+      "kinds": {
+        "rfq": "RFQ",
+        "retail_order": "Retail order",
+        "booking": "Visit booking"
+      },
+      "date_labels": {
+        "rfq": "Due",
+        "retail_order": "Ordered",
+        "booking": "Visit"
+      }
+    }
+  },
+  "admin_dashboard": {
+    "charts": {
+      "rfq_title": "RFQ Status Breakdown",
+      "rfq_aria": "RFQ status distribution chart",
+      "rfq_total_label": "Total RFQs",
+      "rfq_empty": "No submitted RFQs yet.",
+      "rfq_labels": {
+        "bidding_open": "Open for bids",
+        "in_production": "In production",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "activity_title": "Village Activity",
+      "activity_aria": "Village activity bar chart",
+      "activity_subtitle": "Published pieces, QR batches, retail orders, and workshop visits.",
+      "activity_labels": {
+        "products": "Products",
+        "batches": "QR batches",
+        "retail_orders": "Orders",
+        "visits": "Visits"
+      }
+    }
   }
 }

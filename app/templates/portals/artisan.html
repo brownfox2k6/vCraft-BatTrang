@@ -1,4 +1,81 @@
 {% extends "layouts/workspace.html" %}
+{% macro grouped(n) %}{{ "{:,}".format(n).replace(",", "." if lang == "vi" else ",") }}{% endmacro %}
+{% macro render_donut(chart_id, title_key, aria_key, total_label_key, total_value, segments, label_prefix, empty_key) %}
+  <section class="surface-card flex flex-col gap-4 p-4 sm:p-6" data-chart="{{ chart_id }}">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="font-display text-lg font-bold text-ink">{{ t(title_key) }}</h2>
+      <span class="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted tabular-nums">
+        {{ t(total_label_key) }}: {{ grouped(total_value) }}
+      </span>
+    </div>
+    <div class="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+      <svg
+        viewBox="0 0 120 120"
+        class="h-32 w-32 shrink-0"
+        role="img"
+        aria-label="{{ t(aria_key) }}"
+      >
+        <circle
+          cx="60"
+          cy="60"
+          r="44"
+          fill="none"
+          stroke="var(--color-clay-border)"
+          stroke-width="14"
+        />
+        {% if total_value > 0 %}
+          <g transform="rotate(-90 60 60)">
+            {% for seg in segments %}
+              {% if seg.count > 0 %}
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="44"
+                  fill="none"
+                  stroke="{{ seg.color_var }}"
+                  stroke-width="14"
+                  stroke-dasharray="{{ seg.dash_length }} {{ seg.dash_gap }}"
+                  stroke-dashoffset="{{ seg.dash_offset }}"
+                />
+              {% endif %}
+            {% endfor %}
+          </g>
+        {% endif %}
+        <text
+          x="60"
+          y="60"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="var(--color-cobalt)"
+          class="font-display text-2xl font-bold tabular-nums"
+        >{{ grouped(total_value) }}</text>
+      </svg>
+      <div class="min-w-0 flex-1 space-y-2.5 self-stretch">
+        {% if total_value == 0 %}
+          <p class="text-sm text-ink-muted">{{ t(empty_key) }}</p>
+        {% endif %}
+        <ul class="space-y-2 text-sm">
+          {% for seg in segments %}
+            <li class="flex items-center justify-between gap-3">
+              <span class="flex min-w-0 items-center gap-2 text-ink">
+                <span
+                  class="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style="background-color: {{ seg.color_var }}"
+                  aria-hidden="true"
+                ></span>
+                <span class="truncate">{{ t(label_prefix ~ seg.key) }}</span>
+              </span>
+              <span class="shrink-0 font-semibold text-ink tabular-nums">
+                {{ grouped(seg.count) }}
+                <span class="font-normal text-ink-muted">({{ seg.pct }}%)</span>
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+{% endmacro %}
 
 {% block workspace_header %}
   <p class="truncate text-sm font-medium text-ink-muted">
@@ -7,20 +84,127 @@
 {% endblock %}
 
 {% block workspace_content %}
-<div class="surface-card space-y-4 p-5 sm:p-7">
-  <p class="eyebrow">{{ t("portals.artisan.role_label") }}</p>
-  <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">{{ t("portals.artisan.heading") }}</h1>
-  <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">{{ t("portals.artisan.lead") }}</p>
-  <div class="flex flex-wrap gap-3 pt-1">
-    <a href="/nghe-nhan/ho-so" class="btn-primary whitespace-normal text-center sm:whitespace-nowrap">
-      {{ t("portals.artisan.open_profile_cta") }}
-    </a>
-    <a href="/nghe-nhan/san-pham" class="btn-secondary whitespace-normal text-center sm:whitespace-nowrap">
-      {{ t("portals.artisan.open_products_cta") }}
-    </a>
-    <a href="/nghe-nhan/lo-san-xuat" class="btn-secondary whitespace-normal text-center sm:whitespace-nowrap">
-      {{ t("portals.artisan.open_batches_cta") }}
-    </a>
+{% set order_total = dashboard.order_status_counts.values() | sum %}
+<div class="space-y-6">
+  <div class="surface-card space-y-4 p-5 sm:p-7">
+    <p class="eyebrow">{{ t("portals.artisan.role_label") }}</p>
+    <h1 class="font-display text-2xl font-bold text-cobalt sm:text-3xl">
+      {{ dashboard.workshop_name if dashboard.has_workshop and dashboard.workshop_name else t("portals.artisan.heading") }}
+    </h1>
+    <p class="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">{{ t("portals.artisan.lead") }}</p>
+    {% if not dashboard.has_workshop %}
+      <p class="surface-subtle px-4 py-3 text-sm text-ink-muted">{{ t("artisan_dashboard.no_workshop_notice") }}</p>
+    {% endif %}
+    <div class="flex flex-wrap gap-3 pt-1">
+      <a href="/nghe-nhan/ho-so" class="btn-primary whitespace-normal text-center sm:whitespace-nowrap">
+        {{ t("portals.artisan.open_profile_cta") }}
+      </a>
+      <a href="/nghe-nhan/san-pham" class="btn-secondary whitespace-normal text-center sm:whitespace-nowrap">
+        {{ t("portals.artisan.open_products_cta") }}
+      </a>
+      <a href="/nghe-nhan/lo-san-xuat" class="btn-secondary whitespace-normal text-center sm:whitespace-nowrap">
+        {{ t("portals.artisan.open_batches_cta") }}
+      </a>
+    </div>
   </div>
+
+  {% if dashboard.missing_profile.has_missing %}
+    <div class="surface-subtle flex flex-col gap-3 border-l-4 border-l-terracotta p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5" role="status" data-profile-reminder>
+      <div class="min-w-0 space-y-1 text-pretty">
+        <p class="text-sm font-semibold text-terracotta">{{ t("artisan_dashboard.reminder_heading") }}</p>
+        <ul class="space-y-0.5 text-sm text-ink-muted">
+          {% if dashboard.missing_profile.missing_vietqr %}
+            <li>{{ t("artisan_dashboard.reminder_missing_vietqr") }}</li>
+          {% endif %}
+          {% if dashboard.missing_profile.missing_certificate %}
+            <li>{{ t("artisan_dashboard.reminder_missing_certificate") }}</li>
+          {% endif %}
+        </ul>
+      </div>
+      <a href="/nghe-nhan/ho-so" class="btn-secondary shrink-0 whitespace-nowrap self-start sm:self-center">
+        {{ t("artisan_dashboard.reminder_cta") }}
+      </a>
+    </div>
+  {% endif %}
+
+  <dl class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="surface-card-interactive relative border-t-2 border-t-cobalt p-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cobalt">
+      <dt class="text-sm font-semibold text-ink-muted">
+        <a href="/nghe-nhan/san-pham" class="after:absolute after:inset-0 focus-visible:outline-none">{{ t("artisan_dashboard.kpi_products") }}</a>
+      </dt>
+      <dd class="mt-2 font-display text-3xl font-bold text-cobalt tabular-nums" data-kpi="published_products">{{ grouped(dashboard.published_products_count) }}</dd>
+    </div>
+    <div class="surface-card-interactive relative border-t-2 border-t-cobalt p-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cobalt">
+      <dt class="text-sm font-semibold text-ink-muted">
+        <a href="/nghe-nhan/lo-san-xuat" class="after:absolute after:inset-0 focus-visible:outline-none">{{ t("artisan_dashboard.kpi_batches") }}</a>
+      </dt>
+      <dd class="mt-2 font-display text-3xl font-bold text-cobalt tabular-nums" data-kpi="total_batches">{{ grouped(dashboard.total_batches_count) }}</dd>
+    </div>
+    <div class="surface-card-interactive relative border-t-2 border-t-cobalt p-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cobalt">
+      <dt class="text-sm font-semibold text-ink-muted">
+        <a href="/nghe-nhan/bao-gia" class="after:absolute after:inset-0 focus-visible:outline-none">{{ t("artisan_dashboard.kpi_open_rfqs") }}</a>
+      </dt>
+      <dd class="mt-2 font-display text-3xl font-bold text-cobalt tabular-nums" data-kpi="open_rfqs">{{ grouped(dashboard.open_rfqs_pending_bid_count) }}</dd>
+    </div>
+    <div class="surface-card-interactive relative border-t-2 border-t-cobalt p-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cobalt">
+      <dt class="text-sm font-semibold text-ink-muted">
+        <a href="/nghe-nhan/don-hang" class="after:absolute after:inset-0 focus-visible:outline-none">{{ t("artisan_dashboard.kpi_pending_actions") }}</a>
+      </dt>
+      <dd class="mt-2 font-display text-3xl font-bold text-cobalt tabular-nums" data-kpi="pending_actions">{{ grouped(dashboard.pending_retail_orders_count + dashboard.pending_bookings_count) }}</dd>
+      <dd class="mt-1 text-xs text-ink-muted tabular-nums">
+        {{ t("artisan_dashboard.kpi_pending_hint", orders=grouped(dashboard.pending_retail_orders_count), bookings=grouped(dashboard.pending_bookings_count)) }}
+      </dd>
+    </div>
+  </dl>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    {{ render_donut(
+      "artisan-batches",
+      "artisan_dashboard.charts.batches_title",
+      "artisan_dashboard.charts.batches_aria",
+      "artisan_dashboard.charts.batches_total_label",
+      dashboard.total_batches_count,
+      dashboard.batch_donut_segments,
+      "artisan_dashboard.charts.batch_labels.",
+      "artisan_dashboard.charts.batches_empty"
+    ) }}
+    {{ render_donut(
+      "artisan-orders",
+      "artisan_dashboard.charts.orders_title",
+      "artisan_dashboard.charts.orders_aria",
+      "artisan_dashboard.charts.orders_total_label",
+      order_total,
+      dashboard.order_donut_segments,
+      "artisan_dashboard.charts.order_labels.",
+      "artisan_dashboard.charts.orders_empty"
+    ) }}
+  </div>
+
+  <section class="surface-card space-y-4 p-4 sm:p-6" data-artisan-todos>
+    <h2 class="font-display text-xl font-bold text-ink sm:text-2xl">{{ t("artisan_dashboard.todos.heading") }}</h2>
+    {% if dashboard.recent_todos %}
+      <ul class="divide-y divide-clay-border">
+        {% for item in dashboard.recent_todos %}
+          <li class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div class="flex min-w-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
+              <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {% if item.kind == 'rfq' %}bg-cobalt-soft text-cobalt{% elif item.kind == 'retail_order' %}bg-terracotta-soft text-terracotta{% else %}bg-sage-soft text-sage{% endif %}">
+                {{ t("artisan_dashboard.todos.kinds." ~ item.kind) }}
+              </span>
+              <span class="shrink-0 font-mono text-xs font-semibold text-ink">{{ item.code }}</span>
+              <span class="min-w-0 truncate text-sm text-ink-muted">{{ item.title }}</span>
+            </div>
+            <div class="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+              <span class="text-xs font-medium text-ink-muted tabular-nums">{{ t("artisan_dashboard.todos.date_labels." ~ item.kind) }}: {{ item.date_display }}</span>
+              <a href="{{ item.action_href }}" class="inline-block whitespace-nowrap text-sm font-semibold text-cobalt underline underline-offset-2 hover:text-cobalt-action-hover">
+                {{ t("artisan_dashboard.todos.open_action") }} →
+              </a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-sm text-ink-muted">{{ t("artisan_dashboard.todos.empty") }}</p>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

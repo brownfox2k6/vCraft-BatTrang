@@ -13,9 +13,84 @@
   <dl class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
     {% for key,value in totals.items() %}
     <div class="surface-card border-t-2 border-t-cobalt p-4"><dt class="text-sm font-semibold text-ink-muted">{{ t("board." ~ key) }}</dt>
-      <dd class="mt-2 font-display text-3xl font-bold text-cobalt" data-kpi="{{ key }}">{{ grouped(value) }}</dd></div>
+      <dd class="mt-2 font-display text-3xl font-bold text-cobalt tabular-nums" data-kpi="{{ key }}">{{ grouped(value) }}</dd></div>
     {% endfor %}
   </dl>
+  {% if charts %}
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section class="surface-card flex flex-col gap-4 p-4 sm:p-6" data-chart="admin-rfq-status">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-lg font-bold text-ink">{{ t("admin_dashboard.charts.rfq_title") }}</h2>
+        <span class="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted tabular-nums">
+          {{ t("admin_dashboard.charts.rfq_total_label") }}: {{ grouped(charts.rfq_total) }}
+        </span>
+      </div>
+      <div class="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+        <svg viewBox="0 0 120 120" class="h-32 w-32 shrink-0" role="img" aria-label="{{ t('admin_dashboard.charts.rfq_aria') }}">
+          <circle cx="60" cy="60" r="44" fill="none" stroke="var(--color-clay-border)" stroke-width="14" />
+          {% if charts.rfq_total > 0 %}
+            <g transform="rotate(-90 60 60)">
+              {% for seg in charts.rfq_donut_segments %}
+                {% if seg.count > 0 %}
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="{{ seg.color_var }}" stroke-width="14" stroke-dasharray="{{ seg.dash_length }} {{ seg.dash_gap }}" stroke-dashoffset="{{ seg.dash_offset }}" />
+                {% endif %}
+              {% endfor %}
+            </g>
+          {% endif %}
+          <text x="60" y="60" text-anchor="middle" dominant-baseline="central" fill="var(--color-cobalt)" class="font-display text-2xl font-bold tabular-nums">{{ grouped(charts.rfq_total) }}</text>
+        </svg>
+        <div class="min-w-0 flex-1 space-y-2.5 self-stretch">
+          {% if charts.rfq_total == 0 %}
+            <p class="text-sm text-ink-muted">{{ t("admin_dashboard.charts.rfq_empty") }}</p>
+          {% endif %}
+          <ul class="space-y-2 text-sm">
+            {% for seg in charts.rfq_donut_segments %}
+              <li class="flex items-center justify-between gap-3">
+                <span class="flex min-w-0 items-center gap-2 text-ink">
+                  <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ seg.color_var }}" aria-hidden="true"></span>
+                  <span class="truncate">{{ t("admin_dashboard.charts.rfq_labels." ~ seg.key) }}</span>
+                </span>
+                <span class="shrink-0 font-semibold text-ink tabular-nums">
+                  {{ grouped(seg.count) }}
+                  <span class="font-normal text-ink-muted">({{ seg.pct }}%)</span>
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card flex flex-col gap-4 p-4 sm:p-6" data-chart="admin-village-activity">
+      <div class="space-y-1">
+        <h2 class="font-display text-lg font-bold text-ink">{{ t("admin_dashboard.charts.activity_title") }}</h2>
+        <p class="text-xs text-ink-muted">{{ t("admin_dashboard.charts.activity_subtitle") }}</p>
+      </div>
+      <div class="flex flex-col gap-3">
+        <svg viewBox="0 0 240 120" class="mx-auto h-24 w-full max-w-[280px] shrink-0" role="img" aria-label="{{ t('admin_dashboard.charts.activity_aria') }}">
+          <line x1="8" y1="108" x2="232" y2="108" stroke="var(--color-clay-border)" stroke-width="1.5" />
+          {% for bar in charts.activity_bars %}
+            {% if bar.bar_height > 0 %}
+              <rect x="{{ bar.bar_x }}" y="{{ bar.bar_y }}" width="{{ bar.bar_width }}" height="{{ bar.bar_height }}" rx="4" fill="{{ bar.color_var }}" />
+            {% endif %}
+            <text x="{{ bar.bar_x + (bar.bar_width / 2) }}" y="{{ bar.value_y }}" text-anchor="middle" fill="var(--color-ink)" class="text-[11px] font-semibold tabular-nums">{{ grouped(bar.count) }}</text>
+          {% endfor %}
+        </svg>
+        <ul class="grid w-full grid-cols-2 gap-x-5 gap-y-2 text-sm">
+          {% for bar in charts.activity_bars %}
+            <li class="flex items-center justify-between gap-2">
+              <span class="flex min-w-0 items-center gap-2 text-ink">
+                <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ bar.color_var }}" aria-hidden="true"></span>
+                <span class="truncate">{{ t("admin_dashboard.charts.activity_labels." ~ bar.key) }}</span>
+              </span>
+              <span class="shrink-0 font-semibold text-ink tabular-nums" data-activity-count="{{ bar.key }}">{{ grouped(bar.count) }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  </div>
+  {% endif %}
   {% endif %}
   <section class="surface-card space-y-4 p-4 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
