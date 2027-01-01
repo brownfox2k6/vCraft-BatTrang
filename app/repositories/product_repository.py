@@ -9,11 +9,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models.product import Category, GlazeType, Product, ProductMedia
 from app.models.workshop import Workshop
+from app.repositories.text_search import build_like_pattern, folded_ilike
 from app.repositories.workshop_repository import WorkshopRepository
-
-
-def _escape_like_term(raw: str) -> str:
-    return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 class ProductSort(StrEnum):
@@ -62,15 +59,15 @@ class ProductRepository:
 
         cleaned_q = (q or "").strip()
         if cleaned_q:
-            pattern = f"%{_escape_like_term(cleaned_q)}%"
+            pattern = build_like_pattern(cleaned_q)
             conditions.append(
                 or_(
-                    Product.name_vi.ilike(pattern, escape="\\"),
-                    Product.name_en.ilike(pattern, escape="\\"),
-                    Product.description_vi.ilike(pattern, escape="\\"),
-                    Product.description_en.ilike(pattern, escape="\\"),
-                    Workshop.name_vi.ilike(pattern, escape="\\"),
-                    Workshop.name_en.ilike(pattern, escape="\\"),
+                    folded_ilike(Product.name_vi, pattern),
+                    folded_ilike(Product.name_en, pattern),
+                    folded_ilike(Product.description_vi, pattern),
+                    folded_ilike(Product.description_en, pattern),
+                    folded_ilike(Workshop.name_vi, pattern),
+                    folded_ilike(Workshop.name_en, pattern),
                 )
             )
 

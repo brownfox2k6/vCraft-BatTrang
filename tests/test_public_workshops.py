@@ -1,5 +1,6 @@
 """Integration tests for public workshop directory, profile pages, and API (Issue #10)."""
 
+import unicodedata
 import uuid
 from dataclasses import dataclass
 from decimal import Decimal
@@ -388,6 +389,42 @@ def test_public_workshops_api_filters_visibility_localizes_and_paginates(
         assert p2.json()["meta"] == {"page": 2, "page_size": 1, "total": 2}
         assert len(p1.json()["data"]) == 1 and len(p2.json()["data"]) == 1
         assert p1.json()["data"][0]["slug"] != p2.json()["data"][0]["slug"]
+
+
+def test_public_workshops_supports_accent_insensitive_nfd_and_escapes_wildcards(
+    make_client: ClientFactory,
+    clean_auth_db: str,
+) -> None:
+    seeded = _seed_workshop_catalog(clean_auth_db)
+
+    with make_client() as client:
+        for query in (
+            "xuong gom men lam",
+            "NGUYEN VAN HUNG",
+            unicodedata.normalize("NFD", "Xưởng Gốm Men Lam"),
+        ):
+            resp = client.get("/api/workshops", params={"q": query})
+            assert resp.status_code == 200, query
+            assert [item["slug"] for item in resp.json()["data"]] == [seeded.open_exp_slug]
+
+        for query in (
+            "MEN RAN BINH AN",
+            "men ran gia co",
+            "tran thi mai",
+            unicodedata.normalize("NFD", "Men rạn giả cổ"),
+        ):
+            resp = client.get("/api/workshops", params={"q": query})
+            assert resp.status_code == 200, query
+            assert [item["slug"] for item in resp.json()["data"]] == [seeded.fallback_slug]
+
+        ssr = client.get("/xuong", params={"q": "men ran binh an"})
+        assert ssr.status_code == 200
+        assert "Xưởng Men Rạn Bình An" in ssr.text.replace("\u00a0", " ")
+
+        for wildcard in ("%", "_", "\\"):
+            resp = client.get("/api/workshops", params={"q": wildcard})
+            assert resp.status_code == 200, wildcard
+            assert resp.json()["data"] == []
 
 
 def test_public_workshops_directory_ssr_renders_verified_cards_filters_and_bilingual_fallback(

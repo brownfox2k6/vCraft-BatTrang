@@ -1,6 +1,7 @@
 """Integration tests for Admin direct workshop provisioning and lock/unlock (Issue #9)."""
 
 import json
+import unicodedata
 import uuid
 from datetime import UTC, datetime
 
@@ -201,6 +202,16 @@ def test_list_admin_workshops_search_status_filter_and_active_helper(
         search_artisan = admin_client.get("/api/admin/workshops?q=Văn Minh&status=active")
         assert search_artisan.status_code == 200
         assert [item["id"] for item in search_artisan.json()["data"]] == [str(active_id)]
+
+        for query in ("men lam", "VAN MINH", unicodedata.normalize("NFD", "Men Lam")):
+            resp = admin_client.get("/api/admin/workshops", params={"q": query})
+            assert resp.status_code == 200, query
+            assert [item["id"] for item in resp.json()["data"]] == [str(active_id)]
+
+        for wildcard in ("%", "_", "\\"):
+            resp = admin_client.get("/api/admin/workshops", params={"q": wildcard})
+            assert resp.status_code == 200, wildcard
+            assert resp.json()["data"] == []
 
         invalid_status = admin_client.get("/api/admin/workshops?status=bogus")
         assert invalid_status.status_code == 422

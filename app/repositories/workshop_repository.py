@@ -9,10 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models.auth import User
 from app.models.workshop import Workshop, WorkshopMedia, WorkshopMediaKind
-
-
-def _escape_like_term(raw: str) -> str:
-    return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+from app.repositories.text_search import build_like_pattern, folded_ilike
 
 
 class WorkshopRepository:
@@ -104,15 +101,15 @@ class WorkshopRepository:
         if is_active is not None:
             stmt = stmt.where(Workshop.is_active.is_(is_active))
         if q:
-            pattern = f"%{_escape_like_term(q)}%"
+            pattern = build_like_pattern(q)
             stmt = stmt.where(
                 or_(
-                    Workshop.name_vi.ilike(pattern, escape="\\"),
-                    Workshop.name_en.ilike(pattern, escape="\\"),
-                    Workshop.artisan_name.ilike(pattern, escape="\\"),
-                    Workshop.slug.ilike(pattern, escape="\\"),
-                    Workshop.phone.ilike(pattern, escape="\\"),
-                    User.email.ilike(pattern, escape="\\"),
+                    folded_ilike(Workshop.name_vi, pattern),
+                    folded_ilike(Workshop.name_en, pattern),
+                    folded_ilike(Workshop.artisan_name, pattern),
+                    folded_ilike(Workshop.slug, pattern),
+                    folded_ilike(Workshop.phone, pattern),
+                    folded_ilike(User.email, pattern),
                 )
             )
         stmt = stmt.order_by(Workshop.created_at.desc(), Workshop.id.desc())
@@ -151,16 +148,16 @@ class WorkshopRepository:
             conditions.append(Workshop.has_experience.is_(has_experience))
         cleaned_q = (q or "").strip()
         if cleaned_q:
-            pattern = f"%{_escape_like_term(cleaned_q)}%"
+            pattern = build_like_pattern(cleaned_q)
             conditions.append(
                 or_(
-                    Workshop.name_vi.ilike(pattern, escape="\\"),
-                    Workshop.name_en.ilike(pattern, escape="\\"),
-                    Workshop.tagline_vi.ilike(pattern, escape="\\"),
-                    Workshop.tagline_en.ilike(pattern, escape="\\"),
-                    Workshop.artisan_name.ilike(pattern, escape="\\"),
-                    Workshop.address_vi.ilike(pattern, escape="\\"),
-                    Workshop.address_en.ilike(pattern, escape="\\"),
+                    folded_ilike(Workshop.name_vi, pattern),
+                    folded_ilike(Workshop.name_en, pattern),
+                    folded_ilike(Workshop.tagline_vi, pattern),
+                    folded_ilike(Workshop.tagline_en, pattern),
+                    folded_ilike(Workshop.artisan_name, pattern),
+                    folded_ilike(Workshop.address_vi, pattern),
+                    folded_ilike(Workshop.address_en, pattern),
                 )
             )
 
@@ -323,18 +320,18 @@ class WorkshopRepository:
             conditions.append(Workshop.has_experience.is_(has_experience))
         cleaned_q = (q or "").strip()
         if cleaned_q:
-            pattern = f"%{_escape_like_term(cleaned_q)}%"
+            pattern = build_like_pattern(cleaned_q)
             conditions.append(
                 or_(
-                    Workshop.name_vi.ilike(pattern, escape="\\"),
-                    Workshop.name_en.ilike(pattern, escape="\\"),
-                    Workshop.tagline_vi.ilike(pattern, escape="\\"),
-                    Workshop.tagline_en.ilike(pattern, escape="\\"),
-                    Workshop.artisan_name.ilike(pattern, escape="\\"),
-                    Workshop.address_vi.ilike(pattern, escape="\\"),
-                    Workshop.address_en.ilike(pattern, escape="\\"),
-                    Workshop.experience_desc_vi.ilike(pattern, escape="\\"),
-                    Workshop.experience_desc_en.ilike(pattern, escape="\\"),
+                    folded_ilike(Workshop.name_vi, pattern),
+                    folded_ilike(Workshop.name_en, pattern),
+                    folded_ilike(Workshop.tagline_vi, pattern),
+                    folded_ilike(Workshop.tagline_en, pattern),
+                    folded_ilike(Workshop.artisan_name, pattern),
+                    folded_ilike(Workshop.address_vi, pattern),
+                    folded_ilike(Workshop.address_en, pattern),
+                    folded_ilike(Workshop.experience_desc_vi, pattern),
+                    folded_ilike(Workshop.experience_desc_en, pattern),
                 )
             )
         return list(

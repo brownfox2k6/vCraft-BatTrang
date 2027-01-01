@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import unicodedata
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -268,6 +269,48 @@ def test_admin_news_searches_only_four_bilingual_title_and_summary_fields(
         assert items[0]["id"] == created_ids[3]
         filtered = admin.get("/api/admin/news?category=policy&visibility=internal")
         assert [item["id"] for item in filtered.json()["data"]] == [created_ids[2]]
+
+
+def test_admin_news_supports_accent_insensitive_nfd_and_escapes_wildcards(
+    make_client: ClientFactory,
+    clean_auth_db: str,
+) -> None:
+    _seed_user(
+        clean_auth_db,
+        email="news-fold-admin@battrang.vn",
+        full_name="News Fold Admin",
+        role=UserRole.ADMIN,
+        password="AdminPassword1",
+    )
+    with make_client() as admin:
+        _login(admin, email="news-fold-admin@battrang.vn", password="AdminPassword1")
+        created = admin.post(
+            "/api/admin/news",
+            json={
+                "title_vi": "Thông báo lịch cúp điện toàn xã",
+                "summary_vi": "Tạm ngừng điện khu vực Đại Cát để bảo trì.",
+                "content_vi": "Nội dung chi tiết.",
+                "category": "power_schedule",
+                "visibility": "public",
+            },
+        )
+        assert created.status_code == 201, created.text
+        post_id = created.json()["data"]["id"]
+
+        for query in (
+            "lich cup dien",
+            "LICH CUP DIEN",
+            "dai cat",
+            unicodedata.normalize("NFD", "lịch cúp điện"),
+        ):
+            resp = admin.get("/api/admin/news", params={"q": query})
+            assert resp.status_code == 200, query
+            assert [item["id"] for item in resp.json()["data"]] == [post_id]
+
+        for wildcard in ("%", "_", "\\"):
+            resp = admin.get("/api/admin/news", params={"q": wildcard})
+            assert resp.status_code == 200, wildcard
+            assert resp.json()["data"] == []
 
 
 def test_admin_news_api_rejects_invalid_create_and_update_fields(

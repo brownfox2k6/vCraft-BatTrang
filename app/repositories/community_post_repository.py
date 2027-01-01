@@ -6,10 +6,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.models.community import CommunityPost
-
-
-def _escape_like_term(raw: str) -> str:
-    return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+from app.repositories.text_search import build_like_pattern, folded_ilike
 
 
 class CommunityPostRepository:
@@ -38,13 +35,13 @@ class CommunityPostRepository:
             stmt = stmt.where(CommunityPost.visibility == visibility)
         cleaned_q = (q or "").strip()
         if cleaned_q:
-            pattern = f"%{_escape_like_term(cleaned_q)}%"
+            pattern = build_like_pattern(cleaned_q)
             stmt = stmt.where(
                 or_(
-                    CommunityPost.title_vi.ilike(pattern, escape="\\"),
-                    CommunityPost.title_en.ilike(pattern, escape="\\"),
-                    CommunityPost.summary_vi.ilike(pattern, escape="\\"),
-                    CommunityPost.summary_en.ilike(pattern, escape="\\"),
+                    folded_ilike(CommunityPost.title_vi, pattern),
+                    folded_ilike(CommunityPost.title_en, pattern),
+                    folded_ilike(CommunityPost.summary_vi, pattern),
+                    folded_ilike(CommunityPost.summary_en, pattern),
                 )
             )
         stmt = stmt.order_by(

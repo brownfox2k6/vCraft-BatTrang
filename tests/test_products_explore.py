@@ -1,5 +1,6 @@
 """Integration tests for public explore catalog (/kham-pha) and GET /api/products (Issue #18)."""
 
+import unicodedata
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -451,3 +452,38 @@ def test_explore_catalog_ssr_renders_filtered_cards_bilingual_and_empty_state(
         assert "1,200,000 VND" in en_plain
         assert "Bộ ấm men ngọc trúc lâm" in en_plain
         assert "Xưởng Men Ngọc An" in en_plain
+
+
+def test_products_explore_supports_accent_insensitive_nfd_and_escapes_wildcards(
+    make_client: ClientFactory,
+    clean_auth_db: str,
+) -> None:
+    seeded = _seed_explore_catalog(clean_auth_db)
+
+    with make_client() as client:
+        for query in (
+            "am tra men lam",
+            "AM TRA MEN LAM",
+            unicodedata.normalize("NFD", "Ấm trà men lam"),
+            "xuong gom men lam",
+        ):
+            resp = client.get("/api/products", params={"q": query})
+            assert resp.status_code == 200, query
+            slugs = [item["slug"] for item in resp.json()["data"]]
+            assert seeded.p1_slug in slugs
+
+        for query in ("BINH HOA MEN RAN", unicodedata.normalize("NFD", "Bình hoa men rạn")):
+            resp = client.get("/api/products", params={"q": query})
+            assert resp.status_code == 200, query
+            assert [item["slug"] for item in resp.json()["data"]] == [seeded.p2_slug]
+
+        # SSR /kham-pha renders matching products for unaccented queries
+        ssr_resp = client.get("/kham-pha", params={"q": "binh hoa men ran"})
+        assert ssr_resp.status_code == 200
+        assert "Bình hoa men rạn cổ" in ssr_resp.text.replace("\u00a0", " ")
+
+        # Wildcards %, _, \ are escaped literally and never leak all products
+        for wildcard in ("%", "_", "\\"):
+            resp = client.get("/api/products", params={"q": wildcard})
+            assert resp.status_code == 200, wildcard
+            assert resp.json()["data"] == []

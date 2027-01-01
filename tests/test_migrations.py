@@ -1,5 +1,6 @@
 """Integration tests for Alembic migration upgrade/downgrade lifecycle on PostgreSQL 19."""
 
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -7,7 +8,7 @@ from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -112,3 +113,82 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
         "kind",
         "sort_order",
     }.issubset(_column_names(test_database_url, "workshop_media"))
+
+
+def _fold_function_exists(database_url: str) -> bool:
+    engine = create_engine(database_url)
+    try:
+        with engine.connect() as connection:
+            result = connection.execute(
+                text("SELECT to_regprocedure('fold_vietnamese(text)')")
+            ).scalar_one()
+            return result is not None
+    finally:
+        engine.dispose()
+
+
+def _call_fold(database_url: str, value: str | None) -> str | None:
+    engine = create_engine(database_url)
+    try:
+        with engine.connect() as connection:
+            result: object = connection.execute(
+                text("SELECT fold_vietnamese(:val)"),
+                {"val": value},
+            ).scalar_one()
+            return result if isinstance(result, str) or result is None else str(result)
+    finally:
+        engine.dispose()
+
+
+def test_fold_vietnamese_migration_lifecycle_and_behavior(
+    test_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", test_database_url)
+    alembic_cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
+
+    command.upgrade(alembic_cfg, "head")
+    assert _current_db_revision(test_database_url) == "0015_add_fold_vietnamese"
+    assert _fold_function_exists(test_database_url) is True
+
+    # Accent-, case-, and stroke-insensitive folding (including Đ/đ, Ơ/ơ, Ư/ư, Ụ/ụ, Ỳ/ỳ)
+    assert _call_fold(test_database_url, "Xưởng An Gốm") == "xuong an gom"
+    assert _call_fold(test_database_url, "Bình Hoa Men Lam") == "binh hoa men lam"
+    assert _call_fold(test_database_url, "Đồ Thờ Đại Cát") == "do tho dai cat"
+    assert _call_fold(test_database_url, "Lịch Cúp Điện") == "lich cup dien"
+    assert _call_fold(test_database_url, "ỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹ") == "uuuuuuuuuuuuuuyyyyyyyy"
+
+    # Every single Vietnamese NFC character folds to its exact ASCII base letter
+    vi_chars = (
+        "ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúý"
+        "ĂăĐđĨĩŨũƠơƯư"
+        "ẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặ"
+        "ẸẹẺẻẼẽẾếỀềỂểỄễỆệ"
+        "ỈỉỊị"
+        "ỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợ"
+        "ỤụỦủỨứỪừỬửỮữỰự"
+        "ỲỳỴỵỶỷỸỹ"
+    )
+    expected_vi = "".join(
+        "d" if ch in "Đđ" else unicodedata.normalize("NFD", ch)[0].lower() for ch in vi_chars
+    )
+    assert _call_fold(test_database_url, vi_chars) == expected_vi
+
+    # macOS NFD decomposed input folds identically to NFC
+    sample = "Xưởng An Gốm — Đại Cát — Bình hoa đồ thờ"
+    nfd_sample = unicodedata.normalize("NFD", sample)
+    assert _call_fold(test_database_url, nfd_sample) == "xuong an gom — dai cat — binh hoa do tho"
+
+    # STRICT NULL handling and literal wildcard/escape passthrough
+    assert _call_fold(test_database_url, None) is None
+    assert _call_fold(test_database_url, "%_\\") == "%_\\"
+
+    # Clean downgrade removes function, re-upgrade restores it
+    command.downgrade(alembic_cfg, "0014_rfq_activity_logs")
+    assert _current_db_revision(test_database_url) == "0014_rfq_activity_logs"
+    assert _fold_function_exists(test_database_url) is False
+
+    command.upgrade(alembic_cfg, "head")
+    assert _current_db_revision(test_database_url) == "0015_add_fold_vietnamese"
+    assert _fold_function_exists(test_database_url) is True
+    assert _call_fold(test_database_url, "Bát Tràng") == "bat trang"

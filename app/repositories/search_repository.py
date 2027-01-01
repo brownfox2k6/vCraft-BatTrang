@@ -8,11 +8,8 @@ from sqlalchemy.orm import Session, aliased
 from app.models.media import MediaAsset
 from app.models.product import Product, ProductMedia
 from app.models.workshop import Workshop, WorkshopMedia, WorkshopMediaKind
+from app.repositories.text_search import build_like_pattern, folded_ilike
 from app.repositories.workshop_repository import WorkshopRepository
-
-
-def _escape_like_term(raw: str) -> str:
-    return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 @dataclass(frozen=True)
@@ -48,7 +45,7 @@ class SearchRepository:
 
     def suggest_products(self, query: str, *, limit: int = 5) -> list[ProductSuggestionRow]:
         """Return up to `limit` published products of verified active workshops matching `query`."""
-        pattern = f"%{_escape_like_term(query)}%"
+        pattern = build_like_pattern(query)
         fallback_media = aliased(MediaAsset)
         fallback_thumb = (
             select(fallback_media.thumb_path)
@@ -74,10 +71,10 @@ class SearchRepository:
                 Product.is_published.is_(True),
                 *WorkshopRepository.public_filter(),
                 or_(
-                    Product.name_vi.ilike(pattern, escape="\\"),
-                    Product.name_en.ilike(pattern, escape="\\"),
-                    Product.description_vi.ilike(pattern, escape="\\"),
-                    Product.description_en.ilike(pattern, escape="\\"),
+                    folded_ilike(Product.name_vi, pattern),
+                    folded_ilike(Product.name_en, pattern),
+                    folded_ilike(Product.description_vi, pattern),
+                    folded_ilike(Product.description_en, pattern),
                 ),
             )
             .order_by(Product.created_at.desc(), Product.id.desc())
@@ -99,7 +96,7 @@ class SearchRepository:
 
     def suggest_workshops(self, query: str, *, limit: int = 3) -> list[WorkshopSuggestionRow]:
         """Return up to `limit` verified active workshops matching `query`."""
-        pattern = f"%{_escape_like_term(query)}%"
+        pattern = build_like_pattern(query)
         fallback_media = aliased(MediaAsset)
         fallback_thumb = (
             select(fallback_media.thumb_path)
@@ -125,9 +122,9 @@ class SearchRepository:
             .where(
                 *WorkshopRepository.public_filter(),
                 or_(
-                    Workshop.name_vi.ilike(pattern, escape="\\"),
-                    Workshop.name_en.ilike(pattern, escape="\\"),
-                    Workshop.artisan_name.ilike(pattern, escape="\\"),
+                    folded_ilike(Workshop.name_vi, pattern),
+                    folded_ilike(Workshop.name_en, pattern),
+                    folded_ilike(Workshop.artisan_name, pattern),
                 ),
             )
             .order_by(Workshop.created_at.desc(), Workshop.id.desc())

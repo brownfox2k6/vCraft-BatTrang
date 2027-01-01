@@ -1,22 +1,26 @@
 """Integration tests for the Bát Tràng interactive village map (/ban-do & /api/workshops/map)."""
 
 import json
+import unicodedata
 from collections.abc import Iterator
 from decimal import Decimal
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.database import Base
+from app.core.security import Argon2PasswordHasher
 from app.i18n import LANG_COOKIE_NAME
 from app.main import create_app
 from app.models.auth import User, UserRole
 from app.models.media import MediaAsset
 from app.models.workshop import Workshop
 from app.routers.dependencies import get_db
+from tests.conftest import ClientFactory
 
 
 def test_geojson_boundary_landmarks_and_self_hosted_leaflet_assets_are_served(
@@ -72,12 +76,25 @@ def test_geojson_boundary_landmarks_and_self_hosted_leaflet_assets_are_served(
     assert len(js_resp.text) > 10_000
 
 
+def _sqlite_fold_vietnamese(value: str | None) -> str | None:
+    if value is None:
+        return None
+    nfd = unicodedata.normalize("NFD", value)
+    stripped = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
+    return stripped.replace("Đ", "d").replace("đ", "d").lower()
+
+
 def _create_map_test_client() -> tuple[TestClient, sessionmaker[Session]]:
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
+
+    @event.listens_for(engine, "connect")
+    def _register_fold_fn(dbapi_conn: Any, _conn_record: Any) -> None:
+        dbapi_conn.create_function("fold_vietnamese", 1, _sqlite_fold_vietnamese)
+
     Base.metadata.create_all(engine)
     session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
@@ -433,3 +450,93 @@ def test_map_filter_switch_styles_and_two_way_sync_script_are_bundled(
         "data-map-reset",
     ):
         assert token in js
+
+
+def test_village_map_accent_insensitive_search_on_postgres(
+    make_client: ClientFactory,
+    clean_auth_db: str,
+) -> None:
+    pw = Argon2PasswordHasher().hash("ValidPassword1")
+    engine = create_engine(clean_auth_db)
+    try:
+        with Session(engine) as db:
+            owner1 = User(
+                email="map-pg-1@battrang.vn",
+                full_name="Nghệ nhân Đại Cát",
+                password_hash=pw,
+                role=UserRole.ARTISAN.value,
+                is_active=True,
+            )
+            owner2 = User(
+                email="map-pg-2@battrang.vn",
+                full_name="Trần Văn Mộc",
+                password_hash=pw,
+                role=UserRole.ARTISAN.value,
+                is_active=True,
+            )
+            db.add_all([owner1, owner2])
+            db.flush()
+            db.add_all(
+                [
+                    Workshop(
+                        owner_user_id=owner1.id,
+                        slug="xuong-an-gom-pg",
+                        name_vi="Xưởng An Gốm",
+                        artisan_name="Nghệ nhân Đại Cát",
+                        phone="0912111222",
+                        address_vi="Xóm 1, Xã Bát Tràng, Thành phố Hà Nội",
+                        history_vi="Truyền thống gốm Bát Tràng.",
+                        opening_hours="08:00 - 17:30",
+                        is_open_now=True,
+                        has_experience=True,
+                        experience_desc_vi="Trải nghiệm vuốt bàn xoay cùng nghệ nhân.",
+                        latitude=Decimal("20.9765"),
+                        longitude=Decimal("105.9135"),
+                        is_verified=True,
+                        is_active=True,
+                    ),
+                    Workshop(
+                        owner_user_id=owner2.id,
+                        slug="gom-moc-pg",
+                        name_vi="Gốm Mộc",
+                        artisan_name="Trần Văn Mộc",
+                        phone="0912333444",
+                        address_vi="Xóm 2, Xã Bát Tràng, Thành phố Hà Nội",
+                        history_vi="Gốm mộc truyền thống.",
+                        opening_hours="08:00 - 17:30",
+                        is_open_now=False,
+                        has_experience=False,
+                        latitude=Decimal("20.9770"),
+                        longitude=Decimal("105.9140"),
+                        is_verified=True,
+                        is_active=True,
+                    ),
+                ]
+            )
+            db.commit()
+    finally:
+        engine.dispose()
+
+    with make_client() as client:
+        for query in (
+            "an gom",
+            "DAI CAT",
+            "ban xoay",
+            unicodedata.normalize("NFD", "Xưởng An Gốm"),
+        ):
+            resp = client.get("/api/workshops/map", params={"q": query})
+            assert resp.status_code == 200, query
+            assert [w["slug"] for w in resp.json()["data"]["workshops"]] == ["xuong-an-gom-pg"]
+
+        moc = client.get("/api/workshops/map", params={"q": "gom moc"})
+        assert moc.status_code == 200
+        assert [w["slug"] for w in moc.json()["data"]["workshops"]] == ["gom-moc-pg"]
+
+        ssr = client.get("/ban-do", params={"q": "an gom"})
+        assert ssr.status_code == 200
+        assert "Xưởng An Gốm" in ssr.text.replace("\u00a0", " ")
+
+        for wildcard in ("%", "_", "\\"):
+            resp = client.get("/api/workshops/map", params={"q": wildcard})
+            assert resp.status_code == 200, wildcard
+            assert resp.json()["data"]["workshops"] == []

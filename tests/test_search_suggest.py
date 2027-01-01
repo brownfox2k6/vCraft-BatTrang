@@ -1,5 +1,6 @@
 """Integration tests for header search autocomplete API & shell (Issue #19)."""
 
+import unicodedata
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -399,3 +400,116 @@ def test_public_header_renders_desktop_search_modal_trigger_and_mobile_search_ba
         assert "Open search" in en_plain
         assert "Ceramics" in en_plain
         assert "Workshops" in en_plain
+
+
+def test_search_suggest_supports_accent_insensitive_nfd_and_escapes_wildcards(
+    make_client: ClientFactory,
+    clean_auth_db: str,
+) -> None:
+    pw = Argon2PasswordHasher().hash("ValidPassword1")
+    engine = create_engine(clean_auth_db)
+    try:
+        with Session(engine) as db:
+            do_tho_cat = db.scalar(select(Category).where(Category.slug == "do-tho"))
+            assert do_tho_cat is not None
+
+            owner = User(
+                email="fold-search@battrang.vn",
+                full_name="Nghệ nhân Đại Cát",
+                password_hash=pw,
+                role=UserRole.ARTISAN.value,
+                is_active=True,
+            )
+            db.add(owner)
+            db.flush()
+            ws = Workshop(
+                owner_user_id=owner.id,
+                slug="xuong-an-gom-fold",
+                name_vi="Xưởng An Gốm",
+                artisan_name="Nghệ nhân Đại Cát",
+                phone="0912333444",
+                address_vi="Xóm 1, Xã Bát Tràng, Thành phố Hà Nội",
+                history_vi="Gốm truyền thống Xã Bát Tràng.",
+                opening_hours="08:00 - 17:30",
+                is_verified=True,
+                is_active=True,
+            )
+            db.add(ws)
+            db.flush()
+            db.add_all(
+                [
+                    Product(
+                        workshop_id=ws.id,
+                        category_id=do_tho_cat.id,
+                        slug="binh-hoa-men-lam-co-fold",
+                        name_vi="Bình hoa men lam cổ",
+                        description_vi="Bình hoa vẽ tay thủ công.",
+                        glaze_type=GlazeType.MEN_LAM.value,
+                        price_vnd=1_500_000,
+                        is_published=True,
+                    ),
+                    Product(
+                        workshop_id=ws.id,
+                        category_id=do_tho_cat.id,
+                        slug="do-tho-men-ran-fold",
+                        name_vi="Đồ thờ men rạn",
+                        description_vi="Lư hương men rạn cổ truyền.",
+                        glaze_type=GlazeType.MEN_RAN.value,
+                        price_vnd=2_800_000,
+                        is_published=True,
+                    ),
+                    Product(
+                        workshop_id=ws.id,
+                        category_id=do_tho_cat.id,
+                        slug="special-wildcard-fold",
+                        name_vi=r"Mẫu gốm 100%_đặc\biệt",
+                        description_vi="Kiểm tra escape wildcard.",
+                        glaze_type=GlazeType.GOM_MOC.value,
+                        price_vnd=500_000,
+                        is_published=True,
+                    ),
+                ]
+            )
+            db.commit()
+    finally:
+        engine.dispose()
+
+    with make_client() as client:
+        for query in (
+            "an gom",
+            "An GoM",
+            "dai cat",
+            "DAI CAT",
+            unicodedata.normalize("NFD", "Xưởng An Gốm"),
+        ):
+            resp = client.get("/api/search/suggest", params={"q": query})
+            assert resp.status_code == 200, query
+            assert [w["slug"] for w in resp.json()["data"]["workshops"]] == ["xuong-an-gom-fold"]
+
+        for query in (
+            "binh hoa men lam",
+            "BINH HOA MEN LAM",
+            unicodedata.normalize("NFD", "Bình hoa"),
+        ):
+            resp = client.get("/api/search/suggest", params={"q": query})
+            assert resp.status_code == 200, query
+            assert [p["slug"] for p in resp.json()["data"]["products"]] == [
+                "binh-hoa-men-lam-co-fold"
+            ]
+
+        for query in ("do tho", "DO THO", unicodedata.normalize("NFD", "Đồ thờ")):
+            resp = client.get("/api/search/suggest", params={"q": query})
+            assert resp.status_code == 200, query
+            assert [p["slug"] for p in resp.json()["data"]["products"]] == ["do-tho-men-ran-fold"]
+
+        # Wildcards %, _, \ match only literal occurrences and never dump all rows
+        for bare_wild in ("%", "_", "\\"):
+            resp = client.get("/api/search/suggest", params={"q": bare_wild})
+            assert resp.status_code == 200, bare_wild
+            assert [p["slug"] for p in resp.json()["data"]["products"]] == ["special-wildcard-fold"]
+            assert resp.json()["data"]["workshops"] == []
+
+        for non_matching in ("%%%", "___", "\\\\"):
+            resp = client.get("/api/search/suggest", params={"q": non_matching})
+            assert resp.status_code == 200, non_matching
+            assert resp.json()["data"] == {"products": [], "workshops": []}
