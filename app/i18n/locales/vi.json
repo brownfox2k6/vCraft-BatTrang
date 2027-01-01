@@ -25,6 +25,11 @@
     "range": "{first}–{last} trong {total} sự kiện"
   },
   "coordination": {
+    "invite": "Mời thêm xưởng tham gia chào giá",
+    "send_invitations": "Gửi lời mời chào giá",
+    "selection": "Hãy chọn từ 1 đến 50 xưởng.",
+    "invited": "Đã gửi lời mời chào giá.",
+    "already_invited": "Các xưởng đã chọn đều đã được mời.",
     "nav": "Điều phối đơn",
     "page_title": "Điều phối đơn {code}",
     "no_orders": "Chưa có đơn cần điều phối.",
@@ -46,7 +51,7 @@
     "news": "Xem tin",
     "no_news": "Chưa có tin cộng đồng.",
     "refresh": "Tải lại dữ liệu",
-    "refresh_saved": "Đã lưu. Hãy tải lại dữ liệu để xem phân bổ mới."
+    "refresh_saved": "Đã lưu. Hãy tải lại dữ liệu để xem thay đổi."
   },
   "production": {
     "workshop": "Xưởng",
@@ -90,6 +95,7 @@
     "empty": "Xưởng chưa nhận được yêu cầu báo giá nào."
   },
   "rfq_compare": {
+    "late": "Vượt hạn {days} ngày",
     "lead": "Thời gian giao dự kiến",
     "heading": "So sánh chào giá",
     "progress": "Tiến độ yêu cầu",

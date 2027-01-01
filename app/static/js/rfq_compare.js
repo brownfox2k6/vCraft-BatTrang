@@ -9,6 +9,7 @@ const required = Number(page.dataset.required);
 const en = document.documentElement.lang === "en";
 const number = new Intl.NumberFormat(en ? "en-US" : "vi-VN");
 const warning = page.querySelector("[data-warning]");
+const lateWarning = page.querySelector("[data-plan-late]");
 const dialog = page.querySelector("dialog");
 const confirmPlan = dialog?.querySelector("[data-confirm-plan]");
 const reload = page.querySelector("[data-reload]");
@@ -24,6 +25,9 @@ function display(total, formattedCost, count, days) {
   page.querySelector("[data-total]").textContent = number.format(total);
   page.querySelector("[data-cost]").textContent = formattedCost;
   page.querySelector("[data-lead]").textContent = days || "—";
+  const late = days - Number(page.dataset.daysAvailable);
+  lateWarning.hidden = !(late > 0);
+  lateWarning.textContent = late > 0 ? page.dataset.late.replace("{days}", late) : "";
   page.querySelector("[data-plan-title]").textContent = page.dataset.plan.replace("{count}", number.format(count));
   const difference = required - total;
   const template = difference > 0 ? page.dataset.short : page.dataset.excess;
@@ -39,6 +43,7 @@ async function simulate(manual) {
       page.querySelector("[data-total]").textContent = "—";
       page.querySelector("[data-cost]").textContent = "—";
       page.querySelector("[data-lead]").textContent = "—";
+      lateWarning.hidden = true;
       message(page.dataset.invalid);
       return;
     }

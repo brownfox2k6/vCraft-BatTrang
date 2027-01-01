@@ -21,7 +21,7 @@ from app.repositories.workshop_repository import WorkshopRepository
 from app.routers.dependencies import get_db, get_request_lang, get_templates
 from app.routers.guards import require_owner_or_admin, require_roles_web
 from app.services.auth_service import AuthenticatedUser
-from app.services.rfq_comparison import Simulation, current_offers
+from app.services.rfq_comparison import DeliveryWindow, Simulation, current_offers
 from app.services.rfq_service import buyer_requests, get_rfq, view
 
 router = APIRouter(prefix="/yeu-cau-bao-gia", tags=["web-rfqs"])
@@ -143,6 +143,9 @@ def detail_page(
         else []
     )
     offers = [] if accepted else current_offers(db, row.id)
+    window = DeliveryWindow.for_order(row.deadline, row.status, request.app.state.clock())
+    plan = Simulation().calculate(row.quantity, offers)
+    lead = max((a.promised_lead_time_days for a, _, _ in allocations), default=plan.lead_time_days)
     steps = [status.value for status in RfqStatus if status != RfqStatus.CANCELLED]
     return templates.TemplateResponse(
         request=request,
@@ -152,7 +155,9 @@ def detail_page(
             "page_title": localized_field(row, "title", get_request_lang(request)),
             "rfq": row,
             "offers": offers,
-            "plan": Simulation().calculate(row.quantity, offers),
+            "plan": plan,
+            "window": window,
+            "plan_days_late": window.days_late(lead),
             "steps": steps,
             "step_index": steps.index(row.status) if row.status in steps else -1,
             "owner": owner,

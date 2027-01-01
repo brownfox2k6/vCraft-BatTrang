@@ -1,14 +1,16 @@
 """Read current workshop offers for buyer comparison and read-only simulations."""
 
 from dataclasses import dataclass
+from datetime import date, datetime
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.i18n.formatting import VIETNAM_TZ
 from app.models.media import MediaAsset
-from app.models.rfq import RfqBid
+from app.models.rfq import RfqBid, RfqStatus
 from app.models.workshop import Workshop
 from app.services.rfq_optimizer import (
     BidInput,
@@ -18,6 +20,23 @@ from app.services.rfq_optimizer import (
     validate_and_summarize_manual_allocations,
 )
 from app.services.rfq_service import rfq_error
+
+
+@dataclass(frozen=True)
+class DeliveryWindow:
+    days_available: int
+    closed: bool
+
+    @classmethod
+    def for_order(cls, deadline: date, status: str, now: datetime) -> "DeliveryWindow":
+        today = now.astimezone(VIETNAM_TZ).date()
+        return cls(
+            max(0, (deadline - today).days),
+            status in (RfqStatus.DELIVERED, RfqStatus.CANCELLED),
+        )
+
+    def days_late(self, lead_time_days: int) -> int:
+        return 0 if self.closed else max(0, lead_time_days - self.days_available)
 
 
 @dataclass(frozen=True)

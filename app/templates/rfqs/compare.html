@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% from "rfqs/_deadline.html" import deadline_badge with context %}
 {% macro grouped(n) %}{{ "{:,}".format(n).replace(",", "." if lang == "vi" else ",") }}{% endmacro %}
 {% set interactive = rfq.status == 'bidding' %}
 {% block content %}
 <section id="rfq-compare" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
   data-code="{{ rfq.rfq_code }}" data-required="{{ rfq.quantity }}" data-version="{{ rfq.version }}"
   data-days-label="{{ t('rfq_compare.days') }}"
+  {% if not window.closed %}data-days-available="{{ window.days_available }}" data-late="{{ t('rfq_compare.late') }}"{% endif %}
   data-plan="{{ t('rfq_compare.plan') }}" data-short="{{ t('rfq_compare.short') }}"
   data-excess="{{ t('rfq_compare.excess') }}" data-invalid="{{ t('rfq.errors.allocation') }}">
   <header class="rfq-compare-hero">
@@ -35,12 +37,14 @@
         <thead><tr>{% for label in ('workshop','terms','progress','batch') %}<th scope="col">{{ t("production." ~ label) }}</th>{% endfor %}</tr></thead>
         <tbody>{% for allocation, shop, code in allocations %}<tr>
           <th scope="row" class="break-words font-display">{{ localize(shop, "name") }}</th>
-          <td>{{ grouped(allocation.allocated_quantity) }} {{ t("rfq_compare.pieces") }} · {{ allocation.locked_unit_price_vnd | format_currency }} / {{ t("rfq_compare.pieces") }} · {{ allocation.promised_lead_time_days }} {{ t("rfq_compare.days") }}</td>
+          <td>{{ grouped(allocation.allocated_quantity) }} {{ t("rfq_compare.pieces") }} · {{ allocation.locked_unit_price_vnd | format_currency }} / {{ t("rfq_compare.pieces") }} · {{ allocation.promised_lead_time_days }} {{ t("rfq_compare.days") }}
+            {{ deadline_badge(window.days_late(allocation.promised_lead_time_days)) }}</td>
           <td>{{ t('production.' ~ allocation.stage) }} · {{ grouped(allocation.completed_quantity) }} / {{ grouped(allocation.allocated_quantity) }}</td>
           <td>{% if code %}<a href="/lo-gom/{{ code }}" class="inline-block whitespace-nowrap font-semibold text-cobalt underline">{{ code }} →</a>{% else %}{{ t('production.no_batch') }}{% endif %}</td>
         </tr>{% endfor %}</tbody>
       </table>
       {% if allocations %}<p class="font-semibold">{{ t("rfq_compare.accepted_cost") }} · {{ accepted_cost | format_currency }}</p>{% endif %}
+      {% if plan_days_late %}<p class="text-sm font-semibold text-terracotta">{{ t('rfq_compare.late', days=plan_days_late) }}</p>{% endif %}
     </div>
     {% else %}
     <h2 class="font-display text-2xl font-bold">{{ t("rfq_compare.heading") }}</h2>
@@ -53,6 +57,7 @@
           <h3 class="break-words font-display text-lg font-bold" data-shop-name>{{ localize(shop, "name") }} {% if shop.is_verified %}<span class="text-cobalt" aria-label="{{ t('rfq_compare.verified') }}" title="{{ t('rfq_compare.verified') }}">✓</span>{% endif %}</h3>
           <p class="break-words font-semibold text-terracotta">{{ bid.unit_price_vnd | format_currency }} / {{ t("rfq_compare.pieces") }}</p>
           <p class="text-sm">{{ t('rfq_compare.capacity') }} {{ grouped(bid.max_quantity) }} {{ t("rfq_compare.pieces") }} · {{ bid.lead_time_days }} {{ t("rfq_compare.days") }}</p>
+          {{ deadline_badge(window.days_late(bid.lead_time_days)) }}
           {% if localize(bid, "notes") %}<p class="whitespace-pre-line break-words text-sm text-ink-muted">{{ localize(bid, "notes") }}</p>{% endif %}
           {% if interactive %}<label class="block text-sm"><span>{{ t('rfq_compare.assign') }}</span>
             <input class="form-input w-full" type="number" min="0" max="{{ bid.max_quantity }}" step="1" required data-quantity value="{{ plan.allocations.get(shop.id,0) }}"></label>{% endif %}
@@ -74,6 +79,7 @@
         {% if owner %}<button type="button" class="btn-primary" data-accept {% if not interactive or not plan.is_sufficient %}disabled{% endif %}>{{ t("rfq_compare.accept") }}</button>{% endif %}
       </div>
       <p data-warning role="status" class="text-pretty font-semibold text-terracotta" {% if plan.is_sufficient %}hidden{% endif %}>{{ t("rfq_compare.short", count=grouped(plan.shortfall_quantity)) }}</p>
+      <p data-plan-late role="status" class="text-sm font-semibold text-terracotta" {% if not plan_days_late %}hidden{% endif %}>{% if plan_days_late %}{{ t("rfq_compare.late", days=plan_days_late) }}{% endif %}</p>
       <button type="button" class="btn-secondary" data-reload hidden>{{ t("rfq_compare.reload") }}</button>
     </div>
     {% endif %}

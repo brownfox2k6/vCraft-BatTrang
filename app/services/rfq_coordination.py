@@ -1,17 +1,100 @@
-"""Management Board adjustments to workshop allocations before production."""
+"""Management Board invitations and allocation adjustments before production."""
 
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
-from app.models.rfq import RfqActivityLog, RfqAllocation, RfqBid, RfqStatus
+from app.i18n.fallback import localized_field
+from app.models.auth import User
+from app.models.rfq import Rfq, RfqActivityLog, RfqAllocation, RfqBid, RfqStatus, RfqTarget
+from app.models.workshop import Workshop
+from app.repositories.workshop_repository import WorkshopRepository
 from app.routers.guards import ApiGuardError
 from app.services.audit_service import AuditAction, AuditService
 from app.services.auth_service import AuthenticatedUser
 from app.services.rfq_acceptance import PositiveInt
 from app.services.rfq_service import RfqView, get_rfq, rfq_error, view
+
+INVITABLE_STATUSES = (RfqStatus.SENT, RfqStatus.BIDDING)
+
+
+class Invitations(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    workshop_ids: list[UUID] = Field(min_length=1, max_length=50)
+
+
+class InvitationResult(BaseModel):
+    rfq_code: str
+    invited_workshops: list[UUID]
+    invited_count: int
+
+
+def eligible_workshops() -> Select[Workshop]:
+    return (
+        select(Workshop)
+        .join(User, User.id == Workshop.owner_user_id)
+        .where(*WorkshopRepository.public_filter(), User.is_active.is_(True))
+    )
+
+
+def remaining_workshops(db: Session, rfq: Rfq) -> list[Workshop]:
+    if rfq.status not in INVITABLE_STATUSES:
+        return []
+    invited = select(RfqTarget.workshop_id).where(RfqTarget.rfq_id == rfq.id)
+    return list(
+        db.scalars(
+            eligible_workshops()
+            .where(Workshop.id.not_in(invited))
+            .order_by(Workshop.name_vi, Workshop.id)
+        )
+    )
+
+
+def invite_workshops(
+    db: Session, code: str, payload: Invitations, admin: AuthenticatedUser, audit: AuditService
+) -> InvitationResult:
+    rfq = get_rfq(db, code, lock=True)
+    if rfq.status not in INVITABLE_STATUSES:
+        raise rfq_error(409, "state")
+    requested = set(payload.workshop_ids)
+    workshops = db.scalars(
+        eligible_workshops()
+        .where(Workshop.id.in_(requested))
+        .order_by(Workshop.id)
+        .with_for_update(read=True)
+    ).all()
+    if len(workshops) != len(requested):
+        raise rfq_error(422, "targets")
+    existing = {target.workshop_id for target in rfq.targets}
+    # Keep both names identifiable within each 255-character activity column.
+    actor = admin.full_name if len(admin.full_name) <= 60 else admin.full_name[:59] + "…"
+    invited = []
+    for shop in workshops:
+        if shop.id in existing:
+            continue
+        invited.append(shop.id)
+        db.add(RfqTarget(rfq_id=rfq.id, workshop_id=shop.id))
+        db.add(
+            RfqActivityLog(
+                rfq_id=rfq.id,
+                workshop_id=shop.id,
+                actor_user_id=admin.id,
+                message_vi=f"BQL ({actor}) đã mời {shop.name_vi} chào giá.",
+                message_en=f"Board ({actor}) invited {localized_field(shop, 'name', 'en')} to bid.",
+            )
+        )
+        audit.record(
+            action=AuditAction.RFQ_WORKSHOPS_INVITED,
+            actor_user_id=admin.id,
+            actor_email=admin.email,
+            target_type="rfq",
+            target_id=str(rfq.id),
+            details={"rfq_code": code, "workshop_id": str(shop.id)},
+        )
+    db.commit()
+    return InvitationResult(rfq_code=code, invited_workshops=invited, invited_count=len(invited))
 
 
 class AdjustmentLine(BaseModel):

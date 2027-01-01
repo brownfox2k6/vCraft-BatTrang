@@ -32,6 +32,7 @@ class AuditAction(StrEnum):
     RFQ_PRODUCTION_STARTED = "rfq.production_started"
     RFQ_DELIVERED = "rfq.delivered"
     RFQ_ALLOCATION_ADJUSTED = "rfq.allocation_adjusted"
+    RFQ_WORKSHOPS_INVITED = "rfq.workshops_invited"
     RFQ_BID_SUBMITTED = "rfq.bid_submitted"
     RFQ_BID_UPDATED = "rfq.bid_updated"
     RFQ_BID_WITHDRAWN = "rfq.bid_withdrawn"
