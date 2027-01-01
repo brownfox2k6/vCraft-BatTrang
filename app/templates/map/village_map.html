@@ -238,6 +238,7 @@
           data-label-closed="{{ t('village_map.closed_badge') }}"
           data-label-experience="{{ t('village_map.experience_default') }}"
           data-label-view-workshop="{{ t('village_map.view_workshop_cta') }}"
+          data-label-book="{{ t('visits.map_book') if not current_user or current_user.role == 'buyer' else '' }}"
           data-label-load-error="{{ t('village_map.load_error') }}"
           data-label-stat-total="{{ t('village_map.stat_total', count='__COUNT__') }}"
           data-label-stat-open="{{ t('village_map.stat_open', count='__COUNT__') }}"

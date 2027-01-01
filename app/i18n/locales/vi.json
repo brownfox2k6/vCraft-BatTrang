@@ -1,4 +1,47 @@
 {
+  "visits": {
+    "page_title": "Lịch tham quan",
+    "book": "Đặt lịch trải nghiệm vuốt gốm",
+    "map_book": "Đặt lịch trải nghiệm",
+    "submit": "Gửi yêu cầu đặt lịch",
+    "name": "Họ và tên",
+    "phone": "Số điện thoại",
+    "email": "Email (không bắt buộc)",
+    "date": "Ngày tham quan",
+    "slot": "Khung giờ",
+    "morning": "Sáng · 08:30–11:30",
+    "afternoon": "Chiều · 14:00–17:00",
+    "count": "Số khách",
+    "notes": "Ghi chú cho xưởng",
+    "note": "Lời nhắn của xưởng",
+    "note_hint": "Khách sẽ thấy lời nhắn này trên vé.",
+    "confirm": "Xác nhận",
+    "complete": "Hoàn thành",
+    "cancel": "Hủy lịch",
+    "cancel_prompt": "Bạn muốn hủy lịch tham quan này?",
+    "empty": "Chưa có lịch tham quan trong mục này.",
+    "status": {
+      "pending": "Chờ xác nhận",
+      "confirmed": "Đã xác nhận",
+      "cancelled": "Đã hủy",
+      "completed": "Đã hoàn thành",
+      "all": "Tất cả"
+    },
+    "ticket": {
+      "page_title": "Thẻ xác nhận tham quan",
+      "map": "Xem trên bản đồ",
+      "qr": "Mã QR check-in",
+      "hint": "Lưu liên kết này để xem cập nhật từ xưởng và xuất trình mã QR khi đến.",
+      "pending": "Xưởng đã nhận yêu cầu và sẽ xác nhận lịch của bạn."
+    },
+    "errors": {
+      "date": "Vui lòng chọn ngày từ hôm nay đến 90 ngày tới.",
+      "state": "Trạng thái lịch đã thay đổi. Vui lòng tải lại trang.",
+      "unavailable": "Xưởng hiện không nhận lịch trải nghiệm.",
+      "missing": "Không tìm thấy lịch tham quan.",
+      "retry": "Không thể lưu lịch. Vui lòng kiểm tra thông tin và thử lại."
+    }
+  },
   "board": {
     "workshops": "Xưởng đang hoạt động đã xác minh",
     "pending": "Hồ sơ chờ duyệt",

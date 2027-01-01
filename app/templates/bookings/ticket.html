@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="mx-auto max-w-4xl px-4 py-10 sm:py-16">
+  <article class="surface-card overflow-hidden border-t-4 border-t-cobalt md:grid md:grid-cols-[1fr_17rem]">
+    <div class="min-w-0 space-y-6 p-5 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="eyebrow text-balance">{{ page_title }}</h1>
+        {% include "bookings/status.html" %}
+      </div>
+      <div class="space-y-2 wrap-anywhere">
+        <h2 class="font-display text-2xl font-bold text-balance text-cobalt sm:text-3xl">{{ localize(workshop, "name") }}</h2>
+        <p class="text-sm text-ink-muted">{{ localize(workshop, "address") }}</p>
+        <a href="/ban-do?workshop={{ workshop.slug | urlencode }}" class="inline-block text-sm font-semibold whitespace-nowrap text-cobalt hover:underline">{{ t("visits.ticket.map") }} →</a>
+      </div>
+      <dl class="flex flex-wrap gap-x-6 gap-y-4 border-y border-clay-border py-5 text-sm text-ink-muted">
+        <div><dt>{{ t("visits.date") }}</dt><dd class="mt-1 font-semibold text-ink">{{ booking.visit_date | format_date }}</dd></div>
+        <div><dt>{{ t("visits.slot") }}</dt><dd class="mt-1 font-semibold text-ink">{{ t("visits." ~ booking.time_slot) }}</dd></div>
+        <div><dt>{{ t("visits.count") }}</dt><dd class="mt-1 font-semibold text-ink">{{ booking.guest_count }}</dd></div>
+      </dl>
+      <p class="text-sm wrap-anywhere text-ink-muted">{{ phone }}{% if email %} · {{ email }}{% endif %}</p>
+      {% if booking.status == "pending" %}<p class="text-sm text-ink">{{ t("visits.ticket.pending") }}</p>{% endif %}
+      {% if booking.artisan_note %}
+        <div class="surface-subtle p-4 text-sm"><h3 class="font-semibold text-cobalt">{{ t("visits.note") }}</h3>
+          <p class="mt-1 wrap-anywhere whitespace-pre-line">{{ booking.artisan_note }}</p>
+        </div>
+      {% endif %}
+    </div>
+    <div class="flex flex-col items-center justify-center gap-4 border-t-2 border-dashed border-clay-border bg-cream/60 p-5 text-center md:border-t-0 md:border-l-2">
+      <strong class="font-mono text-xl tracking-wide text-cobalt">{{ booking.booking_code }}</strong>
+      <img class="qr-plate w-52 max-w-full rounded-xl" width="208" height="208" src="/api/bookings/{{ booking.booking_code }}/qr" alt="{{ t('visits.ticket.qr') }}">
+      <p class="text-sm text-balance text-ink-muted">{{ t("visits.ticket.qr") }}</p>
+      {% if booking.status in ("pending", "confirmed") %}<p class="text-sm text-pretty text-ink-muted">{{ t("visits.ticket.hint") }}</p>{% endif %}
+    </div>
+  </article>
+</section>
+{% endblock %}

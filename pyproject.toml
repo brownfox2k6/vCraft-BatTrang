@@ -15,6 +15,7 @@ dependencies = [
     "pydantic-settings",
     "argon2-cffi",
     "pillow",
+    "qrcode",
     "pypdf",
     "segno",
 ]
@@ -24,6 +25,7 @@ dev = [
     "pytest",
     "httpx",
     "mypy",
+    "types-qrcode",
     "ruff",
     "pre-commit",
 ]

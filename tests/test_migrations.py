@@ -49,6 +49,11 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
     alembic_cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
     expected_head = ScriptDirectory.from_config(alembic_cfg).get_current_head()
     assert expected_head is not None
+    booking_revision = ScriptDirectory.from_config(alembic_cfg).get_revision(
+        "0016_create_workshop_visit_bookings"
+    )
+    assert booking_revision is not None
+    assert booking_revision.down_revision == "0015_add_fold_vietnamese"
 
     expected_tables = {
         "users",
@@ -66,6 +71,7 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
         "production_batches",
         "batch_products",
         "batch_milestones",
+        "workshop_visit_bookings",
     }
 
     command.upgrade(alembic_cfg, "head")
@@ -148,7 +154,8 @@ def test_fold_vietnamese_migration_lifecycle_and_behavior(
     alembic_cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
 
     command.upgrade(alembic_cfg, "head")
-    assert _current_db_revision(test_database_url) == "0015_add_fold_vietnamese"
+    expected_head = ScriptDirectory.from_config(alembic_cfg).get_current_head()
+    assert _current_db_revision(test_database_url) == expected_head
     assert _fold_function_exists(test_database_url) is True
 
     # Accent-, case-, and stroke-insensitive folding (including Đ/đ, Ơ/ơ, Ư/ư, Ụ/ụ, Ỳ/ỳ)
@@ -189,6 +196,6 @@ def test_fold_vietnamese_migration_lifecycle_and_behavior(
     assert _fold_function_exists(test_database_url) is False
 
     command.upgrade(alembic_cfg, "head")
-    assert _current_db_revision(test_database_url) == "0015_add_fold_vietnamese"
+    assert _current_db_revision(test_database_url) == expected_head
     assert _fold_function_exists(test_database_url) is True
     assert _call_fold(test_database_url, "Bát Tràng") == "bat trang"

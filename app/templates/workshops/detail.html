@@ -248,7 +248,7 @@
       </div>
 
       <aside class="lg:col-span-4">
-        <div class="surface-card space-y-5 p-5 sm:p-6 lg:sticky lg:top-24">
+        <div class="surface-card space-y-5 p-5 sm:p-6 lg:sticky lg:top-24 lg:has-open:static">
           <h2 class="font-display text-lg font-bold text-ink">
             {{ t("workshops_public.detail.info_heading") }}
           </h2>
@@ -283,6 +283,9 @@
             </div>
           </dl>
 
+          {% if workshop.has_experience and (not current_user or current_user.role == "buyer") %}
+            {% include "bookings/form.html" %}
+          {% endif %}
           <div class="space-y-2.5 pt-2">
             <a href="/ban-do?workshop={{ workshop.slug }}" class="btn-secondary w-full justify-center">
               {{ t("workshops_public.detail.view_on_map") }}
@@ -345,5 +348,8 @@
 {% endblock %}
 
 {% block scripts_extra %}
+  {% if workshop.has_experience %}
+    <script type="module" src="{{ static_url('/static/js/visit_booking.js') }}"></script>
+  {% endif %}
   <script type="module" src="{{ static_url('/static/js/workshop_gallery.js') }}" defer></script>
 {% endblock %}

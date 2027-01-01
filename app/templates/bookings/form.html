@@ -1,0 +1,36 @@
+<details id="dat-lich-trai-nghiem" class="scroll-mt-24">
+  <summary class="btn-primary w-full cursor-pointer justify-center text-center text-balance whitespace-normal">
+    {{ t("visits.book") }}
+  </summary>
+  <form action="/api/workshops/{{ workshop.slug }}/bookings" method="post" class="mt-4 space-y-3" data-error="{{ t('visits.errors.retry') }}">
+    <label class="form-label">{{ t("visits.name") }}
+      <input class="form-input" name="visitor_name" autocomplete="name" maxlength="120" required value="{{ current_user.full_name if current_user else '' }}">
+    </label>
+    <label class="form-label">{{ t("visits.phone") }}
+      <input class="form-input" name="visitor_phone" type="tel" autocomplete="tel" inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" required>
+    </label>
+    <label class="form-label">{{ t("visits.email") }}
+      <input class="form-input" name="visitor_email" type="email" autocomplete="email" maxlength="255" value="{{ current_user.email if current_user else '' }}">
+    </label>
+    <label class="form-label">{{ t("visits.date") }}
+      <input class="form-input min-w-0" name="visit_date" type="date" min="{{ visit_window[0] }}" max="{{ visit_window[1] }}" required>
+    </label>
+    <fieldset class="space-y-1 text-sm">
+      <legend class="form-label mb-1">{{ t("visits.slot") }}</legend>
+      {% for slot in ("morning", "afternoon") %}
+        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-clay-border p-2 has-checked:border-cobalt has-checked:bg-cobalt-soft">
+          <input type="radio" class="accent-cobalt" name="time_slot" value="{{ slot }}" required {% if loop.first %}checked{% endif %}>
+          {{ t("visits." ~ slot) }}
+        </label>
+      {% endfor %}
+    </fieldset>
+    <label class="form-label">{{ t("visits.count") }}
+      <input class="form-input" name="guest_count" type="number" min="1" max="50" value="1" required>
+    </label>
+    <label class="form-label">{{ t("visits.notes") }}
+      <textarea class="form-input" name="notes" rows="2" maxlength="500"></textarea>
+    </label>
+    <p role="alert" class="alert-error text-pretty" hidden></p>
+    <button type="submit" class="btn-primary w-full justify-center whitespace-normal">{{ t("visits.submit") }}</button>
+  </form>
+</details>
