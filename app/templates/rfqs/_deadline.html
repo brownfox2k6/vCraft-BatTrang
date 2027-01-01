@@ -1,0 +1,5 @@
+{% macro deadline_badge(days) %}
+  {% if days > 0 %}
+  <span class="inline-flex items-center gap-1 rounded-full bg-terracotta-soft px-2.5 py-0.5 text-xs font-semibold text-terracotta text-balance">{{ t('rfq_compare.late', days=days) }}</span>
+  {% endif %}
+{% endmacro %}

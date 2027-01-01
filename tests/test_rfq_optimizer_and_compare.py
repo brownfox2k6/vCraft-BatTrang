@@ -1,19 +1,36 @@
 """Allocation examples and buyer comparison HTTP contracts."""
 
 import re
+from datetime import UTC, date, datetime
 from uuid import UUID
 
 import pytest
 
 from app.models.auth import UserRole
 from app.services.rfq_optimizer import BidInput, optimize_rfq_allocations
-from tests.conftest import ClientFactory
+from tests.conftest import ClientFactory, MutableClock
 from tests.test_artisan_rfq_bids import OFFER, Inbox, inbox
 from tests.test_rfq_buyer_lifecycle import login, seed_user
 
 A, B = UUID(int=1), UUID(int=2)
 comparison = inbox
 BIDS = [BidInput(A, 40_000, 60, 12), BidInput(B, 50_000, 100, 5)]
+
+
+def test_deadline_uses_vietnam_midnight_and_suppresses_closed_orders() -> None:
+    from app.models.rfq import RfqStatus
+    from app.services.rfq_comparison import DeliveryWindow
+
+    deadline = date(2027, 1, 5)
+    now = datetime(2027, 1, 1, 17, tzinfo=UTC)  # Midnight on January 2 in Vietnam.
+    window = DeliveryWindow.for_order(deadline, RfqStatus.BIDDING, now)
+    assert window.days_available == 3
+    assert window.days_late(3) == 0
+    assert window.days_late(5) == 2
+    past = DeliveryWindow.for_order(date(2027, 1, 1), RfqStatus.ACCEPTED, now)
+    assert past.days_late(5) == 5
+    for status in (RfqStatus.CANCELLED, RfqStatus.DELIVERED):
+        assert DeliveryWindow.for_order(deadline, status, now).days_late(5) == 0
 
 
 @pytest.mark.parametrize(
@@ -50,6 +67,26 @@ def test_manual_allocations_require_matching_capacity_and_exact_quantity() -> No
     for quantities in ({A: 61, B: 19}, {B: 79}, {B: 81}, {A: -1, B: 81}, {UUID(int=3): 80}):
         with pytest.raises(ValueError):
             validate_and_summarize_manual_allocations(80, BIDS, quantities)
+
+
+def test_buyer_sees_each_late_offer_but_only_selected_lead_time_in_plan(
+    comparison: Inbox, make_client: ClientFactory
+) -> None:
+    clock = MutableClock(datetime(2099, 5, 26, 17, tzinfo=UTC))
+    with make_client(clock=clock) as buyer:
+        login(buyer, "orders@example.com")
+        page = f"/yeu-cau-bao-gia/{comparison.code}"
+        for shop, price, days in ((comparison.a, 100, 9), (comparison.b, 200, 12)):
+            assert shop.post(
+                comparison.bids,
+                json={**OFFER, "max_quantity": 80, "unit_price_vnd": price, "lead_time_days": days},
+            ).is_success
+        html = buyer.get(page).text.replace("\xa0", " ")
+        assert 'data-days-available="5"' in html
+        assert html.count("Vượt hạn 4 ngày") == 2
+        assert html.count("Vượt hạn 7 ngày") == 1
+        assert buyer.post(f"/api/rfqs/{comparison.code}/cancel").is_success
+        assert "Vượt hạn" not in buyer.get(page).text.replace("\xa0", " ")
 
 
 def test_compare_simulation_is_private_and_uses_current_bids(

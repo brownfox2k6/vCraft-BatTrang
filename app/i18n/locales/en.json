@@ -25,6 +25,11 @@
     "range": "{first}–{last} of {total} events"
   },
   "coordination": {
+    "invite": "Invite more workshops to bid",
+    "send_invitations": "Send invitations",
+    "selection": "Select between 1 and 50 workshops.",
+    "invited": "Invitations sent.",
+    "already_invited": "All selected workshops have already been invited.",
     "nav": "Order coordination",
     "page_title": "Coordinate order {code}",
     "no_orders": "No orders to coordinate yet.",
@@ -46,7 +51,7 @@
     "news": "View news",
     "no_news": "No community news yet.",
     "refresh": "Refresh data",
-    "refresh_saved": "Saved. Refresh the data to see the updated allocations."
+    "refresh_saved": "Saved. Refresh the data to see the changes."
   },
   "production": {
     "workshop": "Workshop",
@@ -90,6 +95,7 @@
     "empty": "Your workshop has not received any quote requests yet."
   },
   "rfq_compare": {
+    "late": "Exceeds deadline by {days} days",
     "lead": "Estimated lead time",
     "heading": "Compare workshop bids",
     "progress": "Request progress",

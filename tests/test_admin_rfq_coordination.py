@@ -2,13 +2,18 @@
 
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from threading import Barrier
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, select, update
 
-from app.models.auth import UserRole
-from tests.conftest import ClientFactory
+from app.models.auth import User, UserRole
+from app.models.rfq import Rfq
+from app.models.workshop import Workshop
+from tests.conftest import ClientFactory, MutableClock
 from tests.test_artisan_rfq_bids import OFFER, Inbox, inbox
 from tests.test_rfq_buyer_lifecycle import login, seed_user
 
@@ -21,6 +26,140 @@ def admin(coordination_inbox: Inbox, make_client: ClientFactory) -> Iterator[Tes
     with make_client() as client:
         login(client, "coordination@example.com")
         yield client
+
+
+def test_coordinator_sees_late_bids_at_vietnam_midnight(
+    coordination_inbox: Inbox, make_client: ClientFactory
+) -> None:
+    rfq = coordination_inbox
+    assert rfq.a.post(rfq.bids, json=OFFER).is_success
+    assert rfq.b.post(rfq.bids, json={**OFFER, "lead_time_days": 5}).is_success
+    seed_user(rfq.db_url, "deadlines@example.com", UserRole.ADMIN)
+    with make_client(clock=MutableClock(datetime(2099, 5, 26, 17, tzinfo=UTC))) as viewer:
+        login(viewer, "deadlines@example.com")
+        viewer.cookies.set("vcraft_lang", "en")
+        html = viewer.get(f"/quan-tri/dieu-phoi/{rfq.code}").text.replace("\xa0", " ")
+        assert html.count("Exceeds deadline") == 1
+        assert "Exceeds deadline by 4 days" in html
+
+
+@pytest.fixture
+def shops(coordination_inbox: Inbox) -> dict[str, str]:
+    engine = create_engine(coordination_inbox.db_url)
+    with engine.connect() as conn:
+        result = {slug: str(key) for slug, key in conn.execute(select(Workshop.slug, Workshop.id))}
+    engine.dispose()
+    return result
+
+
+def test_invitations_require_admin_csrf_and_open_order(
+    coordination_inbox: Inbox, admin: TestClient, make_client: ClientFactory, shops: dict[str, str]
+) -> None:
+    rfq = coordination_inbox
+    url = f"/api/admin/rfqs/{rfq.only_a}/invitations"
+    key = shops["xuong-men-ngoc-an"]
+    payload = {"workshop_ids": [key]}
+    with make_client() as guest:
+        assert guest.post(url, json=payload).status_code == 401
+    for client in (rfq.a, rfq.buyer):
+        assert client.post(url, json=payload).status_code == 403
+    with make_client(auto_csrf=False) as client:
+        client.cookies.update(admin.cookies)
+        assert client.post(url, json=payload).status_code == 403
+    for ids in ([], [key] * 51, ["invalid"]):
+        assert admin.post(url, json={"workshop_ids": ids}).status_code == 422
+    engine = create_engine(rfq.db_url)
+    for status in ("draft", "accepted", "in_production", "delivered", "cancelled"):
+        with engine.begin() as conn:
+            conn.execute(update(Rfq).where(Rfq.rfq_code == rfq.only_a).values(status=status))
+        assert admin.post(url, json=payload).status_code == 409
+        assert "data-invite-form" not in admin.get(f"/quan-tri/dieu-phoi/{rfq.only_a}").text
+    engine.dispose()
+
+
+def test_invitations_reject_entire_batch_for_ineligible_workshop_or_owner(
+    coordination_inbox: Inbox, admin: TestClient, shops: dict[str, str]
+) -> None:
+    rfq = coordination_inbox
+    url = f"/api/admin/rfqs/{rfq.only_a}/invitations"
+    engine = create_engine(rfq.db_url)
+    inactive = shops["xuong-chua-co-san-pham"]
+    with engine.begin() as conn:
+        owner = select(Workshop.owner_user_id).where(Workshop.id == UUID(inactive))
+        conn.execute(update(User).where(User.id.in_(owner)).values(is_active=False))
+    engine.dispose()
+    key = shops["xuong-men-ngoc-an"]
+    invalid = (inactive, shops["xuong-khoa-detail"], shops["xuong-chua-duyet-detail"], str(uuid4()))
+    for bad in invalid:
+        response = admin.post(url, json={"workshop_ids": [key, bad]})
+        assert response.status_code == 422
+        assert response.json()["error"]["code"] == "RFQ_TARGETS"
+    assert rfq.only_a not in rfq.b.get("/nghe-nhan/bao-gia").text
+    assert inactive not in admin.get(f"/quan-tri/dieu-phoi/{rfq.only_a}").text
+    assert admin.get("/api/admin/audit-logs?action=rfq.workshops_invited").json()["data"] == []
+
+
+@pytest.mark.parametrize("bidding", [False, True])
+def test_invitation_grants_access_once_with_activity_and_audit(
+    coordination_inbox: Inbox, admin: TestClient, shops: dict[str, str], bidding: bool
+) -> None:
+    rfq = coordination_inbox
+    code = rfq.only_a
+    url = f"/api/admin/rfqs/{code}/invitations"
+    bids = f"/api/rfqs/{code}/bids"
+    if bidding:
+        assert rfq.a.post(bids, json=OFFER).is_success
+    assert code not in rfq.b.get("/nghe-nhan/bao-gia").text
+    b = shops["xuong-men-ngoc-an"]
+    c = shops["xuong-chua-co-san-pham"]
+    payload = {"workshop_ids": [shops["xuong-men-lam-hung"], b, c, b]}
+    result = admin.post(url, json=payload).json()["data"]
+    assert result["rfq_code"] == code and result["invited_count"] == 2
+    assert set(result["invited_workshops"]) == {b, c}
+    retry = admin.post(url, json=payload).json()["data"]
+    assert retry["invited_count"] == 0 and retry["invited_workshops"] == []
+    logs = admin.get("/api/admin/audit-logs?action=rfq.workshops_invited").json()["data"]
+    assert len(logs) == 2
+    assert {row["details"]["workshop_id"] for row in logs} == {b, c}
+    assert all(row["details"]["rfq_code"] == code for row in logs)
+    for lang, name in (("vi", "Xưởng Gốm Mới Minh"), ("en", "Minh New Workshop")):
+        admin.cookies.set("vcraft_lang", lang)
+        html = admin.get(f"/quan-tri/dieu-phoi/{code}").text
+        assert html.count("RFQ Test") >= 2 and html.count(name) == 1
+        assert "Xưởng Men Ngọc An" in html
+    assert code in rfq.b.get("/nghe-nhan/bao-gia").text
+    assert rfq.b.post(bids, json=OFFER).is_success
+
+
+def test_invitation_form_lists_only_remaining_eligible_workshops(
+    coordination_inbox: Inbox, admin: TestClient, shops: dict[str, str], make_client: ClientFactory
+) -> None:
+    rfq = coordination_inbox
+    page = f"/quan-tri/dieu-phoi/{rfq.only_a}"
+    assert "data-invite-form" not in admin.get(f"/quan-tri/dieu-phoi/{rfq.code}").text
+    admin.cookies.set("vcraft_lang", "en")
+    html = admin.get(page).text
+    assert "data-invite-form" in html
+    assert "Minh New Workshop" in html and "Nghệ nhân Trần Thị An" in html
+    for slug in ("xuong-khoa-detail", "xuong-chua-duyet-detail", "xuong-men-lam-hung"):
+        assert shops[slug] not in html
+    barrier = Barrier(2)
+
+    def invite(client: TestClient) -> int:
+        barrier.wait(timeout=10)
+        response = client.post(
+            f"/api/admin/rfqs/{rfq.only_a}/invitations",
+            json={"workshop_ids": [shops["xuong-men-ngoc-an"]]},
+        )
+        return int(response.json()["data"]["invited_count"])
+
+    with make_client() as peer, ThreadPoolExecutor(max_workers=2) as pool:
+        peer.cookies.update(admin.cookies)
+        futures = [pool.submit(invite, client) for client in (admin, peer)]
+        assert sorted(f.result() for f in futures) == [0, 1]
+    html = admin.get(page).text
+    assert "Minh New Workshop" in html and "Nghệ nhân Trần Thị An" not in html
+    assert len(admin.get("/api/admin/audit-logs?action=rfq.workshops_invited").json()["data"]) == 1
 
 
 def test_adjustments_serialize_and_preserve_buyer_acceptance(

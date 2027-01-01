@@ -23,11 +23,30 @@ from app.routers.guards import require_roles_api, require_roles_web
 from app.routers.web.portals import build_admin_sidebar
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthenticatedUser
-from app.services.rfq_coordination import Adjustment, adjust_allocations
+from app.services.rfq_comparison import DeliveryWindow
+from app.services.rfq_coordination import (
+    Adjustment,
+    InvitationResult,
+    Invitations,
+    adjust_allocations,
+    invite_workshops,
+    remaining_workshops,
+)
 from app.services.rfq_service import RfqView, get_rfq
 
 router = APIRouter(tags=["admin-rfqs"], dependencies=[Depends(private_response)])
 Database = Annotated[Session, Depends(get_db)]
+
+
+@router.post("/api/admin/rfqs/{rfq_code}/invitations")
+def invite(
+    rfq_code: str,
+    payload: Invitations,
+    db: Database,
+    admin: Annotated[AuthenticatedUser, Depends(require_roles_api(UserRole.ADMIN))],
+    audit: Annotated[AuditService, Depends(get_audit_service)],
+) -> ApiResponse[InvitationResult]:
+    return ApiResponse(data=invite_workshops(db, rfq_code, payload, admin, audit))
 
 
 @router.patch("/api/admin/rfqs/{rfq_code}/allocations")
@@ -61,6 +80,8 @@ def coordination_page(
         .order_by(Workshop.name_vi, Workshop.id)
     ).all()
     assigned = [row for row in rows if row[2] is not None]
+    window = DeliveryWindow.for_order(rfq.deadline, rfq.status, request.app.state.clock())
+    days_late = {bid.id: window.days_late(bid.lead_time_days) for _, bid, *_ in rows}
     total_allocated: int = sum(a.allocated_quantity for _, _, a, _, _ in assigned)
     locked = rfq.status in ("in_production", "delivered") or any(row[3] for row in assigned)
     events = db.scalars(
@@ -100,7 +121,10 @@ def coordination_page(
             "sidebar_items": build_admin_sidebar(lang, active_href="/quan-tri/dieu-phoi"),
             "rfq": rfq,
             "rows": rows,
+            "days_late": days_late,
+            "has_late_offers": any(days_late.values()),
             "assigned": assigned,
+            "candidates": remaining_workshops(db, rfq),
             "locked": locked,
             "editable": bool(rows) and rfq.status in ("bidding", "accepted") and not locked,
             "allocated": total_allocated,
