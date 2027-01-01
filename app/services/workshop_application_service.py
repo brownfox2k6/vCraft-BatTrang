@@ -1,34 +1,41 @@
 """Domain service for public artisan household workshop applications (Pending)."""
 
 import re
+import secrets
 import uuid
+from datetime import datetime, timedelta
 from decimal import Decimal
+from typing import Any
 
 from email_validator import EmailNotValidError, validate_email
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from app.core.coordinates import parse_coordinate
-from app.core.security import Argon2PasswordHasher, validate_password_strength
+from app.core.security import (
+    Argon2PasswordHasher,
+    generate_session_token,
+    hash_session_token,
+    validate_password_strength,
+)
 from app.core.slugs import generate_unique_slug
 from app.models.auth import UserRole
 from app.models.media import MediaCategory
-from app.models.workshop import WorkshopApplicationStatus
+from app.models.workshop import WorkshopApplication, WorkshopApplicationStatus
 from app.repositories.auth_repository import AuthRepository, DuplicateEmailRepositoryError
 from app.repositories.media_repository import MediaRepository
 from app.repositories.workshop_application_repository import WorkshopApplicationRepository
 from app.services.audit_service import AuditAction, AuditService
+from app.services.media_service import MediaAssetItem, media_asset_to_item
 
 _PHONE_ALLOWED_RE = re.compile(r"^[0-9+\-\s().]{8,32}$")
 _MAX_MEDIA_PER_GROUP = 10
 
 
-class WorkshopApplicationInput(BaseModel):
-    """JSON payload submitted by a household artisan on POST /api/workshop-applications."""
+class ApplicationFields(BaseModel):
+    """Workshop information editable both at submission and after rejection."""
 
     artisan_name: str = ""
-    email: str = ""
     phone: str = ""
-    password: str = ""
     name_vi: str = ""
     name_en: str | None = None
     tagline_vi: str | None = None
@@ -46,6 +53,25 @@ class WorkshopApplicationInput(BaseModel):
     longitude: float | str | None = None
     workshop_media_ids: list[str] = Field(default_factory=list)
     certificate_media_ids: list[str] = Field(default_factory=list)
+
+
+class WorkshopApplicationInput(ApplicationFields):
+    email: str = ""
+    password: str = ""
+
+
+class LookupInput(BaseModel):
+    email: str
+    password: str
+    application_code: str
+
+
+class RejectedApplication(BaseModel):
+    application: ApplicationFields
+    rejection_reason: str
+    token: str
+    workshop_media: list[MediaAssetItem]
+    certificate_media: list[MediaAssetItem]
 
 
 class WorkshopApplicationResult(BaseModel):
@@ -145,33 +171,87 @@ class WorkshopApplicationService:
                 return candidate
             seq += 1
 
-    def submit_application(
-        self,
-        payload: WorkshopApplicationInput,
-        *,
-        ip_address: str | None = None,
-        user_agent: str | None = None,
-        success_message: str = "",
-    ) -> WorkshopApplicationResult:
-        """Validate and create an inactive Artisan user + Pending application in one transaction."""
-        field_errors: dict[str, str] = {}
+    def lookup(self, proof: LookupInput, now: datetime) -> RejectedApplication:
+        email = _normalize_email(proof.email)
+        application = self._applications.lock_by_code(proof.application_code.strip().upper())
+        if application is None or application.user.email != email:
+            self._password_hasher.verify_dummy(proof.password)
+            raise self._denied()
+        if not self._password_hasher.verify(application.user.password_hash, proof.password):
+            raise self._denied()
+        self._require_rejected(application)
+        token = generate_session_token()
+        application.resubmit_token_hash = hash_session_token(token)
+        application.resubmit_expires_at = now + timedelta(minutes=15)
+        fields = ApplicationFields.model_validate(application, from_attributes=True)
+        ids = [uuid.UUID(item) for item in fields.workshop_media_ids + fields.certificate_media_ids]
+        items = {
+            str(asset.id): media_asset_to_item(asset)
+            for asset in self._media.get_assets_by_ids(ids)
+            if asset.owner_user_id == application.user_id
+        }
+        result = RejectedApplication(
+            application=fields,
+            rejection_reason=application.rejection_reason or "",
+            token=token,
+            workshop_media=[items[k] for k in fields.workshop_media_ids if k in items],
+            certificate_media=[items[k] for k in fields.certificate_media_ids if k in items],
+        )
+        self._applications.commit()
+        return result
 
+    @staticmethod
+    def _denied() -> WorkshopApplicationError:
+        return WorkshopApplicationError(
+            status_code=403,
+            code="RESUBMIT_DENIED",
+            message_key="workshop_apply.errors.resubmit_denied",
+        )
+
+    @staticmethod
+    def _require_rejected(row: WorkshopApplication) -> None:
+        if (
+            row.status != WorkshopApplicationStatus.REJECTED
+            or row.user.is_active
+            or row.user.role != UserRole.ARTISAN
+        ):
+            raise WorkshopApplicationError(
+                status_code=409,
+                code="NOT_REJECTED",
+                message_key="workshop_apply.errors.not_rejected",
+            )
+
+    def authorize_edit(self, code: str, authorization: str, now: datetime) -> WorkshopApplication:
+        row = self._applications.lock_by_code(code)
+        if row is None:
+            raise self._denied()
+        self._require_rejected(row)
+        if (
+            not authorization.startswith("Bearer ")
+            or not row.resubmit_token_hash
+            or not row.resubmit_expires_at
+            or row.resubmit_expires_at <= now
+            or not secrets.compare_digest(
+                row.resubmit_token_hash, hash_session_token(authorization[7:])
+            )
+        ):
+            raise self._denied()
+        return row
+
+    def _validate_fields(
+        self,
+        payload: ApplicationFields,
+        field_errors: dict[str, str],
+        owner_id: uuid.UUID | None = None,
+    ) -> tuple[dict[str, Any], list[uuid.UUID]]:
         artisan_name = " ".join(payload.artisan_name.split())
         if len(artisan_name) < 2 or len(artisan_name) > 120:
             field_errors["artisan_name"] = "workshop_apply.errors.artisan_name_invalid"
-
-        normalized_email = _normalize_email(payload.email)
-        if normalized_email is None:
-            field_errors["email"] = "auth.errors.email_invalid"
 
         phone = " ".join(payload.phone.split())
         digits_only = "".join(ch for ch in phone if ch.isdigit())
         if not _PHONE_ALLOWED_RE.fullmatch(phone) or len(digits_only) < 8 or len(digits_only) > 15:
             field_errors["phone"] = "workshop_apply.errors.phone_invalid"
-
-        password_error = validate_password_strength(payload.password)
-        if password_error is not None:
-            field_errors["password"] = password_error
 
         name_vi = " ".join(payload.name_vi.split())
         if len(name_vi) < 2 or len(name_vi) > 160:
@@ -226,11 +306,10 @@ class WorkshopApplicationService:
                 field_errors=field_errors,
             )
 
-        assert normalized_email is not None
         assert workshop_uuids is not None
         assert certificate_uuids is not None
 
-        # Verify referenced media_assets exist, are unowned, and match expected categories
+        # Accept new uploads and this applicant's existing media in the correct category.
         all_media_ids = [*workshop_uuids, *certificate_uuids]
         assets_by_id = {a.id: a for a in self._media.get_assets_by_ids(all_media_ids)}
 
@@ -238,7 +317,7 @@ class WorkshopApplicationService:
             asset = assets_by_id.get(uid)
             if (
                 asset is None
-                or asset.owner_user_id is not None
+                or asset.owner_user_id not in (None, owner_id)
                 or asset.category != MediaCategory.WORKSHOP.value
             ):
                 field_errors["workshop_media_ids"] = "workshop_apply.errors.media_invalid"
@@ -248,7 +327,7 @@ class WorkshopApplicationService:
             asset = assets_by_id.get(uid)
             if (
                 asset is None
-                or asset.owner_user_id is not None
+                or asset.owner_user_id not in (None, owner_id)
                 or asset.category != MediaCategory.CERTIFICATE.value
             ):
                 field_errors["certificate_media_ids"] = "workshop_apply.errors.media_invalid"
@@ -262,38 +341,7 @@ class WorkshopApplicationService:
                 field_errors=field_errors,
             )
 
-        if self._auth.get_user_by_email(normalized_email) is not None:
-            raise WorkshopApplicationError(
-                status_code=409,
-                code="EMAIL_ALREADY_REGISTERED",
-                message_key="auth.errors.email_exists",
-                field_errors={"email": "auth.errors.email_exists"},
-            )
-
-        password_hash = self._password_hasher.hash(payload.password)
-        try:
-            user = self._auth.create_user(
-                email=normalized_email,
-                full_name=artisan_name,
-                password_hash=password_hash,
-                role=UserRole.ARTISAN,
-                is_active=False,
-            )
-        except DuplicateEmailRepositoryError as exc:
-            raise WorkshopApplicationError(
-                status_code=409,
-                code="EMAIL_ALREADY_REGISTERED",
-                message_key="auth.errors.email_exists",
-                field_errors={"email": "auth.errors.email_exists"},
-            ) from exc
-
-        proposed_slug = generate_unique_slug(name_vi, self._applications.slug_exists)
-        application_code = self._next_application_code()
-
-        application = self._applications.create_application(
-            application_code=application_code,
-            user_id=user.id,
-            proposed_slug=proposed_slug,
+        fields: dict[str, Any] = dict(
             name_vi=name_vi,
             name_en=_clean_optional(payload.name_en, max_length=160),
             tagline_vi=_clean_optional(payload.tagline_vi, max_length=240),
@@ -315,7 +363,10 @@ class WorkshopApplicationService:
             certificate_media_ids=[str(uid) for uid in certificate_uuids],
         )
 
-        claimed_count = self._media.assign_owner(all_media_ids, user.id)
+        return fields, [uid for uid in all_media_ids if assets_by_id[uid].owner_user_id is None]
+
+    def _claim(self, all_media_ids: list[uuid.UUID], user_id: uuid.UUID) -> None:
+        claimed_count = self._media.assign_owner(all_media_ids, user_id)
         if claimed_count != len(all_media_ids):
             self._applications.rollback()
             raise WorkshopApplicationError(
@@ -327,6 +378,116 @@ class WorkshopApplicationService:
                     "certificate_media_ids": "workshop_apply.errors.media_invalid",
                 },
             )
+
+    def resubmit(
+        self,
+        code: str,
+        authorization: str,
+        now: datetime,
+        changes: dict[str, Any],
+        success_message: str,
+    ) -> WorkshopApplicationResult:
+        row = self.authorize_edit(code, authorization, now)
+        original = ApplicationFields.model_validate(row, from_attributes=True)
+        if changes.keys() - ApplicationFields.model_fields.keys():
+            raise WorkshopApplicationError(
+                status_code=422,
+                code="VALIDATION_ERROR",
+                message_key="auth.errors.validation_failed",
+            )
+        try:
+            payload = ApplicationFields.model_validate({**original.model_dump(), **changes})
+        except ValidationError as exc:
+            raise WorkshopApplicationError(
+                status_code=422,
+                code="VALIDATION_ERROR",
+                message_key="auth.errors.validation_failed",
+            ) from exc
+        fields, new_media = self._validate_fields(payload, {}, row.user_id)
+        self._claim(new_media, row.user_id)
+        for key, value in fields.items():
+            setattr(row, key, value)
+        row.user.full_name = row.artisan_name
+        row.status = WorkshopApplicationStatus.PENDING.value
+        row.rejection_reason = None
+        row.reviewed_by = None
+        row.reviewed_at = None
+        row.resubmit_expires_at = None
+        row.resubmit_token_hash = None
+        self._audit.record(
+            action=AuditAction.WORKSHOP_APPLICATION_RESUBMITTED,
+            actor_user_id=row.user_id,
+            target_type="workshop_application",
+            target_id=row.application_code,
+            details={"status": row.status},
+        )
+        self._applications.commit()
+        return WorkshopApplicationResult(
+            id=row.id,
+            application_code=row.application_code,
+            proposed_slug=row.proposed_slug,
+            status=WorkshopApplicationStatus.PENDING,
+            message=success_message,
+        )
+
+    def submit_application(
+        self,
+        payload: WorkshopApplicationInput,
+        *,
+        ip_address: str | None = None,
+        user_agent: str | None = None,
+        success_message: str = "",
+    ) -> WorkshopApplicationResult:
+        """Validate and create an inactive Artisan user + Pending application in one transaction."""
+        field_errors: dict[str, str] = {}
+
+        normalized_email = _normalize_email(payload.email)
+        if normalized_email is None:
+            field_errors["email"] = "auth.errors.email_invalid"
+
+        password_error = validate_password_strength(payload.password)
+        if password_error is not None:
+            field_errors["password"] = password_error
+
+        fields, new_media = self._validate_fields(payload, field_errors)
+        assert normalized_email is not None
+
+        if self._auth.get_user_by_email(normalized_email) is not None:
+            raise WorkshopApplicationError(
+                status_code=409,
+                code="EMAIL_ALREADY_REGISTERED",
+                message_key="auth.errors.email_exists",
+                field_errors={"email": "auth.errors.email_exists"},
+            )
+
+        password_hash = self._password_hasher.hash(payload.password)
+        try:
+            user = self._auth.create_user(
+                email=normalized_email,
+                full_name=fields["artisan_name"],
+                password_hash=password_hash,
+                role=UserRole.ARTISAN,
+                is_active=False,
+            )
+        except DuplicateEmailRepositoryError as exc:
+            raise WorkshopApplicationError(
+                status_code=409,
+                code="EMAIL_ALREADY_REGISTERED",
+                message_key="auth.errors.email_exists",
+                field_errors={"email": "auth.errors.email_exists"},
+            ) from exc
+
+        proposed_slug = generate_unique_slug(fields["name_vi"], self._applications.slug_exists)
+        application_code = self._next_application_code()
+
+        application = self._applications.create_application(
+            application_code=application_code,
+            user_id=user.id,
+            proposed_slug=proposed_slug,
+            **fields,
+        )
+
+        self._claim(new_media, user.id)
         self._audit.record(
             action=AuditAction.WORKSHOP_APPLICATION_SUBMITTED.value,
             actor_user_id=user.id,

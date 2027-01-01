@@ -163,6 +163,7 @@ def public_workshop_detail_page(
     )
 
 
+@router.get("/dang-ky-xuong/cap-nhat", response_class=HTMLResponse)
 @router.get("/dang-ky-xuong", response_class=HTMLResponse)
 def workshop_application_page(
     request: Request,
@@ -171,6 +172,7 @@ def workshop_application_page(
     lang: Annotated[Lang, Depends(get_request_lang)],
 ) -> Response:
     """Render the public household workshop registration form (redirecting active Artisans)."""
+    editing = request.url.path == "/dang-ky-xuong/cap-nhat"
     current_user = getattr(request.state, "current_user", None)
     if isinstance(current_user, AuthenticatedUser) and current_user.role == UserRole.ARTISAN:
         return RedirectResponse(url="/nghe-nhan", status_code=303)
@@ -178,8 +180,12 @@ def workshop_application_page(
     return templates.TemplateResponse(
         request=request,
         name="workshops/apply.html",
+        headers={"Cache-Control": "private, no-store"} if editing else {},
         context={
-            "page_title": translate("workshop_apply.page_title", lang),
+            "page_title": translate(
+                "resubmit.page_title" if editing else "workshop_apply.page_title", lang
+            ),
+            "editing": editing,
             "active_nav": "workshops",
             "max_files": settings.media_max_files_per_request,
             "max_bytes": settings.media_max_bytes,

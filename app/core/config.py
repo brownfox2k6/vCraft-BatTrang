@@ -1,6 +1,6 @@
 """Application settings loaded from environment variables."""
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,4 +37,16 @@ class Settings(BaseSettings):
     public_media_rate_limit_max_uploads: int = 20
     public_media_rate_limit_window_seconds: int = 60 * 15
     login_rate_limit_max_attempts: int = 5
+    register_rate_limit_max_attempts: int = Field(default=10, ge=1)
+    register_rate_limit_window_seconds: int = Field(default=600, ge=1)
+    application_rate_limit_max_attempts: int = Field(default=15, ge=1)
+    application_rate_limit_window_seconds: int = Field(default=600, ge=1)
+    upload_rate_limit_max_attempts: int = Field(default=40, ge=1)
+    upload_rate_limit_window_seconds: int = Field(default=300, ge=1)
+    rfq_rate_limit_max_attempts: int = Field(default=20, ge=1)
+    rfq_rate_limit_window_seconds: int = Field(default=600, ge=1)
+    booking_rate_limit_max_attempts: int = Field(default=15, ge=1)
+    booking_rate_limit_window_seconds: int = Field(default=600, ge=1)
+    password_rate_limit_max_attempts: int = Field(default=10, ge=1)
+    password_rate_limit_window_seconds: int = Field(default=600, ge=1)
     login_rate_limit_window_seconds: int = 60 * 15

@@ -25,6 +25,7 @@ from app.routers.dependencies import (
     rate_limit_headers,
     translate_auth_error,
 )
+from app.routers.guards import require_authenticated_web
 from app.services.auth_service import (
     ROLE_DEFAULT_REDIRECTS,
     AuthenticatedUser,
@@ -33,6 +34,22 @@ from app.services.auth_service import (
 )
 
 router = APIRouter(tags=["web-auth"])
+
+
+@router.get(
+    "/tai-khoan/mat-khau",
+    response_class=HTMLResponse,
+    dependencies=[Depends(require_authenticated_web)],
+)
+def password_page(
+    request: Request, templates: Annotated[Jinja2Templates, Depends(get_templates)]
+) -> Response:
+    return templates.TemplateResponse(
+        request=request,
+        name="auth/change_password.html",
+        context={"page_title": translate("password_change.page_title", get_request_lang(request))},
+        headers={"Cache-Control": "private, no-store"},
+    )
 
 
 def _get_current_user(request: Request) -> AuthenticatedUser | None:

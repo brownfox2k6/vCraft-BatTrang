@@ -42,6 +42,7 @@ class AuthenticatedUser(BaseModel):
     email: str
     full_name: str
     role: UserRole
+    must_change_password: bool = False
 
 
 class AuthResult(BaseModel):
@@ -172,6 +173,7 @@ def _to_authenticated_user(user: User) -> AuthenticatedUser:
         email=user.email,
         full_name=user.full_name,
         role=UserRole(user.role),
+        must_change_password=user.must_change_password,
     )
 
 
@@ -333,7 +335,8 @@ class AuthService:
             self._repository.commit()
             raise RateLimitExceededAuthError(retry_after_seconds=retry_after)
 
-        user = self._repository.get_user_by_email(normalized_email)
+        # Serialize sign-in with password changes so an old password cannot issue a late session.
+        user = self._repository.get_user_by_email(normalized_email, for_update=True)
         if user is None:
             self._password_hasher.verify_dummy(password)
             self._repository.record_failed_attempt(scope_key, now)
@@ -440,6 +443,42 @@ class AuthService:
             csrf_token=user_session.csrf_token,
         )
 
+    def change_password(
+        self, user_id: uuid.UUID, raw_token: str | None, current: str, new: str, confirm: str | None
+    ) -> AuthResult:
+        user = self._repository.get_user_by_id(user_id, for_update=True)
+        session = self.resolve_session_context(raw_token)
+        if not user or not session or session.user.id != user_id:
+            raise InvalidCredentialsAuthError
+        if not self._password_hasher.verify(user.password_hash, current):
+            raise ValidationAuthError(
+                field_errors={"current_password": "auth.errors.wrong_current"}
+            )
+        error = validate_password_strength(new)
+        if new == current:
+            error = "auth.errors.password_reused"
+        if error:
+            raise ValidationAuthError(field_errors={"new_password": error})
+        if confirm is not None and new != confirm:
+            raise ValidationAuthError(
+                field_errors={"confirm_password": "auth.errors.password_mismatch"}
+            )
+        self._repository.update_password_hash(user, self._password_hasher.hash(new))
+        user.must_change_password = False
+        revoked = self._repository.delete_sessions_for_user(user_id, keep=session.session_id)
+        self._record_audit(
+            action=AuditAction.PASSWORD_CHANGED,
+            actor_user_id=user_id,
+            target_type="user",
+            target_id=str(user_id),
+            details={"sessions_revoked": revoked},
+        )
+        self._repository.commit()
+        return AuthResult(
+            user=_to_authenticated_user(user),
+            redirect_to=ROLE_DEFAULT_REDIRECTS[UserRole(user.role)],
+        )
+
     def resolve_session(self, raw_token: str | None) -> AuthenticatedUser | None:
         """Resolve an active, unexpired session cookie to an authenticated user."""
         context = self.resolve_session_context(raw_token)
@@ -481,6 +520,8 @@ class AuthService:
 
         role = UserRole(user.role)
         redirect_to = resolve_safe_next(next_url, default=ROLE_DEFAULT_REDIRECTS[role])
+        if user.must_change_password:
+            redirect_to = "/tai-khoan/mat-khau"
         return SessionIssueResult(
             result=AuthResult(
                 user=_to_authenticated_user(user),

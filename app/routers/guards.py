@@ -51,6 +51,12 @@ def require_authenticated_api(request: Request) -> AuthenticatedUser:
             code="UNAUTHENTICATED",
             message_key="auth.errors.unauthenticated",
         )
+    if user.must_change_password and request.url.path != "/api/auth/change-password":
+        raise ApiGuardError(
+            status_code=403,
+            code="PASSWORD_CHANGE_REQUIRED",
+            message_key="auth.errors.change_required",
+        )
     return user
 
 
@@ -82,6 +88,8 @@ def require_authenticated_web(request: Request) -> AuthenticatedUser:
         if request.url.query:
             target = f"{target}?{request.url.query}"
         raise WebRedirectError(f"/dang-nhap?next={quote(target, safe='/')}")
+    if user.must_change_password and request.url.path != "/tai-khoan/mat-khau":
+        raise WebRedirectError("/tai-khoan/mat-khau")
     return user
 
 

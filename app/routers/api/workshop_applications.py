@@ -3,7 +3,7 @@
 import math
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
@@ -25,6 +25,8 @@ from app.routers.dependencies import (
 )
 from app.services.media_service import MediaAssetItem, MediaError, MediaService, UploadedImage
 from app.services.workshop_application_service import (
+    LookupInput,
+    RejectedApplication,
     WorkshopApplicationError,
     WorkshopApplicationInput,
     WorkshopApplicationResult,
@@ -178,12 +180,53 @@ def submit_workshop_application(
             success_message=translate("workshop_apply.success.message", lang),
         )
     except WorkshopApplicationError as exc:
-        field_errors = {field: translate(key, lang) for field, key in exc.field_errors.items()}
-        meta: dict[str, object] = {"field_errors": field_errors} if field_errors else {}
-        return _error_json(
-            status_code=exc.status_code,
-            code=exc.code,
-            message=translate(exc.message_key, lang),
-            meta=meta,
+        return _application_error(exc, lang)
+    return ApiResponse(data=result)
+
+
+def _application_error(exc: WorkshopApplicationError, lang: str) -> JSONResponse:
+    field_errors = {field: translate(key, lang) for field, key in exc.field_errors.items()}
+    meta: dict[str, object] = {"field_errors": field_errors} if field_errors else {}
+    return _error_json(
+        status_code=exc.status_code,
+        code=exc.code,
+        message=translate(exc.message_key, lang),
+        meta=meta,
+    )
+
+
+@router.post("/resubmit-lookup", response_model=ApiResponse[RejectedApplication])
+def lookup(
+    payload: LookupInput,
+    request: Request,
+    service: Annotated[WorkshopApplicationService, Depends(get_workshop_application_service)],
+) -> JSONResponse:
+    try:
+        result = service.lookup(payload, request.app.state.clock())
+    except WorkshopApplicationError as exc:
+        return _application_error(exc, get_request_lang(request))
+    return JSONResponse(
+        content=ApiResponse(data=result).model_dump(mode="json"),
+        headers={"Cache-Control": "private, no-store"},
+    )
+
+
+@router.patch("/{application_code}/resubmit", response_model=ApiResponse[WorkshopApplicationResult])
+def resubmit(
+    application_code: str,
+    payload: dict[str, Any],
+    request: Request,
+    service: Annotated[WorkshopApplicationService, Depends(get_workshop_application_service)],
+) -> ApiResponse[WorkshopApplicationResult] | JSONResponse:
+    lang = get_request_lang(request)
+    try:
+        result = service.resubmit(
+            application_code,
+            request.headers.get("authorization", ""),
+            request.app.state.clock(),
+            payload,
+            translate("resubmit.success", lang),
         )
+    except WorkshopApplicationError as exc:
+        return _application_error(exc, lang)
     return ApiResponse(data=result)

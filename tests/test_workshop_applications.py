@@ -458,3 +458,140 @@ def test_submit_workshop_application_validates_and_normalizes_coordinates(
             assert app_row.longitude == Decimal("105.914567")
     finally:
         engine.dispose()
+
+
+def test_rejected_application_lookup_is_scoped_and_expires(
+    make_client: ClientFactory, clean_auth_db: str, tmp_path: Path
+) -> None:
+    from tests.test_admin_workshop_review import _submit_application
+    from tests.test_rfq_buyer_lifecycle import login, seed_user
+
+    clock = MutableClock()
+    seed_user(clean_auth_db, "board@example.com", UserRole.ADMIN)
+    lookup = "/api/workshop-applications/resubmit-lookup"
+    with (
+        make_client(clock=clock, media_root=str(tmp_path)) as client,
+        make_client(clock=clock) as board,
+    ):
+        login(board, "board@example.com")
+        entry = _submit_application(client, email="artist@example.com")
+        code = entry["application_code"]
+        path = f"/api/workshop-applications/{code}/resubmit"
+        proof = {
+            "email": "artist@example.com",
+            "password": "ArtisanPassword1",
+            "application_code": code,
+        }
+        assert client.post(lookup, json=proof).status_code == 409
+        assert client.patch(path, json={}).status_code == 409
+        reason = "Please replace the certificate"
+        assert (
+            board.post(
+                f"/api/admin/workshop-applications/{entry['id']}/reject", json={"reason": reason}
+            ).status_code
+            == 200
+        )
+        for change in (
+            {"email": "other@example.com"},
+            {"password": "WrongPassword1"},
+            {"application_code": "APP-9999"},
+        ):
+            denied = client.post(lookup, json={**proof, **change})
+            assert denied.status_code in (401, 403)
+            assert reason not in denied.text
+        response = client.post(lookup, json=proof)
+        assert response.status_code == 200 and "no-store" in response.headers["cache-control"]
+        data = response.json()["data"]
+        assert (
+            data["rejection_reason"] == reason
+            and data["application"]["name_en"] == "Heritage Cobalt Workshop"
+        )
+        assert len(data["workshop_media"]) == 2 and data["certificate_media"]
+        assert "password" not in response.text
+        assert client.get("/api/auth/me").status_code == 401
+        assert client.patch(path, json={}).status_code == 403
+        token = {"Authorization": "Bearer " + data["token"]}
+        clock.advance(minutes=16)
+        assert client.patch(path, headers=token, json={}).status_code == 403
+
+
+def test_owner_corrects_and_resubmits_once_for_board_review(
+    make_client: ClientFactory, clean_auth_db: str, tmp_path: Path
+) -> None:
+    from tests.test_admin_workshop_review import _submit_application
+    from tests.test_rfq_buyer_lifecycle import login, seed_user
+
+    seed_user(clean_auth_db, "board@example.com", UserRole.ADMIN)
+    with make_client(media_root=str(tmp_path)) as guest, make_client() as board:
+        login(board, "board@example.com")
+        admin = "/api/admin/workshop-applications"
+        base = "/api/workshop-applications"
+        first = _submit_application(guest, email="apply@example.com")
+        other = _submit_application(guest, email="other@example.com", name_vi="Other workshop")
+        for item in (first, other):
+            assert (
+                board.post(
+                    f"{admin}/{item['id']}/reject", json={"reason": "Replace unclear photo"}
+                ).status_code
+                == 200
+            )
+        code = first["application_code"]
+        proof = {
+            "email": "apply@example.com",
+            "password": "ArtisanPassword1",
+            "application_code": code,
+        }
+        lookup = guest.post(base + "/resubmit-lookup", json=proof)
+        assert lookup.status_code == 200, lookup.text
+        data = lookup.json()["data"]
+        headers = {"Authorization": "Bearer " + data["token"]}
+        path = f"{base}/{code}/resubmit"
+        assert (
+            guest.patch(
+                f"{base}/{other['application_code']}/resubmit", headers=headers, json={}
+            ).status_code
+            == 403
+        )
+        for edit in (
+            {"latitude": 91},
+            {"name_vi": " "},
+            {"email": "someone@example.com"},
+            {"certificate_media_ids": data["application"]["workshop_media_ids"]},
+        ):
+            assert guest.patch(path, headers=headers, json=edit).status_code == 422
+        photo = _upload_public_media(guest, category="certificate")
+        patch = {
+            "name_vi": "Updated pottery",
+            "latitude": 20.97,
+            "longitude": 105.9,
+            "certificate_media_ids": [photo],
+        }
+        result = guest.patch(path, headers=headers, json=patch)
+        assert result.status_code == 200, result.text
+        assert result.json()["data"]["status"] == "pending"
+        assert guest.patch(path, headers=headers, json=patch).status_code == 409
+        assert guest.post("/api/auth/login", json=proof).status_code == 403
+        pending = board.get("/quan-tri/ho-so-cho-duyet?status=pending")
+        assert "Updated pottery" in pending.text and "Replace unclear photo" not in pending.text
+        logs = board.get("/api/admin/audit-logs?action=workshop_application.resubmitted").json()[
+            "data"
+        ]
+        assert len(logs) == 1 and data["token"] not in str(logs)
+        assert board.post(f"{admin}/{first['id']}/approve").status_code == 200
+        assert guest.patch(path, headers=headers, json=patch).status_code == 409
+        assert guest.post(base + "/resubmit-lookup", json=proof).status_code == 409
+        assert guest.post("/api/auth/login", json=proof).status_code == 200
+
+
+def test_resubmit_web_page_is_private_and_discoverable(auth_client: TestClient) -> None:
+    path = "/dang-ky-xuong/cap-nhat"
+    assert f'href="{path}"' in auth_client.get("/dang-ky-xuong").text
+    for lang in ("vi", "en"):
+        auth_client.cookies.set("vcraft_lang", lang)
+        response = auth_client.get(path)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "private, no-store"
+        assert "Cookie" in response.headers["vary"]
+        assert "resubmit-lookup" in response.text
+        assert 'name="application_code"' in response.text
+        assert 'name="confirm_password"' not in response.text

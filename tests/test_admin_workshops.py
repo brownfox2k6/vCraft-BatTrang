@@ -302,10 +302,13 @@ def test_provision_workshop_autogenerates_password_and_never_logs_plaintext(
         engine.dispose()
 
     with make_client() as artisan_client:
-        _login(artisan_client, email="truc-tiep@battrang.vn", password=generated_password)
-        me_resp = artisan_client.get("/api/auth/me")
-        assert me_resp.status_code == 200
-        assert me_resp.json()["data"]["user"]["role"] == "artisan"
+        login = artisan_client.post(
+            "/api/auth/login",
+            json={"email": "truc-tiep@battrang.vn", "password": generated_password},
+        )
+        assert login.status_code == 200
+        assert login.json()["data"]["user"]["role"] == "artisan"
+        assert artisan_client.get("/api/auth/me").status_code == 403
 
 
 def test_provision_workshop_custom_password_validation_duplicates_rbac_and_csrf(
@@ -399,7 +402,9 @@ def test_provision_workshop_custom_password_validation_duplicates_rbac_and_csrf(
 
     with make_client() as artisan_client:
         _login(artisan_client, email="custom@battrang.vn", password="CustomPassword1")
-        assert artisan_client.get("/api/auth/me").status_code == 200
+        assert (
+            artisan_client.get("/api/auth/me").json()["error"]["code"] == "PASSWORD_CHANGE_REQUIRED"
+        )
 
 
 def test_lock_and_unlock_workshop_revokes_all_sessions_immediately_and_records_audit(
@@ -433,7 +438,12 @@ def test_lock_and_unlock_workshop_revokes_all_sessions_immediately_and_records_a
 
         # Artisan logs in across two independent browser sessions.
         _login(artisan_c1, email="tam-hop@battrang.vn", password="ArtisanPassword1")
-        _login(artisan_c2, email="tam-hop@battrang.vn", password="ArtisanPassword1")
+        changed = artisan_c1.post(
+            "/api/auth/change-password",
+            json={"current_password": "ArtisanPassword1", "new_password": "ChangedPassword2"},
+        )
+        assert changed.status_code == 200
+        _login(artisan_c2, email="tam-hop@battrang.vn", password="ChangedPassword2")
         assert artisan_c1.get("/api/auth/me").status_code == 200
         assert artisan_c2.get("/nghe-nhan", follow_redirects=False).status_code == 200
 
@@ -469,7 +479,7 @@ def test_lock_and_unlock_workshop_revokes_all_sessions_immediately_and_records_a
         # Re-login while locked returns 403 ACCOUNT_INACTIVE.
         relogin = artisan_c1.post(
             "/api/auth/login",
-            json={"email": "tam-hop@battrang.vn", "password": "ArtisanPassword1"},
+            json={"email": "tam-hop@battrang.vn", "password": "ChangedPassword2"},
         )
         assert relogin.status_code == 403
         assert relogin.json()["error"]["code"] == "ACCOUNT_INACTIVE"
@@ -500,7 +510,7 @@ def test_lock_and_unlock_workshop_revokes_all_sessions_immediately_and_records_a
         assert unlock_data["workshop"]["locked_at"] is None
         assert unlock_data["counts"] == {"active": 1, "locked": 0, "all": 1}
 
-        _login(artisan_c1, email="tam-hop@battrang.vn", password="ArtisanPassword1")
+        _login(artisan_c1, email="tam-hop@battrang.vn", password="ChangedPassword2")
         assert artisan_c1.get("/nghe-nhan", follow_redirects=False).status_code == 200
 
         engine = create_engine(clean_auth_db)

@@ -66,6 +66,13 @@ class WorkshopApplicationRepository:
         )
         return list(self._session.scalars(stmt).all())
 
+    def lock_by_code(self, code: str) -> WorkshopApplication | None:
+        return self._session.scalar(
+            select(WorkshopApplication)
+            .where(WorkshopApplication.application_code == code)
+            .with_for_update(of=WorkshopApplication)
+        )
+
     def get_by_id_for_update(self, application_id: uuid.UUID) -> WorkshopApplication | None:
         """Fetch an application with a FOR UPDATE row lock (omitting outer-joined relations)."""
         stmt = (

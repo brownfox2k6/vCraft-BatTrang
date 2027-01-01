@@ -77,6 +77,10 @@ def test_alembic_upgrade_downgrade_upgrade_cycle(
     command.upgrade(alembic_cfg, "head")
     assert _current_db_revision(test_database_url) == expected_head
     assert expected_tables.issubset(_table_names(test_database_url))
+    assert "must_change_password" in _column_names(test_database_url, "users")
+    assert {"resubmit_token_hash", "resubmit_expires_at"}.issubset(
+        _column_names(test_database_url, "workshop_applications")
+    )
     assert "csrf_token" in _column_names(test_database_url, "user_sessions")
     assert {
         "owner_user_id",

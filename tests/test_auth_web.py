@@ -249,3 +249,56 @@ def test_web_login_renders_401_and_429_rate_limit_without_echoing_password(
         assert int(blocked.headers["retry-after"]) > 0
         assert "Too many failed sign-in attempts" in blocked.text
         assert "ValidPassword1" not in blocked.text
+
+
+def test_password_page_for_new_artisan_and_buyer(
+    make_client: ClientFactory, clean_auth_db: str
+) -> None:
+    from tests.test_auth_api import provision_temporary_artisan
+
+    path = "/tai-khoan/mat-khau"
+    with make_client() as user, make_client() as board:
+        assert user.get(path, follow_redirects=False).status_code == 303
+        credentials = provision_temporary_artisan(board, clean_auth_db)
+        assert user.post("/api/auth/login", json=credentials).status_code == 200
+        assert f'href="{path}"' in user.get("/").text
+        for lang, hint in (("vi", "mật khẩu tạm"), ("en", "temporary password")):
+            user.cookies.set("vcraft_lang", lang)
+            response = user.get(path)
+            assert response.status_code == 200
+            assert response.headers["cache-control"] == "private, no-store"
+            assert "Cookie" in response.headers["vary"]
+            assert hint in response.text.replace("\xa0", " ")
+            assert response.text.count("data-password-toggle=") == 3
+        assert user.post("/api/auth/logout").status_code == 200
+        assert (
+            user.post(
+                "/api/auth/register",
+                json={
+                    "email": "test@example.com",
+                    "full_name": "An Ha",
+                    "password": "HappyPassword1",
+                },
+            ).status_code
+            == 201
+        )
+        assert "temporary password" not in user.get(path).text.replace("\xa0", " ")
+        for old, new, confirm in (
+            ("WrongPassword1", "ValidPassword2", "ValidPassword2"),
+            ("HappyPassword1", "HappyPassword1", "HappyPassword1"),
+            ("HappyPassword1", "short", "short"),
+            ("HappyPassword1", "ValidPassword2", "OtherPassword3"),
+        ):
+            response = user.post(
+                "/api/auth/change-password",
+                json={"current_password": old, "new_password": new, "confirm_password": confirm},
+            )
+            assert response.status_code == 422
+            assert response.json()["meta"]["field_errors"]
+        assert (
+            user.post(
+                "/api/auth/change-password",
+                json={"current_password": "HappyPassword1", "new_password": "NewBuyerPassword2"},
+            ).status_code
+            == 200
+        )

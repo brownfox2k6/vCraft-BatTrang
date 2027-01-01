@@ -13,6 +13,7 @@ from starlette.types import Message
 
 from app.core.config import Settings
 from app.core.database import create_db_engine, create_session_factory
+from app.core.rate_limit import retry_after
 from app.core.responses import ApiError, ApiResponse
 from app.core.security import Argon2PasswordHasher, generate_csrf_token, verify_csrf_token
 from app.core.templating import STATIC_DIR, create_templates
@@ -34,7 +35,7 @@ from app.routers.api.search import router as search_api_router
 from app.routers.api.workshop_applications import router as workshop_applications_api_router
 from app.routers.api.workshops import router as workshops_api_router
 from app.routers.artisan_rfqs import router as artisan_rfqs_router
-from app.routers.auth_cookies import is_secure_request, set_csrf_cookie
+from app.routers.auth_cookies import get_client_ip, is_secure_request, set_csrf_cookie
 from app.routers.dependencies import build_auth_service, get_request_lang
 from app.routers.guards import ApiGuardError, WebForbiddenError, WebRedirectError
 from app.routers.news import router as news_router
@@ -254,6 +255,17 @@ def create_app(
                     lang=lang,
                 )
 
+        if request.method == "POST":
+            delay = retry_after(path, get_client_ip(request), resolved_clock(), resolved_settings)
+            if delay:
+                limited = _api_error_response(
+                    status_code=429,
+                    code="RATE_LIMIT_EXCEEDED",
+                    message_key="auth.errors.too_many",
+                    lang=lang,
+                )
+                limited.headers["Retry-After"] = str(delay)
+                return limited
         response = await call_next(request)
         if should_set_csrf_cookie or (session_csrf is not None and cookie_csrf != session_csrf):
             existing_cookies = response.headers.getlist("set-cookie")
