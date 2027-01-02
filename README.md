@@ -1,6 +1,6 @@
 # vCraft Bát Tràng
 
-Nền tảng triển lãm số, truy xuất nguồn gốc theo lô (QR), bản đồ số làng nghề và điều phối yêu cầu báo giá (RFQ) nhiều xưởng cho **Làng gốm Bát Tràng** (INT3306 – Phát triển ứng dụng web).
+Web triển lãm số, truy xuất nguồn gốc theo lô (QR), bản đồ làng nghề và điều phối yêu cầu báo giá (RFQ) nhiều xưởng cho **Làng gốm Bát Tràng** (môn INT3306, Phát triển ứng dụng web).
 
 ## 1. Khởi chạy nhanh bằng Docker Compose
 
@@ -56,12 +56,12 @@ Hoặc chạy bằng `.venv` ở máy local:
 .venv/bin/pytest
 ```
 
-## 5. Triển khai Production & Bản Test (`test.<domain>`)
+## 5. Chạy Production & Bản Test (`test.<domain>`)
 
-Hai môi trường dùng chung Caddy reverse proxy (qua mạng Docker ngoài `vcraft_edge`) nhưng tách riêng hoàn toàn CSDL PostgreSQL 19, container app và volume lưu trữ ảnh/tệp:
+Hai môi trường dùng chung Caddy reverse proxy qua mạng Docker `vcraft_edge`. CSDL PostgreSQL 19, container app và volume lưu trữ tách riêng cho từng bên:
 
-- **Production (`{$DOMAIN}`)**: chạy từ `docker-compose.prod.yml`, tự động deploy qua `.github/workflows/deploy.yml` sau khi CI trên `main` pass.
-- **Bản Test (`{$TEST_DOMAIN}`, mặc định `test.<domain>`)**: chạy từ `docker-compose.test.yml` (project `-p vcraft-test`), tự động deploy theo `main` sau khi CI pass qua `.github/workflows/deploy-test.yml`.
+- **Production (`{$DOMAIN}`)**: chạy từ `docker-compose.prod.yml`. Deploy qua `.github/workflows/deploy.yml` sau khi CI trên `main` pass.
+- **Bản Test (`{$TEST_DOMAIN}`, mặc định `test.<domain>`)**: chạy từ `docker-compose.test.yml` (project `-p vcraft-test`), deploy theo `main` qua `.github/workflows/deploy-test.yml`. Mỗi lần deploy đều chạy `alembic upgrade head`, `bootstrap_admin.py` và `python -m app.seed` (idempotent).
 
 Cần làm **1 lần** trước khi dùng bản test:
 
@@ -72,7 +72,15 @@ Cần làm **1 lần** trước khi dùng bản test:
 
 ## 6. Nạp dữ liệu mẫu Bát Tràng (`python -m app.seed`)
 
-Lệnh seed chạy **idempotent** (chạy lặp lại nhiều lần không sinh trùng bản ghi), xử lý ảnh mẫu từ `scripts/seed_assets/` qua Pillow WebP pipeline (`MediaService`), nạp 7 xưởng xác minh (`Xưởng An Gốm`, `Gốm Mộc`, `Nhà Gốm Lam`, ...), 4 hồ sơ chờ duyệt, 24 tác phẩm song ngữ, 9 lô sản xuất (gồm `BT-026` 4 mốc ảnh), 4 đơn RFQ (gồm `RFQ-026` tổng `238.000.000 đ` kèm logo PNG mẫu) và 6 tin làng nghề.
+Lệnh seed chạy **idempotent**, nên gọi lại nhiều lần cũng không sinh bản ghi trùng. Script xử lý ảnh từ `scripts/seed_assets/` qua Pillow WebP pipeline (`MediaService`), rồi nạp dữ liệu song ngữ VI/EN tại **Xã Bát Tràng, Thành phố Hà Nội**:
+
+- **7 xưởng xác minh** (4 xưởng có VietQR, 3 xưởng chỉ COD) và **4 hồ sơ chờ duyệt**.
+- **24 tác phẩm song ngữ**, tồn kho từ `10` đến `40`. Riêng 2 mẫu còn ít hàng (`binh-sen-men-lam-co-dien`: `2`, `am-chen-men-ran-vien-dong`: `3`) và 1 mẫu chỉ nhận báo giá sỉ (`binh-gom-khong-gian-sen-lam`, `sale_enabled=False`).
+- **9 lô sản xuất**, gồm `BT-026` có 4 mốc ảnh truy xuất và 3 lô gắn với RFQ.
+- **5 đơn RFQ** đủ trạng thái: `RFQ-026` (`bidding`, 3 chào giá tối ưu `238.000.000 đ` kèm logo PNG mẫu), `RFQ-027` (`in_production`), `RFQ-028` (`draft`), `RFQ-025` (`delivered`) và `RFQ-029` (`bidding`, có cả chào giá đúng hạn lẫn vượt hạn tính theo ngày hiện tại).
+- **3 đơn bán lẻ mẫu**: `DH-2026-VQ01` (`bank_transfer`, `pending` / `unpaid`), `DH-2026-QR02` (`bank_transfer`, `delivered` / `paid`, gắn lô `BT-026`) và `DH-2026-CD03` (`cod`, `pending` / `unpaid`).
+- **3 lịch tham quan & trải nghiệm**: `TV-2026-AG01` (`pending`), `TV-2026-AG02` (`confirmed`, có vé QR check-in) và `TV-2026-GM03` (`completed`).
+- **6 tin làng nghề**: 4 tin công khai, 2 tin nội bộ (có thông báo bảo trì điện được ghim).
 
 ```bash
 # Local (.venv)
@@ -81,7 +89,7 @@ Lệnh seed chạy **idempotent** (chạy lặp lại nhiều lần không sinh 
 # Docker dev
 docker compose exec -T server python -m app.seed
 
-# VPS bản test
+# VPS bản test (chạy tay khi cần, deploy-test.yml đã chạy sẵn mỗi lần deploy)
 docker compose -p vcraft-test -f docker-compose.test.yml exec -T server-test python -m app.seed
 ```
 
@@ -89,13 +97,24 @@ docker compose -p vcraft-test -f docker-compose.test.yml exec -T server-test pyt
 
 | Vai trò | Email | Mật khẩu | Ghi chú |
 | --- | --- | --- | --- |
-| Ban Quản lý (`Admin`) | `admin@vcraft.vn` | `AdminPass2026!` | Duyệt hồ sơ, điều phối RFQ, đăng tin |
-| Khách mua (`Buyer`) | `buyer@vcraft.vn` | `BuyerPass2026!` | Nguyễn Mai Anh — chủ đơn `RFQ-026`, `RFQ-028` |
-| Khách mua (`Buyer`) | `corp.buyer@vcraft.vn` | `BuyerPass2026!` | Trần Quốc Bảo — chủ đơn `RFQ-027`, `RFQ-025` |
-| Nghệ nhân (`Artisan`) | `angom@vcraft.vn` | `ArtisanPass2026!` | Chủ **Xưởng An Gốm** (`BT-026`) |
-| Nghệ nhân (`Artisan`) | `gommoc@vcraft.vn` | `ArtisanPass2026!` | Chủ **Gốm Mộc** |
-| Nghệ nhân (`Artisan`) | `nhagomlam@vcraft.vn` | `ArtisanPass2026!` | Chủ **Nhà Gốm Lam** |
-| Nghệ nhân (`Artisan`) | `menran@vcraft.vn` | `ArtisanPass2026!` | Chủ **Xưởng Men Rạn Cổ** |
-| Nghệ nhân (`Artisan`) | `thanhngoc@vcraft.vn` | `ArtisanPass2026!` | Chủ **Gốm Thanh Ngọc** |
-| Nghệ nhân (`Artisan`) | `hoanggiang@vcraft.vn` | `ArtisanPass2026!` | Chủ **Lò Gốm Hoàng Giang** |
-| Nghệ nhân (`Artisan`) | `minhkhai@vcraft.vn` | `ArtisanPass2026!` | Chủ **Gốm Sứ Minh Khải** |
+| Ban Quản lý (`Admin`) | `admin@vcraft.vn` | `AdminPass2026!` | Duyệt hồ sơ, điều phối RFQ, đơn bán lẻ, audit log |
+| Khách mua (`Buyer`) | `buyer@vcraft.vn` | `BuyerPass2026!` | Nguyễn Mai Anh: chủ `RFQ-026`/`028`/`029`, `DH-2026-VQ01`/`QR02`/`CD03`, `TV-2026-AG01`/`AG02` |
+| Khách mua (`Buyer`) | `corp.buyer@vcraft.vn` | `BuyerPass2026!` | Trần Quốc Bảo: chủ `RFQ-027`/`025`, `TV-2026-GM03` |
+| Nghệ nhân (`Artisan`) | `angom@vcraft.vn` | `ArtisanPass2026!` | Chủ **Xưởng An Gốm** (`BT-026`, VietQR) |
+| Nghệ nhân (`Artisan`) | `gommoc@vcraft.vn` | `ArtisanPass2026!` | Chủ **Gốm Mộc** (VietQR, `TV-2026-GM03`) |
+| Nghệ nhân (`Artisan`) | `nhagomlam@vcraft.vn` | `ArtisanPass2026!` | Chủ **Nhà Gốm Lam** (VietQR) |
+| Nghệ nhân (`Artisan`) | `thanhngoc@vcraft.vn` | `ArtisanPass2026!` | Chủ **Gốm Thanh Ngọc** (VietQR) |
+| Nghệ nhân (`Artisan`) | `menran@vcraft.vn` | `ArtisanPass2026!` | Chủ **Xưởng Men Rạn Cổ** (chỉ COD) |
+| Nghệ nhân (`Artisan`) | `hoanggiang@vcraft.vn` | `ArtisanPass2026!` | Chủ **Lò Gốm Hoàng Giang** (chỉ COD) |
+| Nghệ nhân (`Artisan`) | `minhkhai@vcraft.vn` | `ArtisanPass2026!` | Chủ **Gốm Sứ Minh Khải** (chỉ COD) |
+
+### Tài khoản ngân hàng VietQR mẫu
+
+| Xưởng | Ngân hàng (BIN) | Số tài khoản mẫu | Chủ tài khoản |
+| --- | --- | --- | --- |
+| **Xưởng An Gốm** | Vietcombank (`970436`) | `0011002026001` | `NGUYEN VAN AN` |
+| **Gốm Mộc** | MBBank (`970422`) | `0912345002` | `TRAN MINH MOC` |
+| **Nhà Gốm Lam** | BIDV (`970418`) | `12010002026003` | `PHAM THU HA` |
+| **Gốm Thanh Ngọc** | Techcombank (`970407`) | `19032026005005` | `VU BICH NGOC` |
+
+Các số tài khoản trên chỉ dùng cho dev/test, không phát sinh giao dịch thật. Muốn đổi sang tài khoản thật thì cập nhật tại `/nghe-nhan/ho-so`. Ba xưởng còn lại (`Xưởng Men Rạn Cổ`, `Lò Gốm Hoàng Giang`, `Gốm Sứ Minh Khải`) chưa gắn tài khoản nên chỉ nhận COD.

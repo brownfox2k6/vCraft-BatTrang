@@ -52,7 +52,7 @@ jobs:
           chmod 600 ~/.ssh/id_deploy
           ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts
 
-      - name: Pull ref, build, migrate, bootstrap admin, and restart test stack
+      - name: Pull ref, build, migrate, bootstrap admin, seed demo data, and restart test stack
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
@@ -95,6 +95,7 @@ jobs:
           docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml up -d db-test </dev/null
           docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml run --rm -T server-test alembic upgrade head </dev/null
           docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml run --rm -T server-test python scripts/bootstrap_admin.py </dev/null
+          docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml run --rm -T server-test python -m app.seed </dev/null
           docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml up -d --remove-orphans </dev/null
           docker compose -p vcraft-test --env-file "$ENV_FILE" -f docker-compose.test.yml ps --status running --services | grep -qx server-test
           docker image prune -f </dev/null
