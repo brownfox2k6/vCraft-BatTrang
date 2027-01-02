@@ -1,6 +1,8 @@
 """Integration tests for idempotent bilingual Bát Tràng demo seeding (#33)."""
 
 import json
+import re
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,13 @@ from app.models.batch import BatchMilestone, BatchProduct, ProductionBatch
 from app.models.community import CommunityPost, CommunityPostVisibility
 from app.models.media import MediaAsset
 from app.models.product import Category, GlazeType, Product, ProductMedia
+from app.models.retail_order import (
+    RetailOrder,
+    RetailOrderItem,
+    RetailOrderStatus,
+    RetailPaymentMethod,
+    RetailPaymentStatus,
+)
 from app.models.rfq import (
     Rfq,
     RfqActivityLog,
@@ -22,6 +31,7 @@ from app.models.rfq import (
     RfqStatus,
     RfqTarget,
 )
+from app.models.visit_booking import VisitBooking
 from app.models.workshop import (
     Workshop,
     WorkshopApplication,
@@ -29,7 +39,12 @@ from app.models.workshop import (
     WorkshopMedia,
 )
 from app.services.rfq_attachment import validate_logo
+from app.services.rfq_comparison import DeliveryWindow
 from app.services.rfq_optimizer import BidInput, optimize_rfq_allocations
+from app.services.vietqr_service import (
+    SUPPORTED_BANK_BINS,
+    is_valid_bank_account_number,
+)
 from tests.conftest import ClientFactory
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -79,6 +94,9 @@ def _table_counts(db: Session) -> dict[str, int]:
         ("rfq_bids", RfqBid),
         ("rfq_allocations", RfqAllocation),
         ("rfq_activity_logs", RfqActivityLog),
+        ("retail_orders", RetailOrder),
+        ("retail_order_items", RetailOrderItem),
+        ("workshop_visit_bookings", VisitBooking),
         ("community_posts", CommunityPost),
         ("media_assets", MediaAsset),
     )
@@ -96,13 +114,13 @@ def _make_seed_settings(db_url: str, tmp_path: Path) -> Settings:
 
 
 def test_seed_demo_data_is_idempotent_and_satisfies_domain_invariants(
-    migrated_test_db: str,
+    clean_auth_db: str,
     tmp_path: Path,
 ) -> None:
     from app.seed import seed_demo_data
 
-    settings = _make_seed_settings(migrated_test_db, tmp_path)
-    engine = create_engine(migrated_test_db)
+    settings = _make_seed_settings(clean_auth_db, tmp_path)
+    engine = create_engine(clean_auth_db)
     try:
         with Session(engine) as db:
             first_summary = seed_demo_data(db, settings)
@@ -113,7 +131,9 @@ def test_seed_demo_data_is_idempotent_and_satisfies_domain_invariants(
             counts_second = _table_counts(db)
 
             assert counts_second == counts_first
-            assert second_summary.workshops == first_summary.workshops
+            assert second_summary == first_summary
+            assert first_summary.retail_orders == 3
+            assert first_summary.visit_bookings == 3
 
             # Accounts across all 3 roles
             admin_users = db.scalars(select(User).where(User.role == UserRole.ADMIN.value)).all()
@@ -134,6 +154,19 @@ def test_seed_demo_data_is_idempotent_and_satisfies_domain_invariants(
             assert len(workshops) == 7
             workshop_names = {ws.name_vi for ws in workshops}
             assert {"Xưởng An Gốm", "Gốm Mộc", "Nhà Gốm Lam"}.issubset(workshop_names)
+
+            vietqr_workshops = [ws for ws in workshops if ws.supports_vietqr]
+            cod_only_workshops = [ws for ws in workshops if not ws.supports_vietqr]
+            assert len(vietqr_workshops) >= 3
+            assert len(cod_only_workshops) >= 1
+            vietqr_slugs = {ws.slug for ws in vietqr_workshops}
+            assert {"xuong-an-gom", "gom-moc", "nha-gom-lam"}.issubset(vietqr_slugs)
+            for ws in vietqr_workshops:
+                assert ws.bank_bin in SUPPORTED_BANK_BINS
+                assert ws.bank_account_number is not None
+                assert is_valid_bank_account_number(ws.bank_account_number)
+                assert ws.bank_account_holder is not None
+                assert ws.bank_account_holder == ws.bank_account_holder.upper()
 
             ring = _load_battrang_outer_ring()
             for ws in workshops:
@@ -169,6 +202,22 @@ def test_seed_demo_data_is_idempotent_and_satisfies_domain_invariants(
                 GlazeType.GOM_MOC.value,
                 GlazeType.MEN_NAU.value,
             }.issubset(glazes)
+            assert all(p.stock_quantity >= 0 for p in products)
+            rfq_only_products = [p for p in products if not p.sale_enabled]
+            low_stock_products = [
+                p for p in products if p.sale_enabled and 1 <= p.stock_quantity <= 5
+            ]
+            normal_stock_products = [
+                p for p in products if p.sale_enabled and 10 <= p.stock_quantity <= 40
+            ]
+            assert len(rfq_only_products) >= 1
+            assert any(p.slug == "binh-gom-khong-gian-sen-lam" for p in rfq_only_products)
+            assert len(low_stock_products) >= 1
+            assert any(
+                p.slug == "binh-sen-men-lam-co-dien" and p.stock_quantity == 2
+                for p in low_stock_products
+            )
+            assert len(normal_stock_products) >= 18
 
             # Production batches including iconic BT-026 with 4 milestones
             batches = db.scalars(select(ProductionBatch)).all()
@@ -197,9 +246,9 @@ def test_seed_demo_data_is_idempotent_and_satisfies_domain_invariants(
                     with Image.open(file_path) as img:
                         assert img.format == "WEBP"
 
-            # RFQs spanning bidding (RFQ-026), in_production (RFQ-027), draft, delivered
+            # RFQs spanning bidding (RFQ-026, RFQ-029), in_production (RFQ-027), draft, delivered
             rfqs = db.scalars(select(Rfq)).all()
-            assert len(rfqs) == 4
+            assert len(rfqs) == 5
             statuses = {r.status for r in rfqs}
             assert {
                 RfqStatus.BIDDING.value,
@@ -207,6 +256,55 @@ def test_seed_demo_data_is_idempotent_and_satisfies_domain_invariants(
                 RfqStatus.DRAFT.value,
                 RfqStatus.DELIVERED.value,
             }.issubset(statuses)
+
+            rfq029 = db.scalar(select(Rfq).where(Rfq.rfq_code == "RFQ-029"))
+            assert rfq029 is not None
+            assert rfq029.status == RfqStatus.BIDDING.value
+            bids_029 = db.scalars(select(RfqBid).where(RfqBid.rfq_id == rfq029.id)).all()
+            assert len(bids_029) >= 2
+            window_029 = DeliveryWindow.for_order(rfq029.deadline, rfq029.status, datetime.now(UTC))
+            assert any(window_029.days_late(b.lead_time_days) > 0 for b in bids_029)
+            assert any(window_029.days_late(b.lead_time_days) == 0 for b in bids_029)
+
+            # Retail orders (VietQR pending, paid+delivered linked to BT-026, COD pending)
+            retail_orders = db.scalars(select(RetailOrder)).all()
+            assert len(retail_orders) == 3
+            orders_by_code = {o.order_code: o for o in retail_orders}
+            order_vietqr = orders_by_code["DH-2026-VQ01"]
+            assert order_vietqr.payment_method == RetailPaymentMethod.BANK_TRANSFER.value
+            assert order_vietqr.status == RetailOrderStatus.PENDING.value
+            assert order_vietqr.payment_status == RetailPaymentStatus.UNPAID.value
+            vietqr_ws = db.get(Workshop, order_vietqr.workshop_id)
+            assert vietqr_ws is not None and vietqr_ws.supports_vietqr is True
+
+            order_delivered_qr = orders_by_code["DH-2026-QR02"]
+            assert order_delivered_qr.payment_method == RetailPaymentMethod.BANK_TRANSFER.value
+            assert order_delivered_qr.status == RetailOrderStatus.DELIVERED.value
+            assert order_delivered_qr.payment_status == RetailPaymentStatus.PAID.value
+            assert order_delivered_qr.payment_reference is not None
+            assert order_delivered_qr.paid_at is not None
+            qr_items = db.scalars(
+                select(RetailOrderItem).where(RetailOrderItem.order_id == order_delivered_qr.id)
+            ).all()
+            assert any(item.batch_id == bt026.id for item in qr_items)
+
+            order_cod = orders_by_code["DH-2026-CD03"]
+            assert order_cod.payment_method == RetailPaymentMethod.COD.value
+            assert order_cod.status == RetailOrderStatus.PENDING.value
+            assert order_cod.payment_status == RetailPaymentStatus.UNPAID.value
+
+            # Visit bookings (pending, confirmed, completed)
+            bookings = db.scalars(select(VisitBooking)).all()
+            assert len(bookings) == 3
+            bookings_by_code = {b.booking_code: b for b in bookings}
+            an_gom_ws = next(ws for ws in workshops if ws.slug == "xuong-an-gom")
+            gom_moc_ws = next(ws for ws in workshops if ws.slug == "gom-moc")
+            assert bookings_by_code["TV-2026-AG01"].status == "pending"
+            assert bookings_by_code["TV-2026-AG01"].workshop_id == an_gom_ws.id
+            assert bookings_by_code["TV-2026-AG02"].status == "confirmed"
+            assert bookings_by_code["TV-2026-AG02"].workshop_id == an_gom_ws.id
+            assert bookings_by_code["TV-2026-GM03"].status == "completed"
+            assert bookings_by_code["TV-2026-GM03"].workshop_id == gom_moc_ws.id
 
             rfq026 = db.scalar(select(Rfq).where(Rfq.rfq_code == "RFQ-026"))
             assert rfq026 is not None
@@ -264,6 +362,9 @@ def test_seed_demo_data_is_idempotent_and_satisfies_domain_invariants(
                 *(p.description_vi for p in products),
                 *(post.content_vi for post in posts),
                 *(r.description_vi for r in rfqs),
+                *(o.shipping_address for o in retail_orders),
+                *(b.notes or "" for b in bookings),
+                *(b.artisan_note or "" for b in bookings),
             ]
             for text in all_texts:
                 assert "Gia Lâm" not in text
@@ -273,14 +374,14 @@ def test_seed_demo_data_is_idempotent_and_satisfies_domain_invariants(
 
 
 def test_seeded_core_pages_render_http_200_bilingual(
-    migrated_test_db: str,
+    clean_auth_db: str,
     make_client: ClientFactory,
     tmp_path: Path,
 ) -> None:
     from app.seed import seed_demo_data
 
-    settings = _make_seed_settings(migrated_test_db, tmp_path)
-    engine = create_engine(migrated_test_db)
+    settings = _make_seed_settings(clean_auth_db, tmp_path)
+    engine = create_engine(clean_auth_db)
     try:
         with Session(engine) as db:
             seed_demo_data(db, settings)
@@ -295,12 +396,18 @@ def test_seeded_core_pages_render_http_200_bilingual(
             "/kham-pha",
             "/san-pham/bo-coc-men-lam-an-gom",
             "/ban-do",
+            "/truy-xuat",
             "/lo-gom/BT-026",
             "/api/batches/BT-026/qr",
+            "/dat-lich/TV-2026-AG02",
             "/tin-lang-nghe",
         ):
             resp = client.get(path)
             assert resp.status_code == 200, f"GET {path} returned {resp.status_code}"
+
+        booking_qr = client.get("/api/bookings/TV-2026-AG02/qr")
+        assert booking_qr.status_code == 200
+        assert booking_qr.headers["content-type"].startswith("image/png")
 
         # Authenticated role smoke checks
         login_admin = client.post(
@@ -308,7 +415,14 @@ def test_seeded_core_pages_render_http_200_bilingual(
             json={"email": "admin@vcraft.vn", "password": "AdminPass2026!"},
         )
         assert login_admin.status_code == 200
-        assert client.get("/quan-tri").status_code == 200
+        for path in (
+            "/quan-tri",
+            "/quan-tri/don-hang",
+            "/quan-tri/dieu-phoi",
+            "/quan-tri/nhat-ky",
+            "/don-hang/DH-2026-VQ01",
+        ):
+            assert client.get(path).status_code == 200, f"Admin GET {path} failed"
         assert client.post("/api/auth/logout").status_code == 200
 
         login_artisan = client.post(
@@ -316,7 +430,13 @@ def test_seeded_core_pages_render_http_200_bilingual(
             json={"email": "angom@vcraft.vn", "password": "ArtisanPass2026!"},
         )
         assert login_artisan.status_code == 200
-        assert client.get("/nghe-nhan").status_code == 200
+        for path in (
+            "/nghe-nhan",
+            "/nghe-nhan/don-hang",
+            "/nghe-nhan/lich-tham-quan",
+            "/don-hang/DH-2026-CD03",
+        ):
+            assert client.get(path).status_code == 200, f"Artisan GET {path} failed"
         assert client.post("/api/auth/logout").status_code == 200
 
         login_buyer = client.post(
@@ -324,6 +444,28 @@ def test_seeded_core_pages_render_http_200_bilingual(
             json={"email": "buyer@vcraft.vn", "password": "BuyerPass2026!"},
         )
         assert login_buyer.status_code == 200
+        assert client.get("/don-hang").status_code == 200
+        assert client.get("/don-hang/DH-2026-VQ01").status_code == 200
+        vietqr_resp = client.get("/api/orders/DH-2026-VQ01/vietqr")
+        assert vietqr_resp.status_code == 200
+        assert vietqr_resp.headers["content-type"].startswith("image/png")
+        delivered_resp = client.get("/don-hang/DH-2026-QR02")
+        assert delivered_resp.status_code == 200
+        assert "BT-026" in delivered_resp.text
+
         rfq_resp = client.get("/yeu-cau-bao-gia/RFQ-026")
         assert rfq_resp.status_code == 200
         assert "238.000.000" in rfq_resp.text
+
+        rfq_late_resp = client.get("/yeu-cau-bao-gia/RFQ-029")
+        assert rfq_late_resp.status_code == 200
+        assert re.search(r"Vượt\s+hạn", rfq_late_resp.text) is not None
+
+        # Bilingual EN smoke check on new public routes
+        assert client.post("/lang", data={"lang": "en"}, follow_redirects=False).status_code in (
+            302,
+            303,
+        )
+        for path in ("/truy-xuat", "/dat-lich/TV-2026-AG02"):
+            en_resp = client.get(path)
+            assert en_resp.status_code == 200, f"EN GET {path} returned {en_resp.status_code}"

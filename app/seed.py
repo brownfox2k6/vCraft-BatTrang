@@ -10,7 +10,7 @@ from __future__ import annotations
 import shutil
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import create_db_engine, create_session_factory
 from app.core.security import Argon2PasswordHasher
+from app.i18n.formatting import VIETNAM_TZ
 from app.models.auth import User, UserRole
 from app.models.batch import (
     BatchMilestone,
@@ -41,6 +42,13 @@ from app.models.product import (
     Product,
     ProductMedia,
 )
+from app.models.retail_order import (
+    RetailOrder,
+    RetailOrderItem,
+    RetailOrderStatus,
+    RetailPaymentMethod,
+    RetailPaymentStatus,
+)
 from app.models.rfq import (
     Rfq,
     RfqActivityLog,
@@ -49,6 +57,7 @@ from app.models.rfq import (
     RfqStatus,
     RfqTarget,
 )
+from app.models.visit_booking import VisitBooking
 from app.models.workshop import (
     Workshop,
     WorkshopApplication,
@@ -78,6 +87,8 @@ class SeedSummary:
     products: int
     batches: int
     rfqs: int
+    retail_orders: int
+    visit_bookings: int
     community_posts: int
     media_assets: int
 
@@ -105,6 +116,9 @@ class _WorkshopSpec:
     longitude: str
     cover_asset: str
     gallery_assets: tuple[str, ...]
+    bank_bin: str | None = None
+    bank_account_number: str | None = None
+    bank_account_holder: str | None = None
 
 
 @dataclass(frozen=True)
@@ -143,6 +157,8 @@ class _ProductSpec:
     dimensions: str
     asset_name: str
     is_featured: bool
+    stock_quantity: int = 20
+    sale_enabled: bool = True
 
 
 @dataclass(frozen=True)
@@ -188,6 +204,41 @@ class _PostSpec:
     published_at: datetime
 
 
+@dataclass(frozen=True)
+class _OrderLineSpec:
+    product: Product
+    quantity: int
+    batch_id: uuid.UUID | None = None
+
+
+@dataclass(frozen=True)
+class _RetailOrderSpec:
+    order_code: str
+    payment_method: str
+    status: str
+    payment_status: str
+    payment_reference: str | None
+    paid_at: datetime | None
+    shipping_fee_vnd: int
+    expected_total_vnd: int
+    buyer_note: str
+    lines: tuple[_OrderLineSpec, ...]
+
+
+@dataclass(frozen=True)
+class _VisitBookingSpec:
+    booking_code: str
+    workshop: Workshop
+    buyer_user: User
+    visitor_phone: str
+    visit_date: date
+    time_slot: str
+    guest_count: int
+    notes: str
+    status: str
+    artisan_note: str | None = None
+
+
 _WORKSHOPS: tuple[_WorkshopSpec, ...] = (
     _WorkshopSpec(
         email="angom@vcraft.vn",
@@ -223,6 +274,9 @@ _WORKSHOPS: tuple[_WorkshopSpec, ...] = (
         longitude="105.912850",
         cover_asset="workshop_angom.webp",
         gallery_assets=("milestone_wheel_shaping.webp", "milestone_cobalt_glazing.webp"),
+        bank_bin="970436",
+        bank_account_number="0011002026001",
+        bank_account_holder="NGUYEN VAN AN",
     ),
     _WorkshopSpec(
         email="gommoc@vcraft.vn",
@@ -253,6 +307,9 @@ _WORKSHOPS: tuple[_WorkshopSpec, ...] = (
         longitude="105.913680",
         cover_asset="workshop_gommoc.webp",
         gallery_assets=("milestone_clay_prep.webp",),
+        bank_bin="970422",
+        bank_account_number="0912345002",
+        bank_account_holder="TRAN MINH MOC",
     ),
     _WorkshopSpec(
         email="nhagomlam@vcraft.vn",
@@ -283,6 +340,9 @@ _WORKSHOPS: tuple[_WorkshopSpec, ...] = (
         longitude="105.915420",
         cover_asset="workshop_nhagomlam.webp",
         gallery_assets=("milestone_cobalt_glazing.webp",),
+        bank_bin="970418",
+        bank_account_number="12010002026003",
+        bank_account_holder="PHAM THU HA",
     ),
     _WorkshopSpec(
         email="menran@vcraft.vn",
@@ -345,6 +405,9 @@ _WORKSHOPS: tuple[_WorkshopSpec, ...] = (
         longitude="105.915850",
         cover_asset="workshop_thanhngoc.webp",
         gallery_assets=("milestone_wheel_shaping.webp",),
+        bank_bin="970407",
+        bank_account_number="19032026005005",
+        bank_account_holder="VU BICH NGOC",
     ),
     _WorkshopSpec(
         email="hoanggiang@vcraft.vn",
@@ -512,6 +575,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 10 cm · 320 ml",
         "product_coc_menlam.webp",
         True,
+        36,
     ),
     _ProductSpec(
         "xuong-an-gom",
@@ -526,6 +590,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Dung tích ấm 450 ml",
         "product_amchen_menlam.webp",
         True,
+        18,
     ),
     _ProductSpec(
         "xuong-an-gom",
@@ -543,6 +608,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 36 cm · Đường kính 18 cm",
         "product_binhhoa_menlam.webp",
         True,
+        2,
     ),
     _ProductSpec(
         "xuong-an-gom",
@@ -560,6 +626,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Bộ 10 món tiêu chuẩn",
         "product_batdia_menlam.webp",
         False,
+        14,
     ),
     # --- Gốm Mộc ---
     _ProductSpec(
@@ -575,6 +642,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 9 cm · 280 ml",
         "product_coc_gommoc.webp",
         True,
+        40,
     ),
     _ProductSpec(
         "gom-moc",
@@ -589,6 +657,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 8.5 cm · 250 ml",
         "product_coc_gommoc.webp",
         False,
+        24,
     ),
     _ProductSpec(
         "gom-moc",
@@ -603,6 +672,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Dung tích ấm 380 ml",
         "product_amchen_menran.webp",
         False,
+        16,
     ),
     _ProductSpec(
         "gom-moc",
@@ -617,6 +687,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 24 cm · Đường kính 13 cm",
         "product_binhhoa_menngoc.webp",
         False,
+        22,
     ),
     # --- Nhà Gốm Lam ---
     _ProductSpec(
@@ -632,6 +703,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 9.5 cm · 330 ml",
         "product_coc_menlam.webp",
         True,
+        38,
     ),
     _ProductSpec(
         "nha-gom-lam",
@@ -646,6 +718,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Dung tích ấm 500 ml",
         "product_amchen_menlam.webp",
         False,
+        12,
     ),
     _ProductSpec(
         "nha-gom-lam",
@@ -660,6 +733,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Đường kính 22 cm",
         "product_batdia_menlam.webp",
         False,
+        32,
     ),
     _ProductSpec(
         "nha-gom-lam",
@@ -674,6 +748,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 26 cm · Đường kính 17 cm",
         "product_binhhoa_menlam.webp",
         False,
+        15,
     ),
     # --- Xưởng Men Rạn Cổ ---
     _ProductSpec(
@@ -689,6 +764,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 28 cm · Đường kính 20 cm",
         "product_dotho_menran.webp",
         True,
+        10,
     ),
     _ProductSpec(
         "men-ran-co-gia-truyen",
@@ -703,6 +779,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Dung tích ấm 420 ml",
         "product_amchen_menran.webp",
         True,
+        3,
     ),
     _ProductSpec(
         "men-ran-co-gia-truyen",
@@ -717,6 +794,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 24 cm · Đường kính 14 cm",
         "product_dotho_menran.webp",
         False,
+        12,
     ),
     _ProductSpec(
         "men-ran-co-gia-truyen",
@@ -731,6 +809,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 35 cm · Đường kính 21 cm",
         "product_binhhoa_menlam.webp",
         False,
+        11,
     ),
     # --- Gốm Thanh Ngọc ---
     _ProductSpec(
@@ -746,6 +825,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 30 cm · Đường kính 15 cm",
         "product_binhhoa_menngoc.webp",
         True,
+        19,
     ),
     _ProductSpec(
         "gom-thanh-ngoc",
@@ -760,6 +840,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Dung tích ấm 400 ml",
         "product_amchen_menlam.webp",
         False,
+        21,
     ),
     _ProductSpec(
         "gom-thanh-ngoc",
@@ -774,6 +855,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Bộ 12 món gia đình",
         "product_batdia_menlam.webp",
         False,
+        13,
     ),
     # --- Lò Gốm Hoàng Giang ---
     _ProductSpec(
@@ -789,6 +871,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Đường kính 20 cm",
         "product_dotho_menran.webp",
         False,
+        17,
     ),
     _ProductSpec(
         "lo-gom-hoang-giang",
@@ -803,6 +886,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Cao 9.5 cm · 300 ml",
         "product_coc_gommoc.webp",
         False,
+        28,
     ),
     _ProductSpec(
         "lo-gom-hoang-giang",
@@ -817,6 +901,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Dung tích ấm 450 ml",
         "product_amchen_menran.webp",
         False,
+        15,
     ),
     # --- Gốm Sứ Minh Khải ---
     _ProductSpec(
@@ -832,6 +917,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Bộ 18 món cao cấp",
         "product_batdia_menlam.webp",
         False,
+        12,
     ),
     _ProductSpec(
         "gom-su-minh-khai",
@@ -845,6 +931,8 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         2_200_000,
         "Cao 45 cm · Đường kính 24 cm",
         "product_binhhoa_menlam.webp",
+        False,
+        0,
         False,
     ),
 )
@@ -1277,15 +1365,16 @@ def _get_or_create_media_asset(
     if cached is not None and (media_root / cached.large_path).is_file():
         return cached
 
-    existing = db.scalar(
+    existing_rows = db.scalars(
         select(MediaAsset).where(
             MediaAsset.category == category.value,
             MediaAsset.original_filename == filename,
         )
-    )
-    if existing is not None and (media_root / existing.large_path).is_file():
-        cache[key] = existing
-        return existing
+    ).all()
+    for existing in existing_rows:
+        if (media_root / existing.large_path).is_file():
+            cache[key] = existing
+            return existing
 
     src_path = SEED_ASSETS_DIR / filename
     if not src_path.is_file():
@@ -1536,6 +1625,7 @@ def _seed_rfqs(
     workshops_by_slug: dict[str, Workshop],
     categories: dict[str, Category],
     products_by_slug: dict[str, Product],
+    today: date,
 ) -> None:
     an_gom = workshops_by_slug["xuong-an-gom"]
     gom_moc = workshops_by_slug["gom-moc"]
@@ -1888,6 +1978,243 @@ def _seed_rfqs(
         message_en="Delivered 100/100 cobalt tea sets and completed final acceptance.",
     )
 
+    # 5. RFQ-029 — Secondary bidding RFQ demonstrating overdue lead-time warning badge
+    hoang_giang = workshops_by_slug["lo-gom-hoang-giang"]
+    vase_cat = categories["binh-hoa"]
+    celadon_vase = products_by_slug["binh-hoa-men-ngoc-cham-sen"]
+    rfq029 = db.scalar(select(Rfq).where(Rfq.rfq_code == "RFQ-029"))
+    if rfq029 is None:
+        rfq029 = Rfq(
+            id=uuid.uuid4(),
+            rfq_code="RFQ-029",
+            buyer_user_id=buyer_main.id,
+            category_id=vase_cat.id,
+            source_product_id=celadon_vase.id,
+            title_vi="Bình hoa men ngọc trưng bày triển lãm quý 1",
+            title_en="Celadon Display Vases for Q1 Exhibition",
+            description_vi=(
+                "Cần 300 bình hoa men ngọc chạm sen phục vụ không gian trưng bày văn hóa tại "
+                "Thành phố Hà Nội, ưu tiên xưởng đảm bảo tiến độ bàn giao."
+            ),
+            description_en=(
+                "Requesting 300 hand-carved celadon lotus vases for a cultural exhibition in "
+                "Hanoi, prioritizing studios that meet the delivery deadline."
+            ),
+            quantity=300,
+            glaze_requirement="Men ngọc",
+            custom_logo_required=False,
+            deadline=today + timedelta(days=14),
+            status=RfqStatus.BIDDING.value,
+        )
+        db.add(rfq029)
+        db.flush()
+
+    _ensure_rfq_target(db, rfq_id=rfq029.id, workshop_id=thanh_ngoc.id)
+    _ensure_rfq_target(db, rfq_id=rfq029.id, workshop_id=hoang_giang.id)
+    _ensure_rfq_target(db, rfq_id=rfq029.id, workshop_id=an_gom.id)
+    _ensure_rfq_bid(
+        db,
+        rfq_id=rfq029.id,
+        workshop_id=thanh_ngoc.id,
+        unit_price_vnd=920_000,
+        max_quantity=200,
+        lead_time_days=10,
+        notes_vi="Sẵn phôi đất, cam kết bàn giao đúng hạn trước ngày khai mạc.",
+        notes_en="Bisque stock ready; guaranteed on-time delivery before opening day.",
+        status="active",
+    )
+    _ensure_rfq_bid(
+        db,
+        rfq_id=rfq029.id,
+        workshop_id=hoang_giang.id,
+        unit_price_vnd=860_000,
+        max_quantity=200,
+        lead_time_days=22,
+        notes_vi="Giá ưu đãi nhưng cần thêm thời gian chờ mẻ lò gạch kế tiếp.",
+        notes_en="Discounted price but requires extra time for the next brick-kiln firing.",
+        status="active",
+    )
+
+
+def _seed_retail_orders(
+    db: Session,
+    *,
+    buyer_main: User,
+    workshops_by_slug: dict[str, Workshop],
+    products_by_slug: dict[str, Product],
+) -> None:
+    an_gom = workshops_by_slug["xuong-an-gom"]
+    bt026 = db.scalar(select(ProductionBatch).where(ProductionBatch.batch_code == "BT-026"))
+    mug_pair = products_by_slug["bo-coc-men-lam-an-gom"]
+    tea_set = products_by_slug["am-chen-sen-men-lam-an-gom"]
+    tableware = products_by_slug["bo-bat-dia-cuc-lam-an-gom"]
+
+    order_specs: tuple[_RetailOrderSpec, ...] = (
+        _RetailOrderSpec(
+            order_code="DH-2026-VQ01",
+            payment_method=RetailPaymentMethod.BANK_TRANSFER.value,
+            status=RetailOrderStatus.PENDING.value,
+            payment_status=RetailPaymentStatus.UNPAID.value,
+            payment_reference=None,
+            paid_at=None,
+            shipping_fee_vnd=30_000,
+            expected_total_vnd=510_000,
+            buyer_note="Giao giờ hành chính, gọi trước khi đến.",
+            lines=(_OrderLineSpec(product=mug_pair, quantity=2),),
+        ),
+        _RetailOrderSpec(
+            order_code="DH-2026-QR02",
+            payment_method=RetailPaymentMethod.BANK_TRANSFER.value,
+            status=RetailOrderStatus.DELIVERED.value,
+            payment_status=RetailPaymentStatus.PAID.value,
+            payment_reference="VCB202612150002",
+            paid_at=datetime(2026, 12, 15, 9, 30, tzinfo=UTC),
+            shipping_fee_vnd=0,
+            expected_total_vnd=1_360_000,
+            buyer_note="Đóng gói quà biếu kèm tem QR truy xuất lô.",
+            lines=(
+                _OrderLineSpec(
+                    product=tea_set,
+                    quantity=2,
+                    batch_id=bt026.id if bt026 is not None else None,
+                ),
+            ),
+        ),
+        _RetailOrderSpec(
+            order_code="DH-2026-CD03",
+            payment_method=RetailPaymentMethod.COD.value,
+            status=RetailOrderStatus.PENDING.value,
+            payment_status=RetailPaymentStatus.UNPAID.value,
+            payment_reference=None,
+            paid_at=None,
+            shipping_fee_vnd=30_000,
+            expected_total_vnd=950_000,
+            buyer_note="Kiểm tra men sứ trước khi thanh toán tiền mặt.",
+            lines=(_OrderLineSpec(product=tableware, quantity=1),),
+        ),
+    )
+
+    for spec in order_specs:
+        existing = db.scalar(select(RetailOrder).where(RetailOrder.order_code == spec.order_code))
+        if existing is not None:
+            continue
+        subtotal_vnd = sum(line.product.price_vnd * line.quantity for line in spec.lines)
+        total_vnd = subtotal_vnd + spec.shipping_fee_vnd
+        if total_vnd != spec.expected_total_vnd:
+            raise ValueError(
+                f"Seed order {spec.order_code} total mismatch: "
+                f"{total_vnd} != {spec.expected_total_vnd}"
+            )
+        order = RetailOrder(
+            id=uuid.uuid4(),
+            order_code=spec.order_code,
+            buyer_user_id=buyer_main.id,
+            workshop_id=an_gom.id,
+            recipient_name=buyer_main.full_name,
+            recipient_phone="0904123456",
+            shipping_address="Số 45 Phố Huế, Phường Hai Bà Trưng, Thành phố Hà Nội",
+            buyer_note=spec.buyer_note,
+            payment_method=spec.payment_method,
+            payment_status=spec.payment_status,
+            payment_reference=spec.payment_reference,
+            status=spec.status,
+            subtotal_vnd=subtotal_vnd,
+            shipping_fee_vnd=spec.shipping_fee_vnd,
+            total_vnd=total_vnd,
+            paid_at=spec.paid_at,
+        )
+        db.add(order)
+        db.flush()
+        for line in spec.lines:
+            db.add(
+                RetailOrderItem(
+                    id=uuid.uuid4(),
+                    order_id=order.id,
+                    product_id=line.product.id,
+                    batch_id=line.batch_id,
+                    product_name_snapshot_vi=line.product.name_vi,
+                    product_name_snapshot_en=line.product.name_en,
+                    unit_price_vnd=line.product.price_vnd,
+                    quantity=line.quantity,
+                    line_total_vnd=line.product.price_vnd * line.quantity,
+                )
+            )
+    db.flush()
+
+
+def _seed_visit_bookings(
+    db: Session,
+    *,
+    buyer_main: User,
+    buyer_corp: User,
+    workshops_by_slug: dict[str, Workshop],
+    today: date,
+) -> None:
+    booking_specs: tuple[_VisitBookingSpec, ...] = (
+        _VisitBookingSpec(
+            booking_code="TV-2026-AG01",
+            workshop=workshops_by_slug["xuong-an-gom"],
+            buyer_user=buyer_main,
+            visitor_phone="0904123456",
+            visit_date=today + timedelta(days=3),
+            time_slot="morning",
+            guest_count=4,
+            notes="Nhóm bạn muốn trải nghiệm vuốt bàn xoay và vẽ men lam cơ bản.",
+            status="pending",
+        ),
+        _VisitBookingSpec(
+            booking_code="TV-2026-AG02",
+            workshop=workshops_by_slug["xuong-an-gom"],
+            buyer_user=buyer_main,
+            visitor_phone="0904123456",
+            visit_date=today + timedelta(days=5),
+            time_slot="afternoon",
+            guest_count=6,
+            notes="Đoàn khách gia đình tham quan lò nung tại Xã Bát Tràng, Thành phố Hà Nội.",
+            status="confirmed",
+            artisan_note=(
+                "Xưởng đã giữ 6 bàn xoay ca chiều lúc 14:00, vui lòng xuất trình mã QR tại quầy."
+            ),
+        ),
+        _VisitBookingSpec(
+            booking_code="TV-2026-GM03",
+            workshop=workshops_by_slug["gom-moc"],
+            buyer_user=buyer_corp,
+            visitor_phone="0909888776",
+            visit_date=today - timedelta(days=7),
+            time_slot="morning",
+            guest_count=8,
+            notes="Khảo sát không gian gốm mộc cho chương trình giao lưu văn hóa công ty.",
+            status="completed",
+            artisan_note="Đã hoàn tất buổi tham quan và gửi mẫu cốc gốm mộc cho đoàn.",
+        ),
+    )
+
+    for spec in booking_specs:
+        existing = db.scalar(
+            select(VisitBooking).where(VisitBooking.booking_code == spec.booking_code)
+        )
+        if existing is not None:
+            continue
+        db.add(
+            VisitBooking(
+                id=uuid.uuid4(),
+                booking_code=spec.booking_code,
+                workshop_id=spec.workshop.id,
+                buyer_user_id=spec.buyer_user.id,
+                visitor_name=spec.buyer_user.full_name,
+                visitor_phone=spec.visitor_phone,
+                visitor_email=spec.buyer_user.email,
+                visit_date=spec.visit_date,
+                time_slot=spec.time_slot,
+                guest_count=spec.guest_count,
+                notes=spec.notes,
+                status=spec.status,
+                artisan_note=spec.artisan_note,
+            )
+        )
+    db.flush()
+
 
 def seed_demo_data(db: Session, settings: Settings) -> SeedSummary:
     """Populate the database idempotently with bilingual Bát Tràng exhibition & RFQ data."""
@@ -1897,6 +2224,7 @@ def seed_demo_data(db: Session, settings: Settings) -> SeedSummary:
     artisan_hash = hasher.hash(ARTISAN_PASSWORD)
 
     media_cache: dict[tuple[str, str], MediaAsset] = {}
+    today = datetime.now(VIETNAM_TZ).date()
 
     # 1. Core Admin & Buyer accounts
     admin = _get_or_create_user(
@@ -1972,8 +2300,16 @@ def seed_demo_data(db: Session, settings: Settings) -> SeedSummary:
                 cover_media_id=cover_asset.id,
                 is_verified=True,
                 is_active=True,
+                bank_bin=spec.bank_bin,
+                bank_account_number=spec.bank_account_number,
+                bank_account_holder=spec.bank_account_holder,
             )
             db.add(ws)
+            db.flush()
+        elif ws.bank_bin is None and spec.bank_bin is not None:
+            ws.bank_bin = spec.bank_bin
+            ws.bank_account_number = spec.bank_account_number
+            ws.bank_account_holder = spec.bank_account_holder
             db.flush()
 
         _ensure_workshop_media(
@@ -2074,6 +2410,11 @@ def seed_demo_data(db: Session, settings: Settings) -> SeedSummary:
             )
 
     # 5. Products (24 bilingual ceramic artworks)
+    seed_slugs = tuple(p_spec.slug for p_spec in _PRODUCTS)
+    existing_seed_products = db.scalars(select(Product).where(Product.slug.in_(seed_slugs))).all()
+    backfill_stock_defaults = bool(existing_seed_products) and all(
+        p.sale_enabled is True and p.stock_quantity == 20 for p in existing_seed_products
+    )
     products_by_slug: dict[str, Product] = {}
     for p_spec in _PRODUCTS:
         ws = workshops_by_slug[p_spec.workshop_slug]
@@ -2103,8 +2444,17 @@ def seed_demo_data(db: Session, settings: Settings) -> SeedSummary:
                 cover_media_id=p_asset.id,
                 is_published=True,
                 is_featured=p_spec.is_featured,
+                sale_enabled=p_spec.sale_enabled,
+                stock_quantity=p_spec.stock_quantity,
             )
             db.add(product)
+            db.flush()
+        elif backfill_stock_defaults and (
+            product.sale_enabled != p_spec.sale_enabled
+            or product.stock_quantity != p_spec.stock_quantity
+        ):
+            product.sale_enabled = p_spec.sale_enabled
+            product.stock_quantity = p_spec.stock_quantity
             db.flush()
 
         existing_pm = db.scalar(
@@ -2135,7 +2485,7 @@ def seed_demo_data(db: Session, settings: Settings) -> SeedSummary:
             products_by_slug=products_by_slug,
         )
 
-    # 7. RFQs (bidding, in_production with 3 linked batches & logs, draft, delivered)
+    # 7. RFQs (bidding incl. overdue bid RFQ-029, in_production, draft, delivered)
     _seed_rfqs(
         db,
         settings,
@@ -2146,6 +2496,24 @@ def seed_demo_data(db: Session, settings: Settings) -> SeedSummary:
         workshops_by_slug=workshops_by_slug,
         categories=categories,
         products_by_slug=products_by_slug,
+        today=today,
+    )
+
+    # 7b. Retail orders (VietQR pending, paid+delivered linked to BT-026, COD pending)
+    _seed_retail_orders(
+        db,
+        buyer_main=buyer_main,
+        workshops_by_slug=workshops_by_slug,
+        products_by_slug=products_by_slug,
+    )
+
+    # 7c. Workshop visit bookings (pending, confirmed, completed)
+    _seed_visit_bookings(
+        db,
+        buyer_main=buyer_main,
+        buyer_corp=buyer_corp,
+        workshops_by_slug=workshops_by_slug,
+        today=today,
     )
 
     # 8. Community News Posts (4 public + 2 internal)
@@ -2198,6 +2566,8 @@ def seed_demo_data(db: Session, settings: Settings) -> SeedSummary:
         products=int(db.scalar(select(func.count()).select_from(Product)) or 0),
         batches=int(db.scalar(select(func.count()).select_from(ProductionBatch)) or 0),
         rfqs=int(db.scalar(select(func.count()).select_from(Rfq)) or 0),
+        retail_orders=int(db.scalar(select(func.count()).select_from(RetailOrder)) or 0),
+        visit_bookings=int(db.scalar(select(func.count()).select_from(VisitBooking)) or 0),
         community_posts=int(db.scalar(select(func.count()).select_from(CommunityPost)) or 0),
         media_assets=int(db.scalar(select(func.count()).select_from(MediaAsset)) or 0),
     )
@@ -2222,6 +2592,8 @@ def main() -> int:
         f"products={summary.products}",
         f"batches={summary.batches}",
         f"rfqs={summary.rfqs}",
+        f"retail_orders={summary.retail_orders}",
+        f"visit_bookings={summary.visit_bookings}",
         f"posts={summary.community_posts}",
         f"media_assets={summary.media_assets}",
     )
