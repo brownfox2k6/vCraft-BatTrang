@@ -61,7 +61,7 @@ Hoặc chạy bằng `.venv` ở máy local:
 Hai môi trường dùng chung Caddy reverse proxy (qua mạng Docker ngoài `vcraft_edge`) nhưng tách riêng hoàn toàn CSDL PostgreSQL 19, container app và volume lưu trữ ảnh/tệp:
 
 - **Production (`{$DOMAIN}`)**: chạy từ `docker-compose.prod.yml`, tự động deploy qua `.github/workflows/deploy.yml` sau khi CI trên `main` pass.
-- **Bản Test (`{$TEST_DOMAIN}`, mặc định `test.<domain>`)**: chạy từ `docker-compose.test.yml` (project `-p vcraft-test`), tự động deploy theo `main` sau khi CI pass qua `.github/workflows/deploy-test.yml`.
+- **Bản Test (`{$TEST_DOMAIN}`, mặc định `test.<domain>`)**: chạy từ `docker-compose.test.yml` (project `-p vcraft-test`), tự động deploy theo `main` sau khi CI pass qua `.github/workflows/deploy-test.yml` (bao gồm chạy tự động `alembic upgrade head`, `bootstrap_admin.py` và `python -m app.seed` idempotent mỗi lần deploy).
 
 Cần làm **1 lần** trước khi dùng bản test:
 
@@ -92,7 +92,7 @@ Lệnh seed chạy **idempotent** (chạy lặp lại nhiều lần không sinh 
 # Docker dev
 docker compose exec -T server python -m app.seed
 
-# VPS bản test
+# VPS bản test (tùy chọn chạy tay — deploy-test.yml đã tự chạy mỗi lần deploy)
 docker compose -p vcraft-test -f docker-compose.test.yml exec -T server-test python -m app.seed
 ```
 
