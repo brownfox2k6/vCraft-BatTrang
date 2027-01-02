@@ -370,7 +370,7 @@ def test_login_rejects_inactive_account_with_403(
         clean_auth_db,
         email="locked@battrang.vn",
         password="ValidPassword1",
-        full_name="Xưởng bị khóa",
+        full_name="Xưởng bị khoá",
         role=UserRole.ARTISAN,
         is_active=False,
     )

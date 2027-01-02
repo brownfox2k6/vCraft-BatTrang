@@ -460,7 +460,20 @@ def test_admin_can_update_remove_cover_and_delete_news_with_audit(
 
 
 _VOID_TAGS = frozenset(
-    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source"}
+    {
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "param",
+        "source",
+    }
 )
 
 
@@ -538,7 +551,7 @@ def test_admin_news_page_uses_standard_ui_primitives_and_ssr_badge_parity(
         created = admin.post(
             "/api/admin/news",
             json={
-                "title_vi": "Thông báo chuẩn hóa UI",
+                "title_vi": "Thông báo chuẩn hoá UI",
                 "summary_vi": "Tóm tắt thử nghiệm.",
                 "content_vi": "Nội dung thử nghiệm.",
                 "category": "policy",
@@ -652,7 +665,12 @@ def test_admin_news_page_uses_standard_ui_primitives_and_ssr_badge_parity(
             for node in card.children
             if node.tag == "div" and any(child.tag == "time" for child in node.children)
         )
-        assert [child.tag for child in badge_row.children] == ["span", "span", "span", "time"]
+        assert [child.tag for child in badge_row.children] == [
+            "span",
+            "span",
+            "span",
+            "time",
+        ]
         category_pill, visibility_pill, pinned_pill, timestamp = badge_row.children
         assert category_pill.classes == {
             "rounded-full",
@@ -689,7 +707,11 @@ def test_admin_news_page_uses_standard_ui_primitives_and_ssr_badge_parity(
             for node in unpinned_card.children
             if node.tag == "div" and any(child.tag == "time" for child in node.children)
         )
-        assert [child.tag for child in unpinned_badge_row.children] == ["span", "span", "time"]
+        assert [child.tag for child in unpinned_badge_row.children] == [
+            "span",
+            "span",
+            "time",
+        ]
         assert not any(
             "bg-terracotta-soft" in child.classes for child in unpinned_badge_row.children
         )

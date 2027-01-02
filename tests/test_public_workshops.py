@@ -77,13 +77,22 @@ def _seed_workshop_catalog(database_url: str) -> SeededWorkshops:
             db.add(owner_a)
             db.flush()
             gallery_a1 = _create_media_asset(
-                db, owner_user_id=owner_a.id, category=MediaCategory.WORKSHOP, stem="menlam_1"
+                db,
+                owner_user_id=owner_a.id,
+                category=MediaCategory.WORKSHOP,
+                stem="menlam_1",
             )
             gallery_a2 = _create_media_asset(
-                db, owner_user_id=owner_a.id, category=MediaCategory.WORKSHOP, stem="menlam_2"
+                db,
+                owner_user_id=owner_a.id,
+                category=MediaCategory.WORKSHOP,
+                stem="menlam_2",
             )
             cert_a1 = _create_media_asset(
-                db, owner_user_id=owner_a.id, category=MediaCategory.CERTIFICATE, stem="menlam_cert"
+                db,
+                owner_user_id=owner_a.id,
+                category=MediaCategory.CERTIFICATE,
+                stem="menlam_cert",
             )
             ws_a = Workshop(
                 owner_user_id=owner_a.id,
@@ -145,7 +154,10 @@ def _seed_workshop_catalog(database_url: str) -> SeededWorkshops:
             db.add(owner_b)
             db.flush()
             gallery_b1 = _create_media_asset(
-                db, owner_user_id=owner_b.id, category=MediaCategory.WORKSHOP, stem="menran_1"
+                db,
+                owner_user_id=owner_b.id,
+                category=MediaCategory.WORKSHOP,
+                stem="menran_1",
             )
             ws_b = Workshop(
                 owner_user_id=owner_b.id,
@@ -210,7 +222,7 @@ def _seed_workshop_catalog(database_url: str) -> SeededWorkshops:
             # 4. Locked workshop (is_active=False -> must NEVER leak publicly)
             owner_locked = User(
                 email="locked@battrang.vn",
-                full_name="Phạm Văn Khóa",
+                full_name="Phạm Văn Khoá",
                 password_hash=password_hash,
                 role=UserRole.ARTISAN.value,
                 is_active=False,
@@ -221,15 +233,15 @@ def _seed_workshop_catalog(database_url: str) -> SeededWorkshops:
                 Workshop(
                     owner_user_id=owner_locked.id,
                     slug="xuong-bi-khoa",
-                    name_vi="Xưởng Bị Khóa",
-                    artisan_name="Phạm Văn Khóa",
+                    name_vi="Xưởng Bị Khoá",
+                    artisan_name="Phạm Văn Khoá",
                     phone="0902 000 222",
                     address_vi="Xóm 2, Xã Bát Tràng, Thành phố Hà Nội",
-                    history_vi="Xưởng đang tạm khóa bởi Ban Quản lý.",
+                    history_vi="Xưởng đang tạm khoá bởi Ban Quản lý.",
                     opening_hours="08:00 - 17:00",
                     is_verified=True,
                     is_active=False,
-                    locked_reason="Tạm khóa kiểm tra chất lượng",
+                    locked_reason="Tạm khoá kiểm tra chất lượng",
                 )
             )
 
@@ -376,10 +388,20 @@ def test_public_workshops_api_filters_visibility_localizes_and_paginates(
         # Empty query strings fall back cleanly to defaults (no 422)
         empty_params_resp = client.get(
             "/api/workshops",
-            params={"q": "", "open_now": "", "has_experience": "", "page": "", "page_size": ""},
+            params={
+                "q": "",
+                "open_now": "",
+                "has_experience": "",
+                "page": "",
+                "page_size": "",
+            },
         )
         assert empty_params_resp.status_code == 200
-        assert empty_params_resp.json()["meta"] == {"page": 1, "page_size": 12, "total": 2}
+        assert empty_params_resp.json()["meta"] == {
+            "page": 1,
+            "page_size": 12,
+            "total": 2,
+        }
 
         # Pagination
         p1 = client.get("/api/workshops", params={"page": 1, "page_size": 1})
@@ -453,7 +475,7 @@ def test_public_workshops_directory_ssr_renders_verified_cards_filters_and_bilin
         # Must never leak unverified, locked, pending, or rejected records or owner email
         for hidden in (
             "Xưởng Chưa Xác Minh",
-            "Xưởng Bị Khóa",
+            "Xưởng Bị Khoá",
             "Xưởng Chờ Duyệt",
             "Xưởng Bị Từ Chối",
             "hung.menlam@battrang.vn",
@@ -564,8 +586,8 @@ def test_public_workshop_detail_returns_uniform_bilingual_404_for_hidden_or_miss
                 assert "404" in plain
                 assert expected_heading in plain
                 assert 'href="/xuong"' in resp.text
-                assert "Tạm khóa kiểm tra chất lượng" not in plain
-                assert "Xưởng Bị Khóa" not in plain
+                assert "Tạm khoá kiểm tra chất lượng" not in plain
+                assert "Xưởng Bị Khoá" not in plain
                 assert "Xưởng Chưa Xác Minh" not in plain
                 assert "Xưởng Chờ Duyệt" not in plain
                 assert "Xưởng Bị Từ Chối" not in plain

@@ -123,10 +123,16 @@ def _seed_artisan_workshop(
             cover_id: uuid.UUID | None = None
             if with_media:
                 g1 = _create_media_asset(
-                    db, owner_user_id=user.id, category=MediaCategory.WORKSHOP, stem=f"{slug}_g1"
+                    db,
+                    owner_user_id=user.id,
+                    category=MediaCategory.WORKSHOP,
+                    stem=f"{slug}_g1",
                 )
                 g2 = _create_media_asset(
-                    db, owner_user_id=user.id, category=MediaCategory.WORKSHOP, stem=f"{slug}_g2"
+                    db,
+                    owner_user_id=user.id,
+                    category=MediaCategory.WORKSHOP,
+                    stem=f"{slug}_g2",
                 )
                 c1 = _create_media_asset(
                     db,
@@ -260,9 +266,9 @@ def test_get_artisan_workshop_profile_guards_and_ordered_media(
     _seed_artisan_workshop(
         clean_auth_db,
         email="artisan.lockedws@battrang.vn",
-        artisan_name="Nghệ Nhân Bị Khóa Xưởng",
+        artisan_name="Nghệ Nhân Bị Khoá Xưởng",
         slug="xuong-bi-khoa",
-        name_vi="Xưởng Bị Khóa",
+        name_vi="Xưởng Bị Khoá",
         with_media=False,
         workshop_active=False,
         user_active=True,
@@ -484,9 +490,9 @@ def test_patch_artisan_workshop_by_id_enforces_ownership_media_isolation_and_imm
     _seed_artisan_workshop(
         clean_auth_db,
         email="artisan.locked@battrang.vn",
-        artisan_name="Nghệ nhân Khóa",
+        artisan_name="Nghệ nhân Khoá",
         slug="xuong-locked-patch",
-        name_vi="Xưởng Bị Khóa",
+        name_vi="Xưởng Bị Khoá",
         with_media=False,
         workshop_active=False,
         user_active=True,
@@ -716,9 +722,9 @@ def test_artisan_workspace_profile_ssr_guards_sidebar_and_bilingual_render(
     _seed_artisan_workshop(
         clean_auth_db,
         email="artisan.locked.ssr@battrang.vn",
-        artisan_name="Khóa SSR",
+        artisan_name="Khoá SSR",
         slug="xuong-locked-ssr",
-        name_vi="Xưởng Khóa SSR",
+        name_vi="Xưởng Khoá SSR",
         with_media=False,
         workshop_active=False,
         user_active=True,
@@ -798,9 +804,9 @@ def test_artisan_patch_validates_normalizes_and_clears_coordinates(
     _seed_artisan_workshop(
         clean_auth_db,
         email=f"coord-artisan-{lang}@battrang.vn",
-        artisan_name="Nghệ nhân Tọa Độ",
+        artisan_name="Nghệ nhân Toạ Độ",
         slug=f"xuong-coord-{lang}",
-        name_vi="Xưởng Tọa Độ",
+        name_vi="Xưởng Toạ Độ",
         with_media=False,
     )
 

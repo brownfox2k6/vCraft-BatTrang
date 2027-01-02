@@ -38,13 +38,13 @@
     "note_hint": "Khách sẽ thấy lời nhắn này trên vé.",
     "confirm": "Xác nhận",
     "complete": "Hoàn thành",
-    "cancel": "Hủy lịch",
-    "cancel_prompt": "Bạn muốn hủy lịch tham quan này?",
+    "cancel": "Huỷ lịch",
+    "cancel_prompt": "Bạn muốn huỷ lịch tham quan này?",
     "empty": "Chưa có lịch tham quan trong mục này.",
     "status": {
       "pending": "Chờ xác nhận",
       "confirmed": "Đã xác nhận",
-      "cancelled": "Đã hủy",
+      "cancelled": "Đã huỷ",
       "completed": "Đã hoàn thành",
       "all": "Tất cả"
     },
@@ -82,7 +82,7 @@
     "from_date": "Từ ngày",
     "to_date": "Đến ngày",
     "filter": "Lọc sự kiện",
-    "reset": "Xóa bộ lọc",
+    "reset": "Xoá bộ lọc",
     "empty": "Không có sự kiện phù hợp.",
     "loading": "Đang tải sự kiện…",
     "failed": "Không thể tải nhật ký. Vui lòng thử lại.",
@@ -109,7 +109,7 @@
     "hint": "Nhập số lượng cho từng xưởng. Nhập 0 để bỏ xưởng khỏi phương án.",
     "save": "Lưu phân bổ",
     "saved": "Đã cập nhật phân bổ.",
-    "locked": "Phân bổ đã khóa vì đơn đã khởi công.",
+    "locked": "Phân bổ đã khoá vì đơn đã khởi công.",
     "pending": "Hồ sơ chờ duyệt",
     "applications": "Xem hồ sơ",
     "news": "Xem tin",
@@ -132,7 +132,7 @@
     "start": "Khởi công & Tạo lô QR",
     "done": "Số lượng hoàn thành",
     "stage": "Công đoạn",
-    "milestone": "Thêm mốc nhật ký (tùy chọn)",
+    "milestone": "Thêm mốc nhật ký (tuỳ chọn)",
     "save": "Cập nhật tiến độ",
     "saved": "Đã cập nhật tiến độ.",
     "linked": "Hãy cập nhật lô đã phân bổ tại trang yêu cầu báo giá của xưởng."
@@ -197,7 +197,7 @@
     "specifications": "Thông tin đơn hàng",
     "title_vi": "Tiêu đề tiếng Việt",
     "description_vi": "Mô tả yêu cầu bằng tiếng Việt",
-    "english": "Thông tin tiếng Anh (tùy chọn)",
+    "english": "Thông tin tiếng Anh (tuỳ chọn)",
     "title_en": "Tiêu đề tiếng Anh",
     "description_en": "Mô tả bằng tiếng Anh",
     "quantity": "Số lượng",
@@ -214,8 +214,8 @@
     "selected": "Chọn từng xưởng",
     "save": "Lưu nháp",
     "send": "Gửi yêu cầu",
-    "cancel": "Hủy yêu cầu",
-    "confirm": "Bạn có muốn hủy yêu cầu báo giá này?",
+    "cancel": "Huỷ yêu cầu",
+    "confirm": "Bạn có muốn huỷ yêu cầu báo giá này?",
     "status": {
       "draft": "Bản nháp",
       "sent": "Đã gửi",
@@ -223,7 +223,7 @@
       "accepted": "Đã chấp nhận",
       "in_production": "Đang sản xuất",
       "delivered": "Đã giao",
-      "cancelled": "Đã hủy"
+      "cancelled": "Đã huỷ"
     },
     "errors": {
       "production_quantity": "Số lượng hoàn thành không được vượt phần phân bổ. Khi giao hàng, phải hoàn thành đủ số lượng.",
@@ -289,7 +289,7 @@
     "community_news": "Tin tức cộng đồng",
     "contact_heading": "Liên hệ Ban Quản lý",
     "address": "Làng gốm Bát Tràng, Xã Bát Tràng, Thành phố Hà Nội",
-    "motto": "Tinh hoa làng nghề, muôn phương lan tỏa",
+    "motto": "Tinh hoa làng nghề, muôn phương lan toả",
     "copyright": "© 2026 vCraft Bát Tràng. Bảo lưu mọi quyền."
   },
   "workspace": {
@@ -302,7 +302,7 @@
   },
   "home": {
     "eyebrow": "Tinh hoa làng nghề",
-    "hero_title": "Bát Tràng,\nchuyện đất hóa tinh hoa",
+    "hero_title": "Bát Tràng,\nchuyện đất hoá tinh hoa",
     "hero_lead": "Gặp người giữ nghề. Khám phá từng tác phẩm độc bản, truy xuất trọn vẹn hành trình từng lô gốm và kết nối trực tiếp với các xưởng truyền thống đã xác minh.",
     "cta_explore": "Khám phá làng gốm",
     "cta_map": "Tìm xưởng tham quan",
@@ -311,7 +311,7 @@
       "slide_btn_aria": "Xem ảnh {index}: {caption}",
       "wheel_alt": "Đôi tay nghệ nhân Xã Bát Tràng vuốt bình gốm mộc trên bàn xoay truyền thống bên kệ bình men lam",
       "wheel_caption": "Vuốt gốm bàn xoay thủ công",
-      "glazing_alt": "Nghệ nhân Xã Bát Tràng vẽ tay họa tiết hoa sen men lam bằng bút lông tre",
+      "glazing_alt": "Nghệ nhân Xã Bát Tràng vẽ tay hoạ tiết hoa sen men lam bằng bút lông tre",
       "glazing_caption": "Vẽ men lam bằng bút lông",
       "kiln_alt": "Bên trong lò bầu gạch nung gốm truyền thống tại Xã Bát Tràng với ánh lửa ấm",
       "kiln_caption": "Nung gốm trong lò truyền thống",
@@ -368,14 +368,14 @@
           "era": "Từ thế kỷ XVI",
           "mineral": "Tro trấu, vôi tôi và đất sét cao lanh tạo vân rạn tự nhiên",
           "temp": "~1.200–1.250°C",
-          "story": "Khi xương gốm và lớp men co ngót khác nhau lúc nguội lò, mạng vân rạn li ti hiện lên như tranh thủy mặc. Sau khi quét mực tàu hoặc trà đặc, từng đường rạn càng tôn lên vẻ cổ kính cho bình hút lộc và đồ thờ."
+          "story": "Khi xương gốm và lớp men co ngót khác nhau lúc nguội lò, mạng vân rạn li ti hiện lên như tranh thuỷ mặc. Sau khi quét mực tàu hoặc trà đặc, từng đường rạn càng tôn lên vẻ cổ kính cho bình hút lộc và đồ thờ."
         },
         "men_ngoc": {
           "name": "Men Ngọc",
           "era": "Truyền thống lâu đời",
           "mineral": "Khoáng sắt vi lượng trong môi trường nung khử",
           "temp": "~1.280°C",
-          "story": "Ánh xanh lục dịu sâu tựa ngọc bích chỉ lộ diện khi nghệ nhân kiểm soát chặt ngọn lửa khử oxy trong suốt nhiều giờ. Lớp men dày, trong trẻo giúp họa tiết khắc chìm trên thân bình nổi khối nhẹ nhàng dưới ánh sáng."
+          "story": "Ánh xanh lục dịu sâu tựa ngọc bích chỉ lộ diện khi nghệ nhân kiểm soát chặt ngọn lửa khử oxy trong suốt nhiều giờ. Lớp men dày, trong trẻo giúp hoạ tiết khắc chìm trên thân bình nổi khối nhẹ nhàng dưới ánh sáng."
         },
         "men_nau": {
           "name": "Men Nâu",
@@ -395,7 +395,7 @@
     },
     "craft_process": {
       "eyebrow": "Quy trình chế tác truyền thống",
-      "heading": "5 bước Đất hóa Tinh hoa",
+      "heading": "5 bước Đất hoá Tinh hoa",
       "lead": "Mỗi lô gốm tại Xã Bát Tràng, Thành phố Hà Nội đều trải qua năm công đoạn thủ công trước khi được gắn mã QR minh bạch toàn bộ nhật ký chế tác.",
       "step_counter": "Bước {step}/{total} · {subtitle}",
       "trace_cta": "Tra cứu & quét mã QR lô gốm",
@@ -415,10 +415,10 @@
           "caption": "Kỹ thuật chuốt tay định hình từng đường cong tác phẩm"
         },
         "hand_painting": {
-          "title": "Phơi mộc & vẽ họa tiết tay",
+          "title": "Phơi mộc & vẽ hoạ tiết tay",
           "subtitle": "Trang trí bút lông",
-          "desc": "Xương gốm phơi ráo tự nhiên được họa công tỉ mỉ từng nét sen, mây, rồng bằng bút lông tre và oxit màu khoáng.",
-          "alt": "Nghệ nhân Xã Bát Tràng vẽ tay họa tiết hoa sen xanh coban lên bình gốm bằng bút lông tre",
+          "desc": "Xương gốm phơi ráo tự nhiên được hoạ công tỉ mỉ từng nét sen, mây, rồng bằng bút lông tre và oxit màu khoáng.",
+          "alt": "Nghệ nhân Xã Bát Tràng vẽ tay hoạ tiết hoa sen xanh coban lên bình gốm bằng bút lông tre",
           "caption": "Từng nét vẽ tay độc bản trước khi phủ lớp men bóng"
         },
         "traditional_glazing": {
@@ -499,7 +499,7 @@
       "password_weak": "Mật khẩu phải có ít nhất 1 chữ cái và 1 chữ số.",
       "password_mismatch": "Mật khẩu xác nhận không khớp.",
       "invalid_credentials": "Email hoặc mật khẩu không đúng.",
-      "account_inactive": "Tài khoản này đang bị tạm khóa.",
+      "account_inactive": "Tài khoản này đang bị tạm khoá.",
       "rate_limited": "Bạn đã thử đăng nhập sai quá nhiều lần. Vui lòng thử lại sau {minutes} phút.",
       "unauthenticated": "Bạn chưa đăng nhập hoặc phiên đã hết hạn.",
       "forbidden": "Bạn không có quyền truy cập tài nguyên này.",
@@ -589,7 +589,7 @@
       "phone": "Số điện thoại",
       "address": "Địa chỉ xưởng",
       "opening_hours": "Giờ mở cửa",
-      "coordinates": "Tọa độ bản đồ",
+      "coordinates": "Toạ độ bản đồ",
       "submitted_at": "Ngày gửi",
       "reviewed_at": "Thời điểm duyệt",
       "history": "Câu chuyện & lịch sử làm nghề",
@@ -605,7 +605,7 @@
       "reject_toggle": "Từ chối kèm lý do",
       "confirm_reject": "Xác nhận từ chối",
       "rejecting": "Đang xử lý...",
-      "cancel_reject": "Hủy",
+      "cancel_reject": "Huỷ",
       "view_photo_aria": "Xem ảnh kích thước lớn"
     },
     "reject_form": {
@@ -638,23 +638,23 @@
     "page_title": "Quản lý hộ gia đình",
     "eyebrow": "Điều hành hộ gia đình",
     "heading": "Quản lý Xưởng gốm & Tài khoản Nghệ nhân",
-    "lead": "Cấp trực tiếp tài khoản cho hộ gia đình tại Xã Bát Tràng, Thành phố Hà Nội, tìm kiếm xưởng và khóa hoặc mở quyền truy cập tức thì.",
+    "lead": "Cấp trực tiếp tài khoản cho hộ gia đình tại Xã Bát Tràng, Thành phố Hà Nội, tìm kiếm xưởng và khoá hoặc mở quyền truy cập tức thì.",
     "search_label": "Tìm kiếm xưởng hoặc chủ xưởng",
     "search_placeholder": "Tìm theo tên xưởng, nghệ nhân, email hoặc đường dẫn...",
     "search_submit": "Tìm",
     "tabs": {
       "all": "Tất cả",
       "active": "Đang hoạt động",
-      "locked": "Đang khóa"
+      "locked": "Đang khoá"
     },
     "empty": {
       "all": "Chưa có xưởng gốm nào phù hợp với bộ lọc hiện tại.",
       "active": "Không có xưởng nào đang hoạt động khớp điều kiện tìm kiếm.",
-      "locked": "Hiện không có xưởng nào bị khóa."
+      "locked": "Hiện không có xưởng nào bị khoá."
     },
     "status": {
       "active": "Đang hoạt động",
-      "locked": "Đang khóa"
+      "locked": "Đang khoá"
     },
     "origin": {
       "direct": "Cấp trực tiếp",
@@ -670,17 +670,17 @@
       "address": "Địa chỉ xưởng",
       "slug": "Đường dẫn xưởng",
       "created_at": "Ngày khởi tạo",
-      "locked_at": "Thời điểm khóa",
-      "locked_reason": "Lý do khóa tài khoản"
+      "locked_at": "Thời điểm khoá",
+      "locked_reason": "Lý do khoá tài khoản"
     },
     "actions": {
       "open_provision": "Cấp tài khoản Xưởng trực tiếp",
-      "lock_toggle": "Khóa tài khoản",
-      "confirm_lock": "Xác nhận khóa & thu hồi phiên",
-      "locking": "Đang khóa...",
-      "cancel_lock": "Hủy",
-      "unlock": "Mở khóa tài khoản",
-      "unlocking": "Đang mở khóa...",
+      "lock_toggle": "Khoá tài khoản",
+      "confirm_lock": "Xác nhận khoá & thu hồi phiên",
+      "locking": "Đang khoá...",
+      "cancel_lock": "Huỷ",
+      "unlock": "Mở khoá tài khoản",
+      "unlocking": "Đang mở khoá...",
       "copy_credentials": "Sao chép thông tin đăng nhập",
       "copied": "Đã sao chép",
       "dismiss_banner": "Đã bàn giao, đóng thông báo"
@@ -697,7 +697,7 @@
       "phone_placeholder": "0912 345 678",
       "name_vi_label": "Tên xưởng (Tiếng Việt)",
       "name_vi_placeholder": "Xưởng Gốm Men Lam Minh Tâm",
-      "name_en_label": "Tên xưởng (Tiếng Anh, tùy chọn)",
+      "name_en_label": "Tên xưởng (Tiếng Anh, tuỳ chọn)",
       "name_en_placeholder": "Minh Tam Cobalt Ceramic Workshop",
       "address_vi_label": "Địa chỉ xưởng",
       "address_vi_placeholder": "Xóm 3, Xã Bát Tràng, Thành phố Hà Nội",
@@ -723,21 +723,21 @@
       "custom_badge": "Ban Quản lý chỉ định"
     },
     "lock_form": {
-      "reason_label": "Lý do khóa tài khoản (tùy chọn)",
+      "reason_label": "Lý do khoá tài khoản (tuỳ chọn)",
       "reason_placeholder": "Ví dụ: Tạm ngưng để rà soát chứng nhận hoặc vi phạm tiêu chuẩn chất lượng...",
       "reason_hint": "Khi xác nhận, mọi phiên đăng nhập hiện tại của Nghệ nhân sẽ bị thu hồi ngay lập tức."
     },
     "messages": {
       "provision_success": "Đã cấp tài khoản {email} và kích hoạt xưởng {slug}.",
-      "lock_success": "Đã khóa xưởng {slug} và thu hồi tức thì {revoked} phiên đăng nhập.",
-      "unlock_success": "Đã mở khóa xưởng {slug}. Chủ xưởng có thể đăng nhập lại bình thường.",
+      "lock_success": "Đã khoá xưởng {slug} và thu hồi tức thì {revoked} phiên đăng nhập.",
+      "unlock_success": "Đã mở khoá xưởng {slug}. Chủ xưởng có thể đăng nhập lại bình thường.",
       "load_failed": "Không thể tải danh sách xưởng gốm lúc này. Vui lòng thử lại.",
       "action_failed": "Không thể hoàn tất thao tác quản lý xưởng. Vui lòng thử lại."
     },
     "errors": {
       "invalid_status": "Trạng thái lọc xưởng không hợp lệ.",
       "not_found": "Không tìm thấy xưởng gốm yêu cầu.",
-      "reason_too_long": "Lý do khóa tài khoản không được vượt quá 255 ký tự."
+      "reason_too_long": "Lý do khoá tài khoản không được vượt quá 255 ký tự."
     }
   },
   "media": {
@@ -747,7 +747,7 @@
       "select_button": "Chọn ảnh",
       "upload_button": "Tải ảnh lên",
       "uploading": "Đang tối ưu và tải ảnh lên...",
-      "remove_aria": "Xóa ảnh khỏi danh sách tải lên",
+      "remove_aria": "Xoá ảnh khỏi danh sách tải lên",
       "uploaded_badge": "Đã tải lên"
     },
     "errors": {
@@ -799,7 +799,7 @@
     "experience_desc_en_label": "Mô tả trải nghiệm (Tiếng Anh)",
     "latitude_label": "Vĩ độ (Latitude)",
     "longitude_label": "Kinh độ (Longitude)",
-    "coord_picker_hint": "Khu vực chọn ghim bản đồ tọa độ xưởng tại Xã Bát Tràng (sẽ kích hoạt mini-map ở bước tiếp theo).",
+    "coord_picker_hint": "Khu vực chọn ghim bản đồ toạ độ xưởng tại Xã Bát Tràng (sẽ kích hoạt mini-map ở bước tiếp theo).",
     "workshop_photos_label": "Ảnh không gian xưởng & tác phẩm (tối thiểu 1 ảnh)",
     "certificate_photos_label": "Ảnh chứng nhận nghệ nhân / giấy tờ làng nghề (tối thiểu 1 ảnh)",
     "submit": "Gửi hồ sơ chờ Ban Quản lý duyệt",
@@ -847,7 +847,7 @@
       "filter_open_now": "Đang mở cửa",
       "filter_has_experience": "Có trải nghiệm làm gốm",
       "filter_submit": "Lọc xưởng",
-      "filter_reset": "Xóa bộ lọc",
+      "filter_reset": "Xoá bộ lọc",
       "results_count": "Tìm thấy {total} xưởng gốm đã xác minh",
       "verified_badge": "Xưởng đã xác minh",
       "open_now_badge": "Đang mở cửa",
@@ -856,7 +856,7 @@
       "view_profile": "Xem hồ sơ xưởng",
       "no_cover_label": "Xưởng gốm Bát Tràng",
       "empty_heading": "Chưa tìm thấy xưởng gốm phù hợp",
-      "empty_filtered_body": "Thử thay đổi từ khóa tìm kiếm hoặc bỏ bớt bộ lọc để xem toàn bộ danh sách xưởng đã xác minh.",
+      "empty_filtered_body": "Thử thay đổi từ khoá tìm kiếm hoặc bỏ bớt bộ lọc để xem toàn bộ danh sách xưởng đã xác minh.",
       "empty_default_body": "Danh sách xưởng gốm đã xác minh đang được Ban Quản lý Làng gốm Bát Tràng cập nhật.",
       "pagination_aria": "Phân trang danh sách xưởng gốm",
       "prev_page": "Trang trước",
@@ -906,13 +906,13 @@
     "tabs": {
       "nav_aria": "Ngôn ngữ nội dung hồ sơ",
       "vi": "Tiếng Việt (Bắt buộc)",
-      "en": "English (Tùy chọn)"
+      "en": "English (Tuỳ chọn)"
     },
     "sections": {
       "bilingual": "Thông tin & câu chuyện song ngữ",
-      "bilingual_hint": "Nội dung Tiếng Việt là bắt buộc; Tiếng Anh là tùy chọn để phục vụ khách quốc tế.",
+      "bilingual_hint": "Nội dung Tiếng Việt là bắt buộc; Tiếng Anh là tuỳ chọn để phục vụ khách quốc tế.",
       "hours_experience": "Giờ mở cửa & trải nghiệm làm gốm",
-      "coordinates": "Tọa độ xưởng trên bản đồ làng nghề",
+      "coordinates": "Toạ độ xưởng trên bản đồ làng nghề",
       "media": "Thư viện ảnh xưởng & chứng nhận chất lượng",
       "bank": "Tài khoản nhận chuyển khoản VietQR",
       "bank_hint": "Thông tin này chỉ lưu nội bộ để sinh mã VietQR thanh toán đơn hàng — tuyệt đối không hiển thị công khai trên hồ sơ xưởng hay bản đồ."
@@ -948,7 +948,7 @@
       "experience_desc_en_placeholder": "Hands-on pottery wheel throwing and cobalt brushwork...",
       "latitude": "Vĩ độ (Latitude)",
       "longitude": "Kinh độ (Longitude)",
-      "coord_picker_hint": "Nhập trực tiếp tọa độ WGS84 tại Xã Bát Tràng (ví dụ 20.977200, 105.914500) hoặc để trống. Bộ chọn mini-map tương tác sẽ được tích hợp thêm tại khu vực này.",
+      "coord_picker_hint": "Nhập trực tiếp toạ độ WGS84 tại Xã Bát Tràng (ví dụ 20.977200, 105.914500) hoặc để trống. Bộ chọn mini-map tương tác sẽ được tích hợp thêm tại khu vực này.",
       "bank_bin": "Ngân hàng (NAPAS)",
       "bank_bin_placeholder": "Chọn ngân hàng...",
       "bank_account_number": "Số tài khoản",
@@ -958,7 +958,7 @@
     },
     "media": {
       "gallery_heading": "Ảnh không gian xưởng & lò nung",
-      "gallery_hint": "Chọn một ảnh làm ảnh đại diện hiển thị trên danh bạ, sắp xếp thứ tự hoặc xóa ảnh.",
+      "gallery_hint": "Chọn một ảnh làm ảnh đại diện hiển thị trên danh bạ, sắp xếp thứ tự hoặc xoá ảnh.",
       "certificate_heading": "Ảnh chứng nhận nghệ nhân & chất lượng",
       "certificate_hint": "Tải lên và sắp xếp ảnh bằng nghệ nhân, chứng nhận làng nghề hoặc giấy kiểm định.",
       "cover_badge": "Ảnh đại diện",
@@ -967,8 +967,8 @@
       "move_down": "Xuống",
       "move_up_aria": "Di chuyển ảnh lên trước",
       "move_down_aria": "Di chuyển ảnh xuống sau",
-      "remove": "Xóa",
-      "remove_aria": "Xóa ảnh khỏi hồ sơ",
+      "remove": "Xoá",
+      "remove_aria": "Xoá ảnh khỏi hồ sơ",
       "empty_gallery": "Chưa có ảnh không gian xưởng nào. Hãy tải ảnh lên để hiển thị trên trang công khai.",
       "empty_certificate": "Chưa có ảnh chứng nhận nào."
     },
@@ -978,7 +978,7 @@
     },
     "errors": {
       "workshop_not_found": "Tài khoản này chưa được gắn với hồ sơ xưởng gốm nào.",
-      "workshop_locked": "Hồ sơ xưởng hiện đang bị Ban Quản lý tạm khóa nên không thể chỉnh sửa.",
+      "workshop_locked": "Hồ sơ xưởng hiện đang bị Ban Quản lý tạm khoá nên không thể chỉnh sửa.",
       "name_vi_invalid": "Tên xưởng (Tiếng Việt) phải có từ 2 đến 160 ký tự.",
       "artisan_name_invalid": "Tên nghệ nhân đại diện phải có từ 2 đến 120 ký tự.",
       "phone_invalid": "Số điện thoại liên hệ không hợp lệ (8-15 chữ số).",
@@ -1004,13 +1004,13 @@
     "page_title": "Bản đồ làng nghề",
     "eyebrow": "Bản đồ làng nghề",
     "heading": "Một ngày ở Bát Tràng",
-    "lead": "Xem xưởng gốm đang mở cửa, điểm trải nghiệm bàn xoay và các di tích văn hóa dọc bờ Sông Hồng.",
+    "lead": "Xem xưởng gốm đang mở cửa, điểm trải nghiệm bàn xoay và các di tích văn hoá dọc bờ Sông Hồng.",
     "location_badge": "Xã Bát Tràng, Thành phố Hà Nội",
     "stat_total": "{count} xưởng xác minh",
     "stat_open": "{count} đang mở cửa",
     "list_heading": "Xưởng gốm trên bản đồ",
     "list_hint": "Chọn một xưởng để định vị nhanh trên bản đồ.",
-    "empty_heading": "Chưa có xưởng có tọa độ",
+    "empty_heading": "Chưa có xưởng có toạ độ",
     "empty_body": "Các xưởng xác minh sẽ tự động xuất hiện khi hoàn tất cập nhật vị trí trên bản đồ làng nghề.",
     "open_badge": "Đang mở cửa",
     "closed_badge": "Đã đóng cửa",
@@ -1019,27 +1019,27 @@
     "map_aria": "Bản đồ tương tác Làng gốm Bát Tràng",
     "legend_boundary": "Ranh giới toàn xã",
     "legend_workshop": "Xưởng xác minh",
-    "legend_landmark": "Điểm mốc văn hóa",
+    "legend_landmark": "Điểm mốc văn hoá",
     "load_error": "Không thể tải dữ liệu bản đồ lúc này. Vui lòng thử lại.",
     "view_commune": "Toàn xã Bát Tràng",
     "view_village": "Khu làng cổ",
     "legend_historic_core": "Ranh giới làng cổ",
     "search_label": "Tìm xưởng gốm",
     "search_placeholder": "Tìm tên xưởng, nghệ nhân...",
-    "search_clear_aria": "Xóa từ khóa tìm kiếm",
+    "search_clear_aria": "Xoá từ khoá tìm kiếm",
     "filter_open_now": "Đang mở cửa",
     "filter_has_experience": "Có trải nghiệm",
-    "filter_reset": "Xóa bộ lọc",
+    "filter_reset": "Xoá bộ lọc",
     "empty_filtered_heading": "Không tìm thấy xưởng phù hợp",
-    "empty_filtered_body": "Thử đổi từ khóa hoặc tắt bớt bộ lọc để xem các xưởng gốm khác tại Bát Tràng."
+    "empty_filtered_body": "Thử đổi từ khoá hoặc tắt bớt bộ lọc để xem các xưởng gốm khác tại Bát Tràng."
   },
   "coord_picker": {
-    "hint": "Nhấp lên bản đồ hoặc kéo thả ghim để tự điền tọa độ (làm tròn 6 chữ số thập phân). Bạn cũng có thể nhập tay trực tiếp vào 2 ô tọa độ phía trên.",
-    "map_aria": "Bản đồ nhỏ chọn tọa độ xưởng tại Xã Bát Tràng, Thành phố Hà Nội",
+    "hint": "Nhấp lên bản đồ hoặc kéo thả ghim để tự điền toạ độ (làm tròn 6 chữ số thập phân). Bạn cũng có thể nhập tay trực tiếp vào 2 ô toạ độ phía trên.",
+    "map_aria": "Bản đồ nhỏ chọn toạ độ xưởng tại Xã Bát Tràng, Thành phố Hà Nội",
     "reset_center": "Đặt về tâm Bát Tràng",
-    "clear": "Xóa tọa độ",
+    "clear": "Xoá toạ độ",
     "pin_tooltip": "Kéo thả ghim để điều chỉnh vị trí xưởng",
-    "status_empty": "Chưa ghim tọa độ — nhấp lên bản đồ để chọn vị trí xưởng.",
+    "status_empty": "Chưa ghim toạ độ — nhấp lên bản đồ để chọn vị trí xưởng.",
     "status_pinned": "Đang ghim tại: __LAT__, __LNG__",
     "outside_battrang_warning": "Lưu ý: Ghim hiện nằm ngoài phạm vi gần đúng của Xã Bát Tràng, Thành phố Hà Nội. Vui lòng kiểm tra lại vị trí (bạn vẫn có thể lưu nếu xưởng ở khu vực giáp ranh)."
   },
@@ -1055,20 +1055,20 @@
       "creating": "Đang đăng...",
       "save": "Lưu thay đổi",
       "saving": "Đang lưu...",
-      "cancel_edit": "Hủy chỉnh sửa",
+      "cancel_edit": "Huỷ chỉnh sửa",
       "edit": "Chỉnh sửa",
-      "delete": "Xóa",
-      "deleting": "Đang xóa...",
+      "delete": "Xoá",
+      "deleting": "Đang xoá...",
       "publish": "Hiển thị",
       "hide": "Ẩn tạm",
-      "confirm_delete": "Bạn có chắc muốn xóa tác phẩm này không?"
+      "confirm_delete": "Bạn có chắc muốn xoá tác phẩm này không?"
     },
     "form": {
       "create_heading": "Thêm tác phẩm gốm mới",
       "edit_heading": "Chỉnh sửa tác phẩm",
       "tabs_aria": "Ngôn ngữ nội dung sản phẩm",
       "tab_vi": "Tiếng Việt (Bắt buộc)",
-      "tab_en": "Tiếng Anh (Tùy chọn)",
+      "tab_en": "Tiếng Anh (Tuỳ chọn)",
       "category": "Phân loại",
       "category_placeholder": "Chọn phân loại tác phẩm",
       "glaze_type": "Dòng men",
@@ -1112,7 +1112,7 @@
     "messages": {
       "create_success": "Đã đăng tác phẩm mới thành công.",
       "update_success": "Đã cập nhật thông tin tác phẩm.",
-      "delete_success": "Đã xóa tác phẩm khỏi danh mục xưởng.",
+      "delete_success": "Đã xoá tác phẩm khỏi danh mục xưởng.",
       "action_failed": "Không thể thực hiện thao tác lúc này. Vui lòng thử lại."
     },
     "errors": {
@@ -1132,11 +1132,11 @@
     "open_aria": "Mở tìm kiếm",
     "open_title": "Tìm kiếm (phím /)",
     "close_aria": "Đóng tìm kiếm",
-    "clear_aria": "Xóa từ khóa",
+    "clear_aria": "Xoá từ khoá",
     "dialog_aria": "Tìm kiếm tác phẩm và xưởng gốm",
     "input_aria": "Tìm kiếm tác phẩm hoặc xưởng gốm",
     "results_aria": "Gợi ý tìm kiếm",
-    "placeholder": "Tìm tác phẩm, họa tiết, xưởng gốm...",
+    "placeholder": "Tìm tác phẩm, hoạ tiết, xưởng gốm...",
     "group_products": "Tác phẩm",
     "group_workshops": "Xưởng gốm",
     "verified_badge": "Xưởng đã xác minh",
@@ -1154,7 +1154,7 @@
     "heading": "Khám phá tác phẩm gốm thủ công",
     "lead": "Tìm kiếm tác phẩm độc bản theo xưởng xác minh, phân loại và dòng men đặc trưng tại Xã Bát Tràng, Thành phố Hà Nội.",
     "search_label": "Tìm kiếm tác phẩm hoặc xưởng gốm",
-    "search_placeholder": "Tên tác phẩm, họa tiết, xưởng...",
+    "search_placeholder": "Tên tác phẩm, hoạ tiết, xưởng...",
     "workshop_label": "Xưởng gốm",
     "workshop_all": "Tất cả xưởng xác minh",
     "category_label": "Phân loại",
@@ -1166,7 +1166,7 @@
     "sort_price_asc": "Giá thấp đến cao",
     "sort_price_desc": "Giá cao đến thấp",
     "apply_filters": "Lọc",
-    "reset_filters": "Xóa bộ lọc",
+    "reset_filters": "Xoá bộ lọc",
     "results_count": "Hiển thị {total} tác phẩm gốm",
     "page_status": "Trang {page} / {total_pages}",
     "verified_badge": "Xưởng đã xác minh",
@@ -1175,7 +1175,7 @@
     "prev_page": "Trang trước",
     "next_page": "Trang sau",
     "empty_heading": "Không tìm thấy tác phẩm phù hợp",
-    "empty_filtered_body": "Thử thay đổi từ khóa hoặc xóa bớt bộ lọc để xem toàn bộ tác phẩm gốm Bát Tràng.",
+    "empty_filtered_body": "Thử thay đổi từ khoá hoặc xoá bớt bộ lọc để xem toàn bộ tác phẩm gốm Bát Tràng.",
     "empty_default_body": "Các xưởng nghệ nhân đang cập nhật những tác phẩm gốm thủ công đầu tiên lên triển lãm số.",
     "load_error": "Không thể tải danh sách tác phẩm lúc này. Vui lòng thử lại.",
     "loading_aria": "Đang tải danh sách tác phẩm gốm"
@@ -1288,19 +1288,19 @@
     "actions": {
       "create": "Tạo tin mới",
       "save": "Lưu bài viết",
-      "cancel": "Hủy",
+      "cancel": "Huỷ",
       "edit": "Sửa",
       "pin": "Ghim",
       "unpin": "Bỏ ghim",
       "change_visibility": "Chuyển phạm vi",
-      "delete": "Xóa",
+      "delete": "Xoá",
       "remove_cover": "Gỡ ảnh bìa",
-      "confirm_delete": "Bạn có chắc muốn xóa tin này không?"
+      "confirm_delete": "Bạn có chắc muốn xoá tin này không?"
     },
     "messages": {
       "created": "Đã tạo tin cộng đồng.",
       "updated": "Đã cập nhật tin cộng đồng.",
-      "deleted": "Đã xóa tin cộng đồng.",
+      "deleted": "Đã xoá tin cộng đồng.",
       "load_failed": "Không thể tải danh sách tin lúc này.",
       "action_failed": "Không thể hoàn tất thao tác này.",
       "validation_failed": "Vui lòng kiểm tra các trường bắt buộc."
@@ -1351,14 +1351,14 @@
     "form": {
       "create_heading": "Tạo lô sản xuất mới",
       "edit_heading": "Chỉnh sửa lô sản xuất",
-      "batch_code": "Mã lô (tùy chọn)",
+      "batch_code": "Mã lô (tuỳ chọn)",
       "batch_code_placeholder": "Để trống để tự sinh (vd. BT-001)",
       "status": "Trạng thái hiện tại",
       "quantity": "Số lượng dự kiến",
       "completed_quantity": "Số lượng hoàn thành",
       "completed_at": "Ngày hoàn thành",
       "tab_vi": "Tiếng Việt (bắt buộc)",
-      "tab_en": "Tiếng Anh (tùy chọn)",
+      "tab_en": "Tiếng Anh (tuỳ chọn)",
       "tabs_aria": "Chọn ngôn ngữ nội dung lô sản xuất",
       "title_vi": "Tên lô sản xuất (Tiếng Việt)",
       "title_vi_placeholder": "Ví dụ: Lô men lam vẽ sen mùa xuân",
@@ -1396,16 +1396,16 @@
       "creating": "Đang tạo lô...",
       "save": "Lưu thay đổi",
       "saving": "Đang lưu...",
-      "cancel_edit": "Hủy chỉnh sửa",
+      "cancel_edit": "Huỷ chỉnh sửa",
       "edit": "Chỉnh sửa",
-      "delete": "Xóa lô",
-      "confirm_delete": "Bạn có chắc muốn xóa lô sản xuất này cùng toàn bộ mốc nhật ký không?",
+      "delete": "Xoá lô",
+      "confirm_delete": "Bạn có chắc muốn xoá lô sản xuất này cùng toàn bộ mốc nhật ký không?",
       "manage_milestones": "Quản lý mốc",
       "add_milestone": "Thêm mốc",
       "adding_milestone": "Đang thêm mốc...",
       "save_milestone": "Lưu mốc",
-      "delete_milestone": "Xóa mốc",
-      "confirm_delete_milestone": "Bạn có chắc muốn xóa mốc nhật ký này không?",
+      "delete_milestone": "Xoá mốc",
+      "confirm_delete_milestone": "Bạn có chắc muốn xoá mốc nhật ký này không?",
       "remove_photo": "Gỡ ảnh",
       "download_qr": "Tải PNG",
       "print_label": "In tem lô",
@@ -1429,10 +1429,10 @@
     "messages": {
       "create_success": "Đã tạo lô sản xuất mới thành công.",
       "update_success": "Đã cập nhật thông tin lô sản xuất.",
-      "delete_success": "Đã xóa lô sản xuất.",
+      "delete_success": "Đã xoá lô sản xuất.",
       "milestone_create_success": "Đã thêm mốc nhật ký mới.",
       "milestone_update_success": "Đã cập nhật mốc nhật ký.",
-      "milestone_delete_success": "Đã xóa mốc nhật ký.",
+      "milestone_delete_success": "Đã xoá mốc nhật ký.",
       "action_failed": "Không thể thực hiện thao tác lúc này. Vui lòng thử lại."
     },
     "errors": {
@@ -1496,8 +1496,8 @@
     "grand_total": "Tổng cộng",
     "checkout_cta": "Tiến hành đặt hàng",
     "rfq_cta": "Chuyển giỏ sang Yêu cầu báo giá sỉ",
-    "clear_btn": "Xóa toàn bộ giỏ",
-    "remove_aria": "Xóa sản phẩm khỏi giỏ hàng",
+    "clear_btn": "Xoá toàn bộ giỏ",
+    "remove_aria": "Xoá sản phẩm khỏi giỏ hàng",
     "qty_decrease_aria": "Giảm số lượng sản phẩm",
     "qty_increase_aria": "Tăng số lượng sản phẩm",
     "warnings": {
@@ -1529,7 +1529,7 @@
     "heading_artisan": "Quản lý đơn bán lẻ của xưởng",
     "lead_artisan": "Xác nhận mã giao dịch chuyển khoản VietQR, cập nhật tiến độ giao hàng và gắn lô sản xuất QR cho từng tác phẩm.",
     "heading_admin": "Giám sát đơn bán lẻ toàn làng nghề",
-    "lead_admin": "Theo dõi toàn bộ đơn bán lẻ COD và VietQR trên các hộ gia đình và xử lý hủy đơn sự cố khi cần.",
+    "lead_admin": "Theo dõi toàn bộ đơn bán lẻ COD và VietQR trên các hộ gia đình và xử lý huỷ đơn sự cố khi cần.",
     "empty_cart_heading": "Chưa có tác phẩm nào trong giỏ hàng",
     "empty_cart_body": "Vui lòng chọn tác phẩm gốm từ triển lãm số trước khi tiến hành đặt hàng.",
     "empty_cart_cta": "Khám phá tác phẩm",
@@ -1542,7 +1542,7 @@
     "recipient_phone": "Số điện thoại",
     "shipping_address": "Địa chỉ giao hàng",
     "shipping_address_placeholder": "Xã Bát Tràng, Thành phố Hà Nội",
-    "buyer_note": "Ghi chú cho xưởng (tùy chọn)",
+    "buyer_note": "Ghi chú cho xưởng (tuỳ chọn)",
     "buyer_note_placeholder": "Ví dụ: Gói quà cẩn thận, giao giờ hành chính...",
     "payment_heading": "Phương thức thanh toán",
     "payment_methods": {
@@ -1564,7 +1564,7 @@
       "processing": "Đang chuẩn bị",
       "shipping": "Đang giao",
       "delivered": "Đã giao",
-      "cancelled": "Đã hủy"
+      "cancelled": "Đã huỷ"
     },
     "timeline_aria": "Tiến độ đơn hàng",
     "summary_heading": "Tóm tắt đơn theo xưởng",
@@ -1583,7 +1583,7 @@
     "created_at_label": "Ngày đặt",
     "paid_at_label": "Thanh toán lúc",
     "payment_ref_label": "Mã giao dịch ngân hàng",
-    "cancel_reason_label": "Lý do hủy",
+    "cancel_reason_label": "Lý do huỷ",
     "items_heading": "Sản phẩm trong đơn",
     "trace_batch_cta": "Xem nhật ký lô gốm QR →",
     "vietqr_heading": "Quét mã VietQR để thanh toán",
@@ -1596,8 +1596,8 @@
     "vietqr_img_alt": "Mã VietQR thanh toán đơn {code}",
     "copy_button": "Sao chép",
     "copied_button": "Đã sao chép",
-    "cancel_order": "Hủy đơn hàng",
-    "cancel_confirm": "Bạn chắc chắn muốn hủy đơn hàng này? Số lượng tồn kho sẽ được hoàn lại.",
+    "cancel_order": "Huỷ đơn hàng",
+    "cancel_confirm": "Bạn chắc chắn muốn huỷ đơn hàng này? Số lượng tồn kho sẽ được hoàn lại.",
     "confirm_payment_heading": "Xác nhận đã nhận tiền",
     "confirm_payment_placeholder": "Nhập mã giao dịch (VD: FT2600123456)",
     "confirm_payment_submit": "Xác nhận thanh toán",
@@ -1610,11 +1610,11 @@
       "shipping": "Chuyển sang giao hàng",
       "delivered": "Hoàn tất giao hàng"
     },
-    "admin_cancel_placeholder": "Nhập lý do hủy sự cố (bắt buộc)...",
-    "admin_cancel_submit": "Hủy đơn sự cố",
+    "admin_cancel_placeholder": "Nhập lý do huỷ sự cố (bắt buộc)...",
+    "admin_cancel_submit": "Huỷ đơn sự cố",
     "messages": {
       "created": "Đặt hàng thành công.",
-      "cancelled": "Đã hủy đơn hàng và hoàn trả tồn kho.",
+      "cancelled": "Đã huỷ đơn hàng và hoàn trả tồn kho.",
       "payment_confirmed": "Đã xác nhận thanh toán chuyển khoản.",
       "status_updated": "Đã cập nhật trạng thái đơn hàng.",
       "batch_linked": "Đã cập nhật lô gốm QR cho sản phẩm.",
@@ -1636,8 +1636,8 @@
       "insufficient_stock": "Tồn kho tác phẩm không đủ để hoàn tất đơn hàng.",
       "vietqr_not_configured": "Có xưởng trong giỏ chưa cấu hình tài khoản ngân hàng VietQR.",
       "vietqr_unavailable": "Mã VietQR hiện không khả dụng cho đơn hàng này.",
-      "cancel_not_allowed": "Không thể hủy đơn hàng ở trạng thái hiện tại.",
-      "cancel_reason_required": "Vui lòng nhập lý do hủy đơn (tối thiểu 3 ký tự).",
+      "cancel_not_allowed": "Không thể huỷ đơn hàng ở trạng thái hiện tại.",
+      "cancel_reason_required": "Vui lòng nhập lý do huỷ đơn (tối thiểu 3 ký tự).",
       "payment_reference_invalid": "Mã giao dịch cần từ 3 đến 120 ký tự.",
       "payment_reference_duplicate": "Mã giao dịch này đã được sử dụng cho một đơn hàng khác.",
       "already_paid": "Đơn hàng này đã được xác nhận thanh toán.",
@@ -1676,7 +1676,7 @@
         "pending_action": "Chờ xử lý",
         "in_progress": "Đang làm & giao",
         "delivered": "Đã giao",
-        "cancelled": "Đã hủy"
+        "cancelled": "Đã huỷ"
       }
     },
     "todos": {
@@ -1705,7 +1705,7 @@
         "bidding_open": "Đang mở chào giá",
         "in_production": "Đang sản xuất",
         "delivered": "Đã giao hàng",
-        "cancelled": "Đã hủy"
+        "cancelled": "Đã huỷ"
       },
       "activity_title": "Hoạt động làng nghề",
       "activity_aria": "Biểu đồ cột hoạt động làng nghề",

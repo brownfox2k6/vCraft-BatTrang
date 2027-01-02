@@ -4,7 +4,7 @@
  * 2. Horizontal scroll-snap carousel navigation buttons (workshops & products)
  * 3. Instant AJAX category filtering on "Featured Ceramics" via apiFetch
  * 4. Interactive "Ngũ Men Cổ Bát Tràng" glaze palette switcher (mouse + roving keyboard)
- * 5. Interactive "5 bước Đất hóa Tinh hoa" sticky craft process switcher
+ * 5. Interactive "5 bước Đất hoá Tinh hoa" sticky craft process switcher
  * 6. Subtle one-shot scroll reveal via IntersectionObserver
  */
 

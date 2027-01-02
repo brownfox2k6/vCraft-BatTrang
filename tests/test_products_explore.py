@@ -80,7 +80,7 @@ def _seed_explore_catalog(database_url: str) -> SeededCatalog:
             )
             u_c = User(
                 email="explore-locked@battrang.vn",
-                full_name="Nghệ nhân Bị Khóa",
+                full_name="Nghệ nhân Bị Khoá",
                 password_hash=pw,
                 role=UserRole.ARTISAN.value,
                 is_active=False,
@@ -125,11 +125,11 @@ def _seed_explore_catalog(database_url: str) -> SeededCatalog:
             ws_c = Workshop(
                 owner_user_id=u_c.id,
                 slug="xuong-khoa-sp",
-                name_vi="Xưởng Đang Bị Khóa",
-                artisan_name="Nghệ nhân Bị Khóa",
+                name_vi="Xưởng Đang Bị Khoá",
+                artisan_name="Nghệ nhân Bị Khoá",
                 phone="0901 111 222",
                 address_vi="Xóm 2, Xã Bát Tràng, Thành phố Hà Nội",
-                history_vi="Xưởng bị khóa.",
+                history_vi="Xưởng bị khoá.",
                 opening_hours="08:00 - 17:00",
                 is_verified=True,
                 is_active=False,
@@ -159,7 +159,7 @@ def _seed_explore_catalog(database_url: str) -> SeededCatalog:
                 slug="am-tra-men-lam-ve-sen",
                 name_vi="Ấm trà men lam vẽ sen",
                 name_en="Cobalt Glaze Lotus Tea Set",
-                description_vi="Bộ ấm chén vẽ tay họa tiết hoa sen cổ truyền Bát Tràng.",
+                description_vi="Bộ ấm chén vẽ tay hoạ tiết hoa sen cổ truyền Bát Tràng.",
                 description_en="Hand-painted lotus motif tea set fired in Bát Tràng.",
                 glaze_type=GlazeType.MEN_LAM.value,
                 price_vnd=1_200_000,
@@ -213,8 +213,8 @@ def _seed_explore_catalog(database_url: str) -> SeededCatalog:
                 workshop_id=ws_c.id,
                 category_id=am_chen.id,
                 slug="san-pham-xuong-khoa",
-                name_vi="Sản phẩm thuộc xưởng khóa",
-                description_vi="Thuộc xưởng bị khóa, không hiển thị công khai.",
+                name_vi="Sản phẩm thuộc xưởng khoá",
+                description_vi="Thuộc xưởng bị khoá, không hiển thị công khai.",
                 glaze_type=GlazeType.MEN_LAM.value,
                 price_vnd=400_000,
                 is_published=True,
@@ -268,7 +268,12 @@ def test_public_products_api_filters_sorts_paginates_and_hides_non_public_items(
         assert vi_resp.status_code == 200
         body = vi_resp.json()
         assert body["error"] is None
-        assert body["meta"] == {"page": 1, "page_size": 12, "total": 3, "total_pages": 1}
+        assert body["meta"] == {
+            "page": 1,
+            "page_size": 12,
+            "total": 3,
+            "total_pages": 1,
+        }
 
         slugs = [item["slug"] for item in body["data"]]
         assert slugs == [seeded.p3_slug, seeded.p2_slug, seeded.p1_slug]
@@ -306,10 +311,16 @@ def test_public_products_api_filters_sorts_paginates_and_hides_non_public_items(
 
         # Individual and combined filters
         ws_resp = client.get("/api/products", params={"workshop": seeded.ws_a_slug})
-        assert [i["slug"] for i in ws_resp.json()["data"]] == [seeded.p2_slug, seeded.p1_slug]
+        assert [i["slug"] for i in ws_resp.json()["data"]] == [
+            seeded.p2_slug,
+            seeded.p1_slug,
+        ]
 
         cat_resp = client.get("/api/products", params={"category": "am-chen"})
-        assert [i["slug"] for i in cat_resp.json()["data"]] == [seeded.p3_slug, seeded.p1_slug]
+        assert [i["slug"] for i in cat_resp.json()["data"]] == [
+            seeded.p3_slug,
+            seeded.p1_slug,
+        ]
 
         glaze_resp = client.get("/api/products", params={"glaze": "men_lam"})
         assert [i["slug"] for i in glaze_resp.json()["data"]] == [seeded.p1_slug]
@@ -327,11 +338,18 @@ def test_public_products_api_filters_sorts_paginates_and_hides_non_public_items(
         assert [i["slug"] for i in q_ws.json()["data"]] == [seeded.p3_slug]
 
         q_ws_en = client.get("/api/products", params={"q": "Heritage Cobalt"})
-        assert [i["slug"] for i in q_ws_en.json()["data"]] == [seeded.p2_slug, seeded.p1_slug]
+        assert [i["slug"] for i in q_ws_en.json()["data"]] == [
+            seeded.p2_slug,
+            seeded.p1_slug,
+        ]
 
         combo = client.get(
             "/api/products",
-            params={"workshop": seeded.ws_a_slug, "category": "am-chen", "glaze": "men_lam"},
+            params={
+                "workshop": seeded.ws_a_slug,
+                "category": "am-chen",
+                "glaze": "men_lam",
+            },
         )
         assert [i["slug"] for i in combo.json()["data"]] == [seeded.p1_slug]
 
@@ -352,8 +370,18 @@ def test_public_products_api_filters_sorts_paginates_and_hides_non_public_items(
         # Pagination
         p1_resp = client.get("/api/products", params={"page": 1, "page_size": 2})
         p2_resp = client.get("/api/products", params={"page": 2, "page_size": 2})
-        assert p1_resp.json()["meta"] == {"page": 1, "page_size": 2, "total": 3, "total_pages": 2}
-        assert p2_resp.json()["meta"] == {"page": 2, "page_size": 2, "total": 3, "total_pages": 2}
+        assert p1_resp.json()["meta"] == {
+            "page": 1,
+            "page_size": 2,
+            "total": 3,
+            "total_pages": 2,
+        }
+        assert p2_resp.json()["meta"] == {
+            "page": 2,
+            "page_size": 2,
+            "total": 3,
+            "total_pages": 2,
+        }
         assert len(p1_resp.json()["data"]) == 2
         assert len(p2_resp.json()["data"]) == 1
 
@@ -412,7 +440,7 @@ def test_explore_catalog_ssr_renders_filtered_cards_bilingual_and_empty_state(
 
         for hidden in (
             "Sản phẩm nháp đang ẩn",
-            "Sản phẩm thuộc xưởng khóa",
+            "Sản phẩm thuộc xưởng khoá",
             "Sản phẩm xưởng chưa duyệt",
             seeded.draft_slug,
             seeded.locked_slug,
@@ -472,7 +500,10 @@ def test_products_explore_supports_accent_insensitive_nfd_and_escapes_wildcards(
             slugs = [item["slug"] for item in resp.json()["data"]]
             assert seeded.p1_slug in slugs
 
-        for query in ("BINH HOA MEN RAN", unicodedata.normalize("NFD", "Bình hoa men rạn")):
+        for query in (
+            "BINH HOA MEN RAN",
+            unicodedata.normalize("NFD", "Bình hoa men rạn"),
+        ):
             resp = client.get("/api/products", params={"q": query})
             assert resp.status_code == 200, query
             assert [item["slug"] for item in resp.json()["data"]] == [seeded.p2_slug]

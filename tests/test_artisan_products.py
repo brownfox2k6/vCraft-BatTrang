@@ -117,7 +117,10 @@ def _seed_artisan(
             db, owner_user_id=user.id, category=MediaCategory.PRODUCT, stem=f"{slug}_p2"
         )
         w1 = _create_media_asset(
-            db, owner_user_id=user.id, category=MediaCategory.WORKSHOP, stem=f"{slug}_w1"
+            db,
+            owner_user_id=user.id,
+            category=MediaCategory.WORKSHOP,
+            stem=f"{slug}_w1",
         )
 
         workshop = Workshop(
@@ -322,7 +325,7 @@ def test_artisan_product_ownership_rbac_csrf_and_media_isolation(
         clean_auth_db,
         email="artisan.locked.prod@battrang.vn",
         slug="xuong-prod-locked",
-        name_vi="Xưởng Khóa",
+        name_vi="Xưởng Khoá",
         is_active=False,
     )
     _seed_user(

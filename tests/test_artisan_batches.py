@@ -287,7 +287,11 @@ def test_artisan_batch_crud_unique_code_validation_and_workshop_isolation(
 
         bad_completed = client_a.post(
             "/api/artisan/batches",
-            json={"title_vi": "Lô vượt số lượng", "quantity": 10, "completed_quantity": 11},
+            json={
+                "title_vi": "Lô vượt số lượng",
+                "quantity": 10,
+                "completed_quantity": 11,
+            },
             headers=headers_a,
         )
         assert bad_completed.status_code == 422
@@ -308,7 +312,11 @@ def test_artisan_batch_crud_unique_code_validation_and_workshop_isolation(
 
         dup_code = client_a.post(
             "/api/artisan/batches",
-            json={"title_vi": "Lô trùng mã", "batch_code": b1["batch_code"], "quantity": 10},
+            json={
+                "title_vi": "Lô trùng mã",
+                "batch_code": b1["batch_code"],
+                "quantity": 10,
+            },
             headers=headers_a,
         )
         assert dup_code.status_code == 409
@@ -402,8 +410,8 @@ def test_artisan_batch_crud_unique_code_validation_and_workshop_isolation(
             f"/api/artisan/batches/{b2['id']}/milestones",
             json={
                 "milestone_date": "2026-11-15",
-                "title_vi": "Mốc sẽ bị xóa theo lô",
-                "description_vi": "Kiểm tra xóa cascade khi xóa lô sản xuất.",
+                "title_vi": "Mốc sẽ bị xoá theo lô",
+                "description_vi": "Kiểm tra xoá cascade khi xoá lô sản xuất.",
             },
             headers=headers_a,
         )

@@ -62,8 +62,18 @@ class _SampleWorkshop:
 @pytest.mark.parametrize(
     ("vi_text", "en_text", "lang", "expected"),
     [
-        ("Xưởng gốm Minh Long", "Minh Long Ceramic Workshop", "en", "Minh Long Ceramic Workshop"),
-        ("Xưởng gốm Minh Long", "Minh Long Ceramic Workshop", "vi", "Xưởng gốm Minh Long"),
+        (
+            "Xưởng gốm Minh Long",
+            "Minh Long Ceramic Workshop",
+            "en",
+            "Minh Long Ceramic Workshop",
+        ),
+        (
+            "Xưởng gốm Minh Long",
+            "Minh Long Ceramic Workshop",
+            "vi",
+            "Xưởng gốm Minh Long",
+        ),
         ("Xưởng gốm Minh Long", None, "en", "Xưởng gốm Minh Long"),
         ("Xưởng gốm Minh Long", "", "en", "Xưởng gốm Minh Long"),
         ("Xưởng gốm Minh Long", "   \t\n ", "en", "Xưởng gốm Minh Long"),
@@ -106,12 +116,14 @@ def test_translate_looks_up_dot_keys_and_keeps_vi_and_en_catalogs_in_sync() -> N
     assert all(value.strip() for value in en_catalog.values())
 
 
-def test_homepage_defaults_to_vi_and_switches_to_en_via_lang_cookie(client: TestClient) -> None:
+def test_homepage_defaults_to_vi_and_switches_to_en_via_lang_cookie(
+    client: TestClient,
+) -> None:
     initial = client.get("/")
     assert initial.status_code == 200
     assert '<html lang="vi"' in initial.text
     assert "Khám phá" in initial.text
-    assert "Bát\u00a0Tràng,\nchuyện đất hóa tinh\u00a0hoa" in initial.text
+    assert "Bát\u00a0Tràng,\nchuyện đất hoá tinh\u00a0hoa" in initial.text
     assert 'action="/lang"' in initial.text
 
     switch_response = client.post(

@@ -265,7 +265,7 @@ _WORKSHOPS: tuple[_WorkshopSpec, ...] = (
         is_open_now=True,
         has_experience=True,
         experience_desc_vi=(
-            "Trải nghiệm vuốt bàn xoay cùng nghệ nhân và tự tay vẽ họa tiết men lam lên cốc sứ."
+            "Trải nghiệm vuốt bàn xoay cùng nghệ nhân và tự tay vẽ hoạ tiết men lam lên cốc sứ."
         ),
         experience_desc_en=(
             "Hands-on potter wheel throwing and painting cobalt-blue motifs onto porcelain mugs."
@@ -273,7 +273,10 @@ _WORKSHOPS: tuple[_WorkshopSpec, ...] = (
         latitude="20.975620",
         longitude="105.912850",
         cover_asset="workshop_angom.webp",
-        gallery_assets=("milestone_wheel_shaping.webp", "milestone_cobalt_glazing.webp"),
+        gallery_assets=(
+            "milestone_wheel_shaping.webp",
+            "milestone_cobalt_glazing.webp",
+        ),
         bank_bin="970436",
         bank_account_number="0011002026001",
         bank_account_holder="NGUYEN VAN AN",
@@ -301,7 +304,7 @@ _WORKSHOPS: tuple[_WorkshopSpec, ...] = (
         opening_hours="08:30 - 18:00",
         is_open_now=True,
         has_experience=True,
-        experience_desc_vi="Tự tay nặn cốc gốm mộc và khắc họa tiết vân đất cùng thợ cả.",
+        experience_desc_vi="Tự tay nặn cốc gốm mộc và khắc hoạ tiết vân đất cùng thợ cả.",
         experience_desc_en="Hand-build raw stoneware mugs and carve tactile textures with potters.",
         latitude="20.977450",
         longitude="105.913680",
@@ -479,7 +482,7 @@ _PENDING_APPLICATIONS: tuple[_ApplicationSpec, ...] = (
         proposed_slug="gom-dong-duong",
         name_vi="Gốm Đông Dương",
         name_en="Indochine Ceramics",
-        tagline_vi="Đồ trà sứ men ngà vẽ họa tiết cổ điển",
+        tagline_vi="Đồ trà sứ men ngà vẽ hoạ tiết cổ điển",
         tagline_en="Ivory porcelain tea sets with classic motifs",
         phone="0981112001",
         address_vi="Số 04, Ngõ Chợ, Xã Bát Tràng, Thành phố Hà Nội",
@@ -519,7 +522,7 @@ _PENDING_APPLICATIONS: tuple[_ApplicationSpec, ...] = (
         proposed_slug="lo-nung-nam-hai",
         name_vi="Lò Nung Nam Hải",
         name_en="Nam Hai Kiln House",
-        tagline_vi="Chum sành và bình phong thủy men nâu",
+        tagline_vi="Chum sành và bình phong thuỷ men nâu",
         tagline_en="Traditional brown-glazed jars and vessels",
         phone="0981112003",
         address_vi="Số 33, Xóm 5, Xã Bát Tràng, Thành phố Hà Nội",
@@ -563,7 +566,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "Bộ cốc men lam vẽ trúc sóng",
         "Hand-Painted Bamboo Cobalt Mugs",
         (
-            "Cặp cốc sứ men lam vẽ tay họa tiết trúc xanh và sóng nước, nung ở 1.280°C tại Xã "
+            "Cặp cốc sứ men lam vẽ tay hoạ tiết trúc xanh và sóng nước, nung ở 1.280°C tại Xã "
             "Bát Tràng, Thành phố Hà Nội."
         ),
         (
@@ -724,7 +727,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "nha-gom-lam",
         "bat-dia",
         "dia-sau-long-hoa-cuc-lam",
-        "Đĩa sâu lòng họa tiết cúc lam",
+        "Đĩa sâu lòng hoạ tiết cúc lam",
         "Deep Cobalt Chrysanthemum Plate",
         "Đĩa sứ thành cao vẽ tay men lam bền màu, không chứa chì, dễ vệ sinh hằng ngày.",
         "Lead-free deep serving plate with underglaze cobalt chrysanthemum rim brushwork.",
@@ -757,7 +760,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "lu-huong-men-ran-co-bat-trang",
         "Lư hương men rạn cổ đắp nổi",
         "Crackled Glaze Altar Incense Burner",
-        "Lư hương men rạn ngà thủ công đắp nổi họa tiết lưỡng long và mây cổ trên đế gỗ hương.",
+        "Lư hương men rạn ngà thủ công đắp nổi hoạ tiết lưỡng long và mây cổ trên đế gỗ hương.",
         "Traditional crackled-glaze incense burner with raised cloud relief on a rosewood stand.",
         GlazeType.MEN_RAN,
         2_850_000,
@@ -785,9 +788,9 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "men-ran-co-gia-truyen",
         "do-tho",
         "choe-tho-men-ran-nga-co",
-        "Chóe thờ men rạn ngà cổ",
+        "Choé thờ men rạn ngà cổ",
         "Crackled Ivory Altar Offering Jar",
-        "Cặp chóe sứ thờ men rạn chế tác kỹ lưỡng, nắp khít giữ hương và vẽ hoa văn truyền thống.",
+        "Cặp choé sứ thờ men rạn chế tác kỹ lưỡng, nắp khít giữ hương và vẽ hoa văn truyền thống.",
         "Hand-thrown crackled ivory offering jar with fitted lid and subtle heritage brushwork.",
         GlazeType.MEN_RAN,
         1_450_000,
@@ -818,7 +821,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "binh-hoa-men-ngoc-cham-sen",
         "Bình hoa men ngọc chạm nổi sen",
         "Celadon Jade Lotus Relief Vase",
-        "Lớp men ngọc bích trong trẻo phủ lên họa tiết cánh sen chạm tay mềm mại.",
+        "Lớp men ngọc bích trong trẻo phủ lên hoạ tiết cánh sen chạm tay mềm mại.",
         "Translucent jade-green celadon glaze pooled softly over hand-carved lotus petals.",
         GlazeType.MEN_NGOC,
         1_120_000,
@@ -877,7 +880,7 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "lo-gom-hoang-giang",
         "coc-qua-tang",
         "coc-men-nau-dat-nung-hoang-giang",
-        "Cốc gốm men nâu hỏa biến",
+        "Cốc gốm men nâu hoả biến",
         "Kiln-Fired Iron-Brown Mug",
         "Từng chiếc cốc có sắc chuyển nâu đậm nhạt khác nhau nhờ ngọn lửa lò truyền thống.",
         "Each stoneware mug displays subtle tonal shifts created by the brick kiln atmosphere.",
@@ -923,9 +926,9 @@ _PRODUCTS: tuple[_ProductSpec, ...] = (
         "gom-su-minh-khai",
         "binh-hoa",
         "binh-gom-khong-gian-sen-lam",
-        "Bình sứ trưng bày họa tiết trúc sen",
+        "Bình sứ trưng bày hoạ tiết trúc sen",
         "Bamboo & Lotus Gallery Vase",
-        "Bình gốm khổ lớn trang trí sảnh khách sạn và không gian tiếp khách văn hóa.",
+        "Bình gốm khổ lớn trang trí sảnh khách sạn và không gian tiếp khách văn hoá.",
         "Statement ceramic vase sized for hotel lobbies and cultural reception interiors.",
         GlazeType.MEN_LAM,
         2_200_000,
@@ -987,7 +990,7 @@ _EXHIBITION_BATCHES: tuple[_BatchSpec, ...] = (
                 "Vẽ men lam",
                 "Cobalt-blue brushwork & glazing",
                 (
-                    "Vẽ tay họa tiết trúc sóng bằng bút lông rồi nhúng men trong đều trước khi "
+                    "Vẽ tay hoạ tiết trúc sóng bằng bút lông rồi nhúng men trong đều trước khi "
                     "phơi ráo."
                 ),
                 (
@@ -1140,7 +1143,7 @@ _EXHIBITION_BATCHES: tuple[_BatchSpec, ...] = (
         batch_code="BT-031",
         workshop_slug="lo-gom-hoang-giang",
         batch_type=BatchType.EXHIBITION,
-        title_vi="Cốc men nâu hỏa biến",
+        title_vi="Cốc men nâu hoả biến",
         title_en="Brick-Kiln Iron-Brown Mugs",
         quantity=200,
         completed_quantity=120,
@@ -1250,7 +1253,7 @@ _COMMUNITY_POSTS: tuple[_PostSpec, ...] = (
         category=CommunityPostCategory.POLICY,
         visibility=CommunityPostVisibility.PUBLIC,
         is_pinned=False,
-        title_vi="Hỗ trợ chuẩn hóa tem QR truy xuất nguồn gốc cho hộ xưởng",
+        title_vi="Hỗ trợ chuẩn hoá tem QR truy xuất nguồn gốc cho hộ xưởng",
         title_en="Support program for standardized QR provenance batch labels",
         summary_vi=(
             "Các xưởng đã xác minh trên vCraft được hướng dẫn in tem lô QR miễn phí đợt đầu."
@@ -1260,7 +1263,7 @@ _COMMUNITY_POSTS: tuple[_PostSpec, ...] = (
         ),
         content_vi=(
             "Nhằm bảo vệ thương hiệu gốm thủ công tại Xã Bát Tràng, Thành phố Hà Nội, "
-            "Ban Quản lý triển khai chương trình chuẩn hóa tem QR gắn trực tiếp trên từng lô "
+            "Ban Quản lý triển khai chương trình chuẩn hoá tem QR gắn trực tiếp trên từng lô "
             "xuất xưởng, giúp du khách xác thực nguồn gốc và kết nối lại với xưởng nghệ nhân."
         ),
         content_en=(
@@ -1993,7 +1996,7 @@ def _seed_rfqs(
             title_vi="Bình hoa men ngọc trưng bày triển lãm quý 1",
             title_en="Celadon Display Vases for Q1 Exhibition",
             description_vi=(
-                "Cần 300 bình hoa men ngọc chạm sen phục vụ không gian trưng bày văn hóa tại "
+                "Cần 300 bình hoa men ngọc chạm sen phục vụ không gian trưng bày văn hoá tại "
                 "Thành phố Hà Nội, ưu tiên xưởng đảm bảo tiến độ bàn giao."
             ),
             description_en=(
@@ -2184,7 +2187,7 @@ def _seed_visit_bookings(
             visit_date=today - timedelta(days=7),
             time_slot="morning",
             guest_count=8,
-            notes="Khảo sát không gian gốm mộc cho chương trình giao lưu văn hóa công ty.",
+            notes="Khảo sát không gian gốm mộc cho chương trình giao lưu văn hoá công ty.",
             status="completed",
             artisan_note="Đã hoàn tất buổi tham quan và gửi mẫu cốc gốm mộc cho đoàn.",
         ),

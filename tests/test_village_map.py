@@ -56,7 +56,7 @@ def test_geojson_boundary_landmarks_and_self_hosted_leaflet_assets_are_served(
     for required_landmark in (
         "Chợ gốm Bát Tràng",
         "Đình làng Bát Tràng",
-        "Nhà văn hóa làng nghề",
+        "Nhà văn hoá làng nghề",
         "Bảo tàng Gốm Bát Tràng",
         "Bến thuyền Sông Hồng",
     ):
@@ -186,11 +186,11 @@ def _seed_map_workshops(session_factory: sessionmaker[Session]) -> None:
                 Workshop(
                     owner_user_id=users[2].id,
                     slug="xuong-thieu-toa-do",
-                    name_vi="Xưởng Thiếu Tọa Độ",
+                    name_vi="Xưởng Thiếu Toạ Độ",
                     artisan_name="Nghệ nhân C",
                     phone="0912000003",
                     address_vi="Xã Bát Tràng, Thành phố Hà Nội",
-                    history_vi="Chưa cập nhật tọa độ.",
+                    history_vi="Chưa cập nhật toạ độ.",
                     opening_hours="08:00 - 17:00",
                     is_open_now=True,
                     has_experience=True,
@@ -202,11 +202,11 @@ def _seed_map_workshops(session_factory: sessionmaker[Session]) -> None:
                 Workshop(
                     owner_user_id=users[3].id,
                     slug="xuong-bi-khoa",
-                    name_vi="Xưởng Bị Khóa",
+                    name_vi="Xưởng Bị Khoá",
                     artisan_name="Nghệ nhân D",
                     phone="0912000004",
                     address_vi="Xã Bát Tràng, Thành phố Hà Nội",
-                    history_vi="Tạm khóa.",
+                    history_vi="Tạm khoá.",
                     opening_hours="08:00 - 17:00",
                     is_open_now=True,
                     has_experience=True,
@@ -319,9 +319,9 @@ def test_village_map_ssr_page_renders_bilingually_with_leaflet_and_focus_slug() 
     assert 'data-focus-workshop="xuong-an-gom"' in vi_html
     assert "Xưởng An Gốm" in vi_plain
     assert "Gốm Mộc" in vi_plain
-    assert "Xưởng Bị Khóa" not in vi_plain
+    assert "Xưởng Bị Khoá" not in vi_plain
     assert "Xưởng Chưa Duyệt" not in vi_plain
-    assert "Xưởng Thiếu Tọa Độ" not in vi_plain
+    assert "Xưởng Thiếu Toạ Độ" not in vi_plain
 
     map_client.cookies.set(LANG_COOKIE_NAME, "en")
     en_resp = map_client.get("/ban-do")
@@ -384,7 +384,7 @@ def test_map_api_supports_combined_and_filters_and_returns_filter_metadata() -> 
     by_artisan = map_client.get("/api/workshops/map?q=Trần Văn Mộc").json()
     assert [w["slug"] for w in by_artisan["data"]["workshops"]] == ["gom-moc"]
 
-    locked_search = map_client.get("/api/workshops/map?q=Bị Khóa").json()
+    locked_search = map_client.get("/api/workshops/map?q=Bị Khoá").json()
     assert locked_search["data"]["workshops"] == []
 
     invalid_bool = map_client.get("/api/workshops/map?open_now=notabool")

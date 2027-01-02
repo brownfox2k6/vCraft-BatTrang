@@ -67,13 +67,13 @@ def test_workshop_apply_page_renders_bilingual_form_and_redirects_active_artisan
         assert "data-coord-clear" in vi_resp.text
         assert "data-coord-warning" in vi_resp.text
         assert "Đặt về tâm Bát Tràng" in vi_plain
-        assert "Xóa tọa độ" in vi_plain
+        assert "Xoá toạ độ" in vi_plain
         assert 'name="opening_time"' in vi_resp.text
         assert 'name="closing_time"' in vi_resp.text
         assert 'class="form-required"' in vi_resp.text
         assert 'data-auto-upload="true"' in vi_resp.text
         assert "chọn ảnh" not in vi_plain.lower()
-        assert "tùy chọn" not in vi_plain.lower()
+        assert "tuỳ chọn" not in vi_plain.lower()
         assert "/static/js/media_uploader.js" in vi_resp.text
         assert "/static/js/workshop_apply.js" in vi_resp.text
 
@@ -392,11 +392,11 @@ def test_submit_workshop_application_validates_and_normalizes_coordinates(
         cert_id = _upload_public_media(client, category="certificate")
 
         base_payload: dict[str, object] = {
-            "artisan_name": "Nguyễn Văn Tọa",
+            "artisan_name": "Nguyễn Văn Toạ",
             "email": f"coord-{lang}@battrang.vn",
             "phone": "0912345678",
             "password": "ValidPassword1",
-            "name_vi": "Xưởng Gốm Tọa Độ",
+            "name_vi": "Xưởng Gốm Toạ Độ",
             "address_vi": "Xóm 3, Xã Bát Tràng, Thành phố Hà Nội",
             "history_vi": "Xưởng gốm gia truyền lâu đời tại Xã Bát Tràng.",
             "opening_hours": "08:00 - 17:30",
@@ -419,7 +419,11 @@ def test_submit_workshop_application_validates_and_normalizes_coordinates(
             assert "latitude" in field_errors or "longitude" in field_errors
 
         # Half-pair (only latitude or only longitude) MUST be rejected with 422
-        for lat_val, lng_val in (("20.9772", None), (None, "105.9145"), ("20.9772", "")):
+        for lat_val, lng_val in (
+            ("20.9772", None),
+            (None, "105.9145"),
+            ("20.9772", ""),
+        ):
             resp = client.post(
                 "/api/workshop-applications",
                 json={**base_payload, "latitude": lat_val, "longitude": lng_val},
@@ -487,7 +491,8 @@ def test_rejected_application_lookup_is_scoped_and_expires(
         reason = "Please replace the certificate"
         assert (
             board.post(
-                f"/api/admin/workshop-applications/{entry['id']}/reject", json={"reason": reason}
+                f"/api/admin/workshop-applications/{entry['id']}/reject",
+                json={"reason": reason},
             ).status_code
             == 200
         )
@@ -531,7 +536,8 @@ def test_owner_corrects_and_resubmits_once_for_board_review(
         for item in (first, other):
             assert (
                 board.post(
-                    f"{admin}/{item['id']}/reject", json={"reason": "Replace unclear photo"}
+                    f"{admin}/{item['id']}/reject",
+                    json={"reason": "Replace unclear photo"},
                 ).status_code
                 == 200
             )

@@ -84,7 +84,7 @@ def _seed_detail_catalog(database_url: str) -> SeededDetailCatalog:
             )
             u_locked = User(
                 email="detail-locked@battrang.vn",
-                full_name="Nghệ nhân Khóa",
+                full_name="Nghệ nhân Khoá",
                 password_hash=pw,
                 role=UserRole.ARTISAN.value,
                 is_active=False,
@@ -143,11 +143,11 @@ def _seed_detail_catalog(database_url: str) -> SeededDetailCatalog:
             ws_locked = Workshop(
                 owner_user_id=u_locked.id,
                 slug="xuong-khoa-detail",
-                name_vi="Xưởng Bị Khóa Detail",
-                artisan_name="Nghệ nhân Khóa",
+                name_vi="Xưởng Bị Khoá Detail",
+                artisan_name="Nghệ nhân Khoá",
                 phone="0901 111 222",
                 address_vi="Xóm 2, Xã Bát Tràng, Thành phố Hà Nội",
-                history_vi="Khóa.",
+                history_vi="Khoá.",
                 opening_hours="08:00 - 17:00",
                 is_verified=True,
                 is_active=False,
@@ -260,8 +260,8 @@ def _seed_detail_catalog(database_url: str) -> SeededDetailCatalog:
                 workshop_id=ws_locked.id,
                 category_id=am_chen.id,
                 slug="am-tra-xuong-khoa-detail",
-                name_vi="Ấm trà Xưởng Bị Khóa",
-                description_vi="Thuộc xưởng khóa.",
+                name_vi="Ấm trà Xưởng Bị Khoá",
+                description_vi="Thuộc xưởng khoá.",
                 glaze_type=GlazeType.MEN_LAM.value,
                 price_vnd=800_000,
                 is_published=True,
@@ -349,7 +349,7 @@ def test_product_detail_page_renders_gallery_rfq_cta_related_and_blocks_hidden(
         assert seeded.main_slug not in related_section
         for hidden_text in (
             "Ấm trà Nháp Đang Ẩn",
-            "Ấm trà Xưởng Bị Khóa",
+            "Ấm trà Xưởng Bị Khoá",
             "Ấm trà Xưởng Chưa Duyệt",
             seeded.draft_slug,
             seeded.locked_slug,

@@ -95,7 +95,12 @@ def test_db_check_constraints_for_workshop_bank_and_product_stock(
                         "UPDATE workshops SET bank_bin = :b, bank_account_number = :n, "
                         "bank_account_holder = :h WHERE id = :id"
                     ),
-                    {"b": bank_bin, "n": bank_acc, "h": bank_holder, "id": uuid.UUID(str(ws_id))},
+                    {
+                        "b": bank_bin,
+                        "n": bank_acc,
+                        "h": bank_holder,
+                        "id": uuid.UUID(str(ws_id)),
+                    },
                 )
 
         # Complete bank info succeeds
@@ -378,7 +383,7 @@ def test_product_stock_toggle_detail_page_and_cart_preview_rules(
                 workshop_id=ws_b.id,
                 category_id=cat.id,
                 slug="binh-chi-dat-si",
-                name_vi="Chóe thờ chỉ đặt sỉ",
+                name_vi="Choé thờ chỉ đặt sỉ",
                 description_vi="Sản phẩm chỉ nhận báo giá sỉ.",
                 glaze_type=GlazeType.MEN_RAN.value,
                 price_vnd=1_500_000,

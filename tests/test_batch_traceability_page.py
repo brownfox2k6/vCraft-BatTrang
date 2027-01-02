@@ -11,7 +11,13 @@ from sqlalchemy.orm import Session
 
 from app.core.security import Argon2PasswordHasher
 from app.models.auth import User, UserRole
-from app.models.batch import BatchMilestone, BatchProduct, BatchStatus, BatchType, ProductionBatch
+from app.models.batch import (
+    BatchMilestone,
+    BatchProduct,
+    BatchStatus,
+    BatchType,
+    ProductionBatch,
+)
 from app.models.media import MediaAsset, MediaCategory
 from app.models.product import Category, GlazeType, Product
 from app.models.workshop import Workshop
@@ -88,7 +94,7 @@ def _seed_trace_fixture(db_url: str) -> SeededTraceFixture:
         )
         locked_user = User(
             email="locked-studio@battrang.vn",
-            full_name="Nghệ nhân Xưởng Khóa",
+            full_name="Nghệ nhân Xưởng Khoá",
             password_hash=pw,
             role=UserRole.ARTISAN.value,
             is_active=True,
@@ -122,11 +128,11 @@ def _seed_trace_fixture(db_url: str) -> SeededTraceFixture:
         locked_ws = Workshop(
             owner_user_id=locked_user.id,
             slug="xuong-bi-khoa",
-            name_vi="Xưởng Bị Khóa",
+            name_vi="Xưởng Bị Khoá",
             artisan_name=locked_user.full_name,
             phone="0900111222",
             address_vi="Xóm 5, Xã Bát Tràng, Thành phố Hà Nội",
-            history_vi="Xưởng tạm khóa.",
+            history_vi="Xưởng tạm khoá.",
             opening_hours="08:00 - 17:00",
             is_verified=True,
             is_active=False,
@@ -223,7 +229,7 @@ def _seed_trace_fixture(db_url: str) -> SeededTraceFixture:
             batch_code="BT-LOCKED",
             workshop_id=locked_ws.id,
             batch_type=BatchType.EXHIBITION.value,
-            title_vi="Lô xưởng bị khóa",
+            title_vi="Lô xưởng bị khoá",
             quantity=20,
             completed_quantity=5,
             status=BatchStatus.PREPARING.value,
@@ -266,7 +272,7 @@ def _seed_trace_fixture(db_url: str) -> SeededTraceFixture:
                     milestone_date=date(2024, 10, 8),
                     title_vi="Vẽ men lam",
                     title_en="Cobalt Brushwork",
-                    description_vi="Họa tiết men lam vẽ thủ công lấy cảm hứng từ hoa sen.",
+                    description_vi="Hoạ tiết men lam vẽ thủ công lấy cảm hứng từ hoa sen.",
                     description_en="Hand-painted cobalt lotus motifs inspired by nature.",
                     media_asset_id=ms2_media.id,
                     sort_order=1,
@@ -323,8 +329,14 @@ def test_lookup_api_normalizes_codes_and_only_returns_public_metadata(
             "title": "Cobalt Ceramic Mug Set",
         }
         locked = guest.get(path, params={"code": seeded.locked_batch_code}).json()["data"]
-        assert locked["exists"] and locked["title"] == "Lô xưởng bị khóa"
-        for code in ("", "BT-UNKNOWN", seeded.unverified_batch_code, "/lo-gom/BT-026", "BT_026"):
+        assert locked["exists"] and locked["title"] == "Lô xưởng bị khoá"
+        for code in (
+            "",
+            "BT-UNKNOWN",
+            seeded.unverified_batch_code,
+            "/lo-gom/BT-026",
+            "BT_026",
+        ):
             assert guest.get(path, params={"code": code}).json()["data"] == {"exists": False}
 
 
@@ -355,9 +367,14 @@ def test_lookup_form_redirects_only_to_matching_local_batches(
             assert result.headers["location"] == f"/lo-gom/{code.strip().upper()}"
 
 
-def test_lookup_offers_a_camera_with_manual_fallback(make_client: ClientFactory) -> None:
+def test_lookup_offers_a_camera_with_manual_fallback(
+    make_client: ClientFactory,
+) -> None:
     with make_client() as guest:
-        for lang, button in (("vi", "Mở camera quét mã QR"), ("en", "Scan QR code with camera")):
+        for lang, button in (
+            ("vi", "Mở camera quét mã QR"),
+            ("en", "Scan QR code with camera"),
+        ):
             guest.cookies.set("vcraft_lang", lang)
             html = guest.get("/truy-xuat").text.replace("\xa0", " ")
             assert button in html and "playsinline" in html
@@ -556,7 +573,7 @@ def test_public_traceability_page_renders_mockup_sections_bilingual_lightbox_and
         assert en_pos_1 < en_pos_2 < en_pos_3
 
         locked = guest.get(f"/lo-gom/{seeded.locked_batch_code}")
-        assert locked.status_code == 200 and "Lô xưởng bị khóa" in locked.text
+        assert locked.status_code == 200 and "Lô xưởng bị khoá" in locked.text
         assert "/xuong/xuong-bi-khoa" not in locked.text
 
         # Unknown, unverified workshop, and unsafe batch_codes return HTML 404

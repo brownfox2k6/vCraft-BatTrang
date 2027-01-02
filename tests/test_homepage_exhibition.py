@@ -132,7 +132,7 @@ def test_homepage_renders_real_webp_hero_and_graceful_empty_fallback(
 
         craft_section_vi = _extract_section(html_vi, "quy-trinh")
         craft_plain_vi = _normalize_ws(craft_section_vi)
-        assert "5 bước Đất hóa Tinh hoa" in craft_plain_vi
+        assert "5 bước Đất hoá Tinh hoa" in craft_plain_vi
         assert "01/05" in craft_plain_vi
         assert "Gia Lâm" not in craft_plain_vi
         assert "Thôn Bát Tràng" not in craft_plain_vi
@@ -312,7 +312,7 @@ def test_homepage_displays_verified_workshops_and_featured_products_without_leak
         ws_locked, u_lock = _make_workshop(
             idx=9,
             slug="xuong-bi-khoa-home",
-            name_vi="Xưởng Đang Bị Khóa",
+            name_vi="Xưởng Đang Bị Khoá",
             name_en="Locked Workshop",
             is_verified=True,
             is_active=False,
@@ -390,7 +390,7 @@ def test_homepage_displays_verified_workshops_and_featured_products_without_leak
             ws=ws2,
             owner=u2,
             slug="choe-rong-tieu-bieu",
-            name_vi="Chóe Rồng Men Lam Tiêu Biểu",
+            name_vi="Choé Rồng Men Lam Tiêu Biểu",
             name_en="Featured Dragon Jar",
             price_vnd=4_500_000,
             is_featured=True,
@@ -421,7 +421,7 @@ def test_homepage_displays_verified_workshops_and_featured_products_without_leak
             ws=ws_locked,
             owner=u_lock,
             slug="binh-xuong-khoa",
-            name_vi="Sản Phẩm Xưởng Bị Khóa",
+            name_vi="Sản Phẩm Xưởng Bị Khoá",
             name_en="Locked Workshop Product",
             price_vnd=2_100_000,
             is_featured=True,
@@ -462,20 +462,20 @@ def test_homepage_displays_verified_workshops_and_featured_products_without_leak
         assert 'data-carousel-track="products"' in html_vi
         assert "Xưởng Chưa Có Ảnh" not in html_vi
         assert "Xưởng Chưa Xác Minh" not in html_vi
-        assert "Xưởng Đang Bị Khóa" not in html_vi
+        assert "Xưởng Đang Bị Khoá" not in html_vi
 
         # Featured published products appear before non-featured, capped at 8; hidden never leak
-        assert "Chóe Rồng Men Lam Tiêu Biểu" in html_vi
+        assert "Choé Rồng Men Lam Tiêu Biểu" in html_vi
         assert "Ấm Trà Cổ Tiêu Biểu" in html_vi
         assert "Tác Phẩm Thủ Công 7" in html_vi
         assert "Bình Sen Cũ Nhất Ngoài Top 8" not in html_vi
         assert "4.500.000 đ" in html_vi
         assert "home_prod_choe-rong-tieu-bieu_medium.webp" in html_vi
         assert html_vi.index("Ấm Trà Cổ Tiêu Biểu") < html_vi.index("Tác Phẩm Thủ Công 7")
-        assert html_vi.index("Chóe Rồng Men Lam Tiêu Biểu") < html_vi.index("Tác Phẩm Thủ Công 7")
+        assert html_vi.index("Choé Rồng Men Lam Tiêu Biểu") < html_vi.index("Tác Phẩm Thủ Công 7")
 
         assert "Bình Men Ngọc Bản Nháp" not in html_vi
-        assert "Sản Phẩm Xưởng Bị Khóa" not in html_vi
+        assert "Sản Phẩm Xưởng Bị Khoá" not in html_vi
         assert "Sản Phẩm Xưởng Chưa Duyệt" not in html_vi
 
         # Switch to English and verify localized workshops, products, and VND currency
